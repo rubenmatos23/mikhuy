@@ -1,0 +1,10 @@
+# Normalize line endings in the repo; Windows (Ruben) and macOS (iOS dev) share it.
+* text=auto eol=lf
+*.bat text eol=crlf
+gradlew text eol=lf
+
+*.png binary
+*.jpg binary
+*.webp binary
+*.ttf binary
+*.jar binary

@@ -1,0 +1,20 @@
+# Design → implementation status
+
+How to use this file:
+- The design canvas in Claude is the source of truth. When a screen changes there, its `.dc.html` file in this folder is replaced and its row below goes back to **Design changed**, with a line in the change log.
+- Claude Code implements every row that is not **Implemented**, then sets it to **Implemented** with the date.
+- Git history of this folder shows exactly what changed in each design version.
+
+| Screen | File | Design version | Status | Notes |
+| --- | --- | --- | --- | --- |
+| Theme (colors, fonts) | README.md | v1 | To implement | Palette "Andean Fiesta", Fredoka + Nunito |
+| App shell (landscape, top bar, bottom bar) | README.md | v1 | To implement | |
+| Splash | Splash.dc.html | v1 | To implement | Placeholder image |
+| World map | Main.dc.html | v1 | To implement | Needs real map data |
+| Country selected, in progress | CountrySelected.dc.html | v1 | To implement | |
+| Country selected, conquered | CountryConquered.dc.html | v1 | To implement | |
+| Dish detail | DishDetail.dc.html | v1 | To implement | "Upload image" stays a stub |
+
+## Change log
+
+- **v1 · 2026-11-13** — First handoff: splash, world map, country selected (in progress and conquered), dish detail.
