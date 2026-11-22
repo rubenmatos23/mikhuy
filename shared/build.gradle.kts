@@ -18,7 +18,7 @@ kotlin {
         }
     }
     android {
-       namespace = "org.example.project.shared"
+       namespace = "com.crazyapps.mikhuy.shared"
        compileSdk = libs.versions.android.compileSdk.get().toInt()
        minSdk = libs.versions.android.minSdk.get().toInt()
        compilerOptions {
@@ -62,4 +62,8 @@ kotlin {
 
 dependencies {
     androidRuntimeClasspath(libs.compose.uiTooling)
+}
+compose.resources {
+    packageOfResClass = "com.crazyapps.mikhuy.resources"
+    publicResClass = false
 }

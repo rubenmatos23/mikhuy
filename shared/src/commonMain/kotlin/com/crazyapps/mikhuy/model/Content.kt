@@ -1,0 +1,44 @@
+package com.crazyapps.mikhuy.model
+
+/** ISO 3166-1 alpha-3 style code, as used by Natural Earth's ADM0_A3 field (e.g. "PER"). */
+typealias CountryCode = String
+
+typealias DishId = String
+
+enum class Difficulty(val label: String) {
+    Easy("Easy"),
+    Medium("Medium"),
+    Hard("Hard"),
+}
+
+/** A country that has recipes. Countries without recipes are locked and have no [Country] entry. */
+data class Country(
+    val code: CountryCode,
+    val name: String,
+    val dishes: List<Dish>,
+)
+
+data class Dish(
+    val id: DishId,
+    val countryCode: CountryCode,
+    val name: String,
+    val difficulty: Difficulty,
+    val timeMinutes: Int,
+    val servings: Int,
+    val about: String,
+    val history: String,
+    val ingredients: List<Ingredient>,
+)
+
+data class Ingredient(
+    val amount: Amount,
+    val name: String,
+)
+
+sealed interface Amount {
+    /** A quantity that scales with servings, e.g. 800 g. [unit] is empty for plain counts ("4"). */
+    data class Measured(val value: Double, val unit: String = "") : Amount
+
+    /** A fixed label that does not scale, e.g. "To taste". */
+    data class Text(val label: String) : Amount
+}

@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXFileReference section */
-		768EE4E9DAF0E322FC753045 /* KotlinProject.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = KotlinProject.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		768EE4E9DAF0E322FC753045 /* Mikhuy.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Mikhuy.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -59,7 +59,7 @@
 		0CD41EDFC9980F4EDB5D07CA /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				768EE4E9DAF0E322FC753045 /* KotlinProject.app */,
+				768EE4E9DAF0E322FC753045 /* Mikhuy.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -87,7 +87,7 @@
 			packageProductDependencies = (
 			);
 			productName = iosApp;
-			productReference = 768EE4E9DAF0E322FC753045 /* KotlinProject.app */;
+			productReference = 768EE4E9DAF0E322FC753045 /* Mikhuy.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
