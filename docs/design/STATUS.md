@@ -14,7 +14,6 @@ How to use this file:
 | Country selected, in progress | CountrySelected.dc.html | v1 | Implemented 2026-11-22 | Map pans if the selected country would be hidden by the panel. Tapping the sea does nothing; × or system Back closes |
 | Country selected, conquered | CountryConquered.dc.html | v1 | Implemented 2026-11-22 | |
 | Dish detail | DishDetail.dc.html | v1 | Implemented 2026-11-22 | "Upload image" and "Start cooking" are stubs. Servings 1–12, metric only. Cooked dish status reads "best score N" (not designed yet). Flags are simplified drawings for the 5 sample countries |
-
 | "Coming soon" hint for locked countries | README.md | v1 | Implemented 2026-11-22 | Not designed in detail; see README "World map" |
 
 ## Change log
