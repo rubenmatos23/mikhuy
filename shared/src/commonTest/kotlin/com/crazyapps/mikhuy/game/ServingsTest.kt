@@ -42,8 +42,8 @@ class ServingsTest {
     fun countsUseKitchenFractions() {
         assertEquals("¾", scaled(Amount.Measured(1.0), 4, 3))
         assertEquals("1½ tsp", scaled(Amount.Measured(1.0, "tsp"), 4, 6))
-        assertEquals("⅓", scaled(Amount.Measured(1.0), 3, 1))
-        assertEquals("1⅔", scaled(Amount.Measured(5.0), 3, 1))
+        assertEquals("¼", scaled(Amount.Measured(1.0), 3, 1)) // 0.33
+        assertEquals("1¾", scaled(Amount.Measured(5.0), 3, 1)) // 1.67
         assertEquals("¼", scaled(Amount.Measured(1.0), 12, 1)) // never 0
         assertEquals("15", scaled(Amount.Measured(10.0), 4, 6))
         assertEquals("1", scaled(Amount.Measured(0.98)))

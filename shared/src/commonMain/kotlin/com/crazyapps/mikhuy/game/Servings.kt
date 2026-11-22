@@ -50,14 +50,12 @@ object Servings {
     private val fractions = listOf(
         0.0 to "",
         0.25 to "¼",
-        1.0 / 3 to "⅓",
         0.5 to "½",
-        2.0 / 3 to "⅔",
         0.75 to "¾",
         1.0 to "",
     )
 
-    /** Counts and spoons: nearest quarter or third below 10, whole numbers from 10 up, never 0. */
+    /** Counts and spoons: nearest quarter below 10 (the fonts have no ⅓/⅔ glyphs), whole numbers from 10 up, never 0. */
     private fun formatFraction(value: Double): String {
         if (value >= 10) return value.roundToInt().toString()
         var whole = floor(value).toInt()
