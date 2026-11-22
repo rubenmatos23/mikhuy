@@ -15,6 +15,7 @@ import com.crazyapps.mikhuy.ui.AppUiState
 import com.crazyapps.mikhuy.ui.AppViewModel
 import com.crazyapps.mikhuy.ui.Screen
 import com.crazyapps.mikhuy.ui.common.SystemBackHandler
+import com.crazyapps.mikhuy.ui.dish.DishDetailScreen
 import com.crazyapps.mikhuy.ui.map.MapCameraState
 import com.crazyapps.mikhuy.ui.map.WorldMapScreen
 import com.crazyapps.mikhuy.ui.map.rememberMapCameraState
@@ -50,15 +51,37 @@ fun App() {
 private fun MainContent(state: AppUiState, viewModel: AppViewModel, camera: MapCameraState) {
     val world = state.world ?: return
     AppShell(stats = state.topBarStats, onSettingsClick = viewModel::onSettingsClick) {
-        Box(Modifier.fillMaxSize()) {
-            WorldMapScreen(
-                state = state,
-                world = world,
-                camera = camera,
-                onSelectCountry = viewModel::selectCountry,
-                onCloseCountry = viewModel::clearSelection,
-                onDishClick = { viewModel.openDish(it.id) },
-            )
+        // Map and dish detail swap inside the shell; the top and bottom bars stay.
+        AnimatedContent(
+            targetState = state.screen,
+            contentKey = { it is Screen.DishDetail },
+            transitionSpec = { fadeIn() togetherWith fadeOut() },
+            label = "main",
+            modifier = Modifier.fillMaxSize(),
+        ) { screen ->
+            val dish = (screen as? Screen.DishDetail)?.let { state.dish(it.dishId) }
+            val dishCountry = dish?.let { state.country(it.countryCode) }
+            if (dish != null && dishCountry != null) {
+                DishDetailScreen(
+                    dish = dish,
+                    country = dishCountry,
+                    progress = state.progress,
+                    onBack = viewModel::back,
+                    onUploadImage = viewModel::onUploadImage,
+                    onStartCooking = viewModel::onStartCooking,
+                )
+            } else {
+                Box(Modifier.fillMaxSize()) {
+                    WorldMapScreen(
+                        state = state,
+                        world = world,
+                        camera = camera,
+                        onSelectCountry = viewModel::selectCountry,
+                        onCloseCountry = viewModel::clearSelection,
+                        onDishClick = { viewModel.openDish(it.id) },
+                    )
+                }
+            }
         }
     }
 }

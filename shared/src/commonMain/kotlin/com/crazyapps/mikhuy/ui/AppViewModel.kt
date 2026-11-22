@@ -49,6 +49,39 @@ data class AppUiState(
     fun countryStates(): Map<CountryCode, CountryState> =
         countries.associate { it.code to ProgressRules.countryState(it, progress) }
 
+    // --- Navigation rules (pure, unit-tested) -------------------------------------------------
+
+    /** Leaves the splash once content, map and splash animation are all done. */
+    fun leaveSplashIfReady(): AppUiState =
+        if (screen == Screen.Splash && contentLoaded && world != null && splashAnimationDone) copy(screen = Screen.Map) else this
+
+    /** New state with [code] selected, or null when the country has no recipes (locked). */
+    fun selecting(code: CountryCode): AppUiState? {
+        val country = country(code) ?: return null
+        if (country.dishes.isEmpty()) return null
+        return copy(selectedCountry = code)
+    }
+
+    /** Opens a dish of the selected country; the selection is kept for Back. */
+    fun openingDish(id: DishId): AppUiState {
+        val dish = dish(id) ?: return this
+        return copy(screen = Screen.DishDetail(id), selectedCountry = dish.countryCode)
+    }
+
+    /** True when the app handles Back itself; false means the system should (leave the app). */
+    fun canGoBack(): Boolean = when (screen) {
+        is Screen.DishDetail -> true
+        Screen.Map -> selectedCountry != null
+        Screen.Splash -> false
+    }
+
+    /** Dish detail → map with the same country selected; map with a selection → full map. */
+    fun back(): AppUiState = when (screen) {
+        is Screen.DishDetail -> copy(screen = Screen.Map)
+        Screen.Map -> copy(selectedCountry = null)
+        Screen.Splash -> this
+    }
+
     val topBarStats: TopBarStats
         get() = TopBarStats(
             conquest = ProgressRules.conquestStats(countries, progress),
@@ -82,49 +115,29 @@ class AppViewModel(
         _state.update { it.copy(splashAnimationDone = true).leaveSplashIfReady() }
     }
 
-    private fun AppUiState.leaveSplashIfReady(): AppUiState =
-        if (screen == Screen.Splash && contentLoaded && world != null && splashAnimationDone) copy(screen = Screen.Map) else this
-
-    /** Selects a country with recipes. Returns false for locked countries (nothing is selected). */
+    /** Selects a country with recipes. Returns false for locked countries (nothing changes). */
     fun selectCountry(code: CountryCode): Boolean {
-        val current = _state.value
-        val country = current.country(code) ?: return false
-        if (country.dishes.isEmpty()) return false
-        _state.update { it.copy(selectedCountry = code) }
+        val next = _state.value.selecting(code) ?: return false
+        _state.value = next
         return true
     }
 
-    fun clearSelection() {
-        _state.update { it.copy(selectedCountry = null) }
-    }
+    fun clearSelection() = _state.update { it.copy(selectedCountry = null) }
 
-    fun openDish(id: DishId) {
-        _state.update { it.copy(screen = Screen.DishDetail(id)) }
-    }
+    fun openDish(id: DishId) = _state.update { it.openingDish(id) }
 
-    /** Back from dish detail keeps the country selected. */
-    fun closeDish() {
-        _state.update { if (it.screen is Screen.DishDetail) it.copy(screen = Screen.Map) else it }
-    }
+    fun canGoBack(state: AppUiState = _state.value): Boolean = state.canGoBack()
 
-    /** True when the app handled Back itself; false means the system should handle it. */
-    fun canGoBack(state: AppUiState = _state.value): Boolean = when (state.screen) {
-        is Screen.DishDetail -> true
-        Screen.Map -> state.selectedCountry != null
-        Screen.Splash -> false
-    }
-
-    fun back() {
-        val s = _state.value
-        when (s.screen) {
-            is Screen.DishDetail -> closeDish()
-            Screen.Map -> clearSelection()
-            Screen.Splash -> Unit
-        }
-    }
+    fun back() = _state.update { it.back() }
 
     /** Stub: the settings / account screen is not designed yet. */
     fun onSettingsClick() = Unit
+
+    /** Stub: open decision (in-app camera only, or gallery allowed?). Does nothing until decided. */
+    fun onUploadImage() = Unit
+
+    /** Stub: cook mode is not built yet. */
+    fun onStartCooking() = Unit
 
     private companion object {
         const val WORLD_MAP_FILE = "files/world_110m.txt"
