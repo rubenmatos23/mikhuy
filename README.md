@@ -29,3 +29,17 @@ Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
 ---
 
 Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html)…
+### World map data
+
+The map is Natural Earth 1:110m Admin 0 countries (public domain, https://www.naturalearthdata.com),
+projected and simplified by `tools/map/build-world-map.mjs` into
+`shared/src/commonMain/composeResources/files/world_110m.txt`. To regenerate it:
+
+```
+node tools/map/build-world-map.mjs path/to/ne_110m_admin_0_countries.geojson
+```
+
+### Fonts
+
+Fredoka and Nunito (SIL Open Font License, see `licenses/`) are bundled in
+`shared/src/commonMain/composeResources/font`.

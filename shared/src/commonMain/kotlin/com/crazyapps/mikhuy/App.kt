@@ -15,6 +15,9 @@ import com.crazyapps.mikhuy.ui.AppUiState
 import com.crazyapps.mikhuy.ui.AppViewModel
 import com.crazyapps.mikhuy.ui.Screen
 import com.crazyapps.mikhuy.ui.common.SystemBackHandler
+import com.crazyapps.mikhuy.ui.map.MapCameraState
+import com.crazyapps.mikhuy.ui.map.WorldMapScreen
+import com.crazyapps.mikhuy.ui.map.rememberMapCameraState
 import com.crazyapps.mikhuy.ui.shell.AppShell
 import com.crazyapps.mikhuy.ui.splash.SplashScreen
 import com.crazyapps.mikhuy.ui.theme.MikhuyTheme
@@ -24,6 +27,8 @@ fun App() {
     MikhuyTheme {
         val viewModel = viewModel { AppViewModel() }
         val state by viewModel.state.collectAsStateWithLifecycle()
+        // Hoisted so zoom and pan survive opening the dish detail.
+        val camera = rememberMapCameraState()
 
         SystemBackHandler(enabled = viewModel.canGoBack(state), onBack = viewModel::back)
 
@@ -35,17 +40,23 @@ fun App() {
             if (splash) {
                 SplashScreen(onFinished = viewModel::onSplashAnimationDone)
             } else {
-                MainContent(state, viewModel)
+                MainContent(state, viewModel, camera)
             }
         }
     }
 }
 
 @Composable
-private fun MainContent(state: AppUiState, viewModel: AppViewModel) {
+private fun MainContent(state: AppUiState, viewModel: AppViewModel, camera: MapCameraState) {
+    val world = state.world ?: return
     AppShell(stats = state.topBarStats, onSettingsClick = viewModel::onSettingsClick) {
         Box(Modifier.fillMaxSize()) {
-            // World map and dish detail follow in the next milestones.
+            WorldMapScreen(
+                state = state,
+                world = world,
+                camera = camera,
+                onCountryTap = { country -> if (country == null || !viewModel.selectCountry(country.code)) viewModel.clearSelection() },
+            )
         }
     }
 }

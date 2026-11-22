@@ -10,7 +10,7 @@ How to use this file:
 | Theme (colors, fonts) | README.md | v1 | Implemented 2026-11-22 | Palette "Andean Fiesta", Fredoka + Nunito. Fredoka has no Czech háček letters (č, ř, ě…): titles fall back to the system font for those letters |
 | App shell (landscape, top bar, bottom bar) | README.md | v1 | Implemented 2026-11-22 | Settings button is a stub. Chef XP / level are fixed sample values. Android hides the system bars (swipe to show) |
 | Splash | Splash.dc.html | v1 | Implemented 2026-11-22 | Placeholder image |
-| World map | Main.dc.html | v1 | To implement | Needs real map data |
+| World map | Main.dc.html | v1 | Implemented 2026-11-22 | Natural Earth 1:110m (public domain), Natural Earth projection, built by tools/map/build-world-map.mjs. Antarctica left out. Pinch verified only via unit tests so far |
 | Country selected, in progress | CountrySelected.dc.html | v1 | To implement | |
 | Country selected, conquered | CountryConquered.dc.html | v1 | To implement | |
 | Dish detail | DishDetail.dc.html | v1 | To implement | "Upload image" stays a stub |
