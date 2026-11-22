@@ -72,7 +72,7 @@ Each `*.dc.html` file is one screen, drawn at **844 × 390 px** (a phone held in
 | Selected (any state) | Tapped by the player | Magenta `#FF4F79` outline 4 dp + a pill badge with 5 dots (filled saffron = cooked, outline = not yet) |
 
 - Legend bottom-left on the home map (Locked, Not started, In progress, Conquered).
-- Tapping a locked country does nothing (or shows a short "coming soon" hint).
+- Tapping a locked country shows a short "Coming soon" hint (decided 2026-11-22): a small pill at the top center of the map, in the legend style, with the country name and "· Coming soon" in saffron; it fades out after about 2 seconds. The current selection does not change. Not designed in detail yet.
 
 ## Interactions
 

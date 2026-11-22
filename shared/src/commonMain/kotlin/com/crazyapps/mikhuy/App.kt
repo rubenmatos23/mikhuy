@@ -55,7 +55,9 @@ private fun MainContent(state: AppUiState, viewModel: AppViewModel, camera: MapC
                 state = state,
                 world = world,
                 camera = camera,
-                onCountryTap = { country -> if (country == null || !viewModel.selectCountry(country.code)) viewModel.clearSelection() },
+                onSelectCountry = viewModel::selectCountry,
+                onCloseCountry = viewModel::clearSelection,
+                onDishClick = { viewModel.openDish(it.id) },
             )
         }
     }
