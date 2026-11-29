@@ -1,0 +1,232 @@
+{
+  "code": "JPN",
+  "name": "Japan",
+  "dishes": [
+    {
+      "id": "jpn-miso-soup",
+      "name": "Miso soup",
+      "difficulty": "Easy",
+      "timeMinutes": 15,
+      "servings": 4,
+      "image": null,
+      "about": "A light broth of dashi and miso with tofu, wakame seaweed and spring onion. It is part of an everyday Japanese meal.",
+      "history": "Miso arrived from China over a thousand years ago. Samurai carried it as a ration, and today miso soup is served with almost every home meal.",
+      "ingredients": [
+        {
+          "name": "Dashi stock",
+          "amount": 800,
+          "unit": "ml"
+        },
+        {
+          "name": "Miso paste",
+          "amount": 3,
+          "unit": "tbsp"
+        },
+        {
+          "name": "Silken tofu, diced",
+          "amount": 200,
+          "unit": "g"
+        },
+        {
+          "name": "Dried wakame",
+          "amount": 1,
+          "unit": "tbsp"
+        },
+        {
+          "name": "Spring onions, sliced",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "jpn-maki",
+      "name": "Maki sushi",
+      "difficulty": "Medium",
+      "timeMinutes": 60,
+      "servings": 4,
+      "image": null,
+      "about": "Seasoned rice and fillings rolled in nori seaweed and cut into rounds. Cucumber, avocado and salmon make an easy start.",
+      "history": "Sushi began as a way to preserve fish in fermented rice. Rolled maki became popular in the Edo period, when sushi turned into fast food in Tokyo.",
+      "ingredients": [
+        {
+          "name": "Sushi rice",
+          "amount": 400,
+          "unit": "g"
+        },
+        {
+          "name": "Rice vinegar",
+          "amount": 60,
+          "unit": "ml"
+        },
+        {
+          "name": "Sugar",
+          "amount": 1,
+          "unit": "tbsp"
+        },
+        {
+          "name": "Nori sheets",
+          "amount": 6
+        },
+        {
+          "name": "Sushi-grade salmon",
+          "amount": 200,
+          "unit": "g"
+        },
+        {
+          "name": "Cucumber",
+          "amount": 1
+        },
+        {
+          "name": "Avocado",
+          "amount": 1
+        },
+        {
+          "name": "Soy sauce, wasabi, pickled ginger",
+          "label": "To serve"
+        }
+      ]
+    },
+    {
+      "id": "jpn-shoyu-ramen",
+      "name": "Shoyu ramen",
+      "difficulty": "Hard",
+      "timeMinutes": 240,
+      "servings": 4,
+      "image": null,
+      "about": "Wheat noodles in a clear soy sauce broth, topped with pork, a soft marinated egg, nori and spring onion.",
+      "history": "Ramen came to Japan with Chinese cooks in the late 19th century. Shoyu ramen from Tokyo is one of the oldest styles.",
+      "ingredients": [
+        {
+          "name": "Chicken bones",
+          "amount": 1,
+          "unit": "kg"
+        },
+        {
+          "name": "Pork belly",
+          "amount": 500,
+          "unit": "g"
+        },
+        {
+          "name": "Soy sauce",
+          "amount": 120,
+          "unit": "ml"
+        },
+        {
+          "name": "Mirin",
+          "amount": 60,
+          "unit": "ml"
+        },
+        {
+          "name": "Fresh ramen noodles",
+          "amount": 500,
+          "unit": "g"
+        },
+        {
+          "name": "Eggs",
+          "amount": 4
+        },
+        {
+          "name": "Spring onions",
+          "amount": 4
+        },
+        {
+          "name": "Nori sheets",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "id": "jpn-tonkatsu",
+      "name": "Tonkatsu",
+      "difficulty": "Medium",
+      "timeMinutes": 35,
+      "servings": 4,
+      "image": null,
+      "about": "Thick pork cutlets coated in panko and fried until crisp, served with shredded cabbage, rice and a sweet-savory sauce.",
+      "history": "Tonkatsu began as a Western-style dish in Tokyo restaurants around 1900. Cooks made it thicker and served it sliced, ready for chopsticks.",
+      "ingredients": [
+        {
+          "name": "Pork loin cutlets",
+          "amount": 4
+        },
+        {
+          "name": "Flour",
+          "amount": 60,
+          "unit": "g"
+        },
+        {
+          "name": "Eggs, beaten",
+          "amount": 2
+        },
+        {
+          "name": "Panko breadcrumbs",
+          "amount": 120,
+          "unit": "g"
+        },
+        {
+          "name": "White cabbage, shredded",
+          "amount": 0.25
+        },
+        {
+          "name": "Tonkatsu sauce",
+          "amount": 80,
+          "unit": "ml"
+        },
+        {
+          "name": "Vegetable oil",
+          "label": "For frying"
+        }
+      ]
+    },
+    {
+      "id": "jpn-okonomiyaki",
+      "name": "Okonomiyaki",
+      "difficulty": "Medium",
+      "timeMinutes": 40,
+      "servings": 4,
+      "image": null,
+      "about": "A savory pancake of cabbage and batter cooked on a griddle and topped with sauce, mayonnaise, bonito flakes and seaweed.",
+      "history": "Okonomi means \"what you like\". The dish spread after the Second World War, when flour was easier to get than rice. Osaka and Hiroshima each have their own style.",
+      "ingredients": [
+        {
+          "name": "Flour",
+          "amount": 200,
+          "unit": "g"
+        },
+        {
+          "name": "Dashi stock",
+          "amount": 200,
+          "unit": "ml"
+        },
+        {
+          "name": "Eggs",
+          "amount": 4
+        },
+        {
+          "name": "Cabbage, finely shredded",
+          "amount": 400,
+          "unit": "g"
+        },
+        {
+          "name": "Pork belly, thinly sliced",
+          "amount": 150,
+          "unit": "g"
+        },
+        {
+          "name": "Okonomiyaki sauce",
+          "amount": 60,
+          "unit": "ml"
+        },
+        {
+          "name": "Japanese mayonnaise",
+          "amount": 3,
+          "unit": "tbsp"
+        },
+        {
+          "name": "Bonito flakes, aonori",
+          "label": "To serve"
+        }
+      ]
+    }
+  ]
+}

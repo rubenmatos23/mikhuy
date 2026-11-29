@@ -1,0 +1,243 @@
+{
+  "code": "PER",
+  "name": "Peru",
+  "dishes": [
+    {
+      "id": "per-ceviche",
+      "name": "Ceviche",
+      "difficulty": "Medium",
+      "timeMinutes": 40,
+      "servings": 4,
+      "image": null,
+      "about": "Raw white fish cured in fresh lime juice with red onion, chili and coriander. It is served cold with sweet potato and large-kernel corn.",
+      "history": "Fishermen on the Pacific coast have eaten fish cured in acidic juices for centuries. Limes arrived with the Spanish, and today Peru celebrates ceviche with its own national day on 28 June.",
+      "ingredients": [
+        {
+          "name": "Firm white fish, diced",
+          "amount": 600,
+          "unit": "g"
+        },
+        {
+          "name": "Limes, juiced",
+          "amount": 10
+        },
+        {
+          "name": "Red onion, thinly sliced",
+          "amount": 1
+        },
+        {
+          "name": "Ají limo or other hot chili",
+          "amount": 1
+        },
+        {
+          "name": "Fresh coriander",
+          "label": "1 handful"
+        },
+        {
+          "name": "Sweet potato, boiled",
+          "amount": 1
+        },
+        {
+          "name": "Corn cob, boiled",
+          "amount": 1
+        },
+        {
+          "name": "Salt",
+          "label": "To taste"
+        }
+      ]
+    },
+    {
+      "id": "per-lomo-saltado",
+      "name": "Lomo saltado",
+      "difficulty": "Medium",
+      "timeMinutes": 35,
+      "servings": 4,
+      "image": null,
+      "about": "Strips of beef stir-fried over high heat with onion, tomato and soy sauce, served with fries and rice.",
+      "history": "Lomo saltado comes from the chifa kitchens of Chinese immigrants who arrived in Peru in the 19th century. It joins the wok technique with Peruvian ingredients.",
+      "ingredients": [
+        {
+          "name": "Beef sirloin, in strips",
+          "amount": 500,
+          "unit": "g"
+        },
+        {
+          "name": "Red onion, in wedges",
+          "amount": 1
+        },
+        {
+          "name": "Tomatoes, in wedges",
+          "amount": 2
+        },
+        {
+          "name": "Ají amarillo, in strips",
+          "amount": 1
+        },
+        {
+          "name": "Soy sauce",
+          "amount": 3,
+          "unit": "tbsp"
+        },
+        {
+          "name": "Red wine vinegar",
+          "amount": 1,
+          "unit": "tbsp"
+        },
+        {
+          "name": "Potatoes, cut into fries",
+          "amount": 500,
+          "unit": "g"
+        },
+        {
+          "name": "White rice",
+          "label": "To serve"
+        }
+      ]
+    },
+    {
+      "id": "per-aji-de-gallina",
+      "name": "Ají de gallina",
+      "difficulty": "Medium",
+      "timeMinutes": 60,
+      "servings": 4,
+      "image": null,
+      "about": "Shredded chicken in a creamy, mildly spicy yellow sauce of ají amarillo, bread and milk, served with rice, potato and egg.",
+      "history": "The dish descends from a colonial-era manjar blanco of chicken. Over time cooks added the native ají amarillo, which gives it its colour and gentle heat.",
+      "ingredients": [
+        {
+          "name": "Chicken breast",
+          "amount": 800,
+          "unit": "g"
+        },
+        {
+          "name": "Slices of white bread",
+          "amount": 4
+        },
+        {
+          "name": "Evaporated milk",
+          "amount": 250,
+          "unit": "ml"
+        },
+        {
+          "name": "Ají amarillo paste",
+          "amount": 3,
+          "unit": "tbsp"
+        },
+        {
+          "name": "Onion, chopped",
+          "amount": 1
+        },
+        {
+          "name": "Garlic cloves",
+          "amount": 3
+        },
+        {
+          "name": "Walnuts or pecans",
+          "amount": 50,
+          "unit": "g"
+        },
+        {
+          "name": "Parmesan, grated",
+          "amount": 40,
+          "unit": "g"
+        }
+      ]
+    },
+    {
+      "id": "per-causa-limena",
+      "name": "Causa limeña",
+      "difficulty": "Easy",
+      "timeMinutes": 45,
+      "servings": 4,
+      "image": null,
+      "about": "Layers of cold mashed yellow potato seasoned with lime and ají amarillo, filled with chicken or tuna salad and avocado.",
+      "history": "Its name may come from the Quechua word kausay, \"sustenance\". A popular story links it to the war of independence, when it was sold to support the cause.",
+      "ingredients": [
+        {
+          "name": "Yellow potatoes",
+          "amount": 1,
+          "unit": "kg"
+        },
+        {
+          "name": "Limes, juiced",
+          "amount": 3
+        },
+        {
+          "name": "Ají amarillo paste",
+          "amount": 2,
+          "unit": "tbsp"
+        },
+        {
+          "name": "Vegetable oil",
+          "amount": 60,
+          "unit": "ml"
+        },
+        {
+          "name": "Cooked chicken or tuna",
+          "amount": 300,
+          "unit": "g"
+        },
+        {
+          "name": "Mayonnaise",
+          "amount": 4,
+          "unit": "tbsp"
+        },
+        {
+          "name": "Avocados",
+          "amount": 2
+        },
+        {
+          "name": "Salt",
+          "label": "To taste"
+        }
+      ]
+    },
+    {
+      "id": "per-papa-huancaina",
+      "name": "Papa a la huancaína",
+      "difficulty": "Easy",
+      "timeMinutes": 30,
+      "servings": 4,
+      "image": null,
+      "about": "Boiled potatoes covered with a smooth, spicy cheese sauce, served cold on lettuce with egg and black olives.",
+      "history": "The dish is named after Huancayo, in the central Andes. It is said to have been sold to railway workers building the line from Lima to the highlands.",
+      "ingredients": [
+        {
+          "name": "Yellow potatoes, boiled",
+          "amount": 6
+        },
+        {
+          "name": "Queso fresco",
+          "amount": 200,
+          "unit": "g"
+        },
+        {
+          "name": "Ají amarillo, seeded",
+          "amount": 3
+        },
+        {
+          "name": "Evaporated milk",
+          "amount": 120,
+          "unit": "ml"
+        },
+        {
+          "name": "Saltine crackers",
+          "amount": 4
+        },
+        {
+          "name": "Eggs, hard-boiled",
+          "amount": 2
+        },
+        {
+          "name": "Black olives",
+          "amount": 8
+        },
+        {
+          "name": "Lettuce leaves",
+          "label": "To serve"
+        }
+      ]
+    }
+  ]
+}
