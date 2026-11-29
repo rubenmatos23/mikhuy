@@ -1,0 +1,62 @@
+{
+  "dishId": "mex-tacos-al-pastor",
+  "tools": [
+    "Blender",
+    "Large frying pan or grill",
+    "Bowl for marinating",
+    "Knife and board"
+  ],
+  "serve": "Serve the tacos on a plate with lime, and take a photo to get your score.",
+  "steps": [
+    {
+      "text": "Toast and soak the guajillo chiles, then blend them with the achiote paste and pineapple juice.",
+      "ingredients": [
+        "dried-guajillo-chiles",
+        "achiote-paste",
+        "pineapple-juice"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Coat the pork slices in the marinade and leave them for at least 2 hours.",
+      "ingredients": [
+        "pork-shoulder"
+      ],
+      "tip": "Marinate overnight for the deepest flavour.",
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Cook the pork in a very hot pan, in batches, until charred at the edges. Chop it.",
+      "ingredients": [],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Cut the pineapple into small pieces and char it in the same pan.",
+      "ingredients": [
+        "fresh-pineapple"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Warm the tortillas in a dry pan.",
+      "ingredients": [
+        "small-corn-tortillas"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Fill the tortillas with pork, pineapple, onion and toppings.",
+      "ingredients": [
+        "white-onion",
+        "toppings"
+      ],
+      "image": null,
+      "video": null
+    }
+  ]
+}

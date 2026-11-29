@@ -13,35 +13,43 @@
       "history": "Fishermen on the Pacific coast have eaten fish cured in acidic juices for centuries. Limes arrived with the Spanish, and today Peru celebrates ceviche with its own national day on 28 June.",
       "ingredients": [
         {
+          "id": "firm-white-fish",
           "name": "Firm white fish, diced",
           "amount": 600,
           "unit": "g"
         },
         {
+          "id": "limes",
           "name": "Limes, juiced",
           "amount": 10
         },
         {
+          "id": "red-onion",
           "name": "Red onion, thinly sliced",
           "amount": 1
         },
         {
+          "id": "aji-limo",
           "name": "Ají limo or other hot chili",
           "amount": 1
         },
         {
+          "id": "fresh-coriander",
           "name": "Fresh coriander",
           "label": "1 handful"
         },
         {
+          "id": "sweet-potato",
           "name": "Sweet potato, boiled",
           "amount": 1
         },
         {
+          "id": "corn-cob",
           "name": "Corn cob, boiled",
           "amount": 1
         },
         {
+          "id": "salt",
           "name": "Salt",
           "label": "To taste"
         }
@@ -58,38 +66,46 @@
       "history": "Lomo saltado comes from the chifa kitchens of Chinese immigrants who arrived in Peru in the 19th century. It joins the wok technique with Peruvian ingredients.",
       "ingredients": [
         {
+          "id": "beef-sirloin",
           "name": "Beef sirloin, in strips",
           "amount": 500,
           "unit": "g"
         },
         {
+          "id": "red-onion",
           "name": "Red onion, in wedges",
           "amount": 1
         },
         {
+          "id": "tomatoes",
           "name": "Tomatoes, in wedges",
           "amount": 2
         },
         {
+          "id": "aji-amarillo",
           "name": "Ají amarillo, in strips",
           "amount": 1
         },
         {
+          "id": "soy-sauce",
           "name": "Soy sauce",
           "amount": 3,
           "unit": "tbsp"
         },
         {
+          "id": "red-wine-vinegar",
           "name": "Red wine vinegar",
           "amount": 1,
           "unit": "tbsp"
         },
         {
+          "id": "potatoes",
           "name": "Potatoes, cut into fries",
           "amount": 500,
           "unit": "g"
         },
         {
+          "id": "white-rice",
           "name": "White rice",
           "label": "To serve"
         }
@@ -106,38 +122,46 @@
       "history": "The dish descends from a colonial-era manjar blanco of chicken. Over time cooks added the native ají amarillo, which gives it its colour and gentle heat.",
       "ingredients": [
         {
+          "id": "chicken-breast",
           "name": "Chicken breast",
           "amount": 800,
           "unit": "g"
         },
         {
+          "id": "white-bread",
           "name": "Slices of white bread",
           "amount": 4
         },
         {
+          "id": "evaporated-milk",
           "name": "Evaporated milk",
           "amount": 250,
           "unit": "ml"
         },
         {
+          "id": "aji-amarillo-paste",
           "name": "Ají amarillo paste",
           "amount": 3,
           "unit": "tbsp"
         },
         {
+          "id": "onion",
           "name": "Onion, chopped",
           "amount": 1
         },
         {
+          "id": "garlic-cloves",
           "name": "Garlic cloves",
           "amount": 3
         },
         {
+          "id": "walnuts",
           "name": "Walnuts or pecans",
           "amount": 50,
           "unit": "g"
         },
         {
+          "id": "parmesan",
           "name": "Parmesan, grated",
           "amount": 40,
           "unit": "g"
@@ -155,39 +179,47 @@
       "history": "Its name may come from the Quechua word kausay, \"sustenance\". A popular story links it to the war of independence, when it was sold to support the cause.",
       "ingredients": [
         {
+          "id": "yellow-potatoes",
           "name": "Yellow potatoes",
           "amount": 1,
           "unit": "kg"
         },
         {
+          "id": "limes",
           "name": "Limes, juiced",
           "amount": 3
         },
         {
+          "id": "aji-amarillo-paste",
           "name": "Ají amarillo paste",
           "amount": 2,
           "unit": "tbsp"
         },
         {
+          "id": "vegetable-oil",
           "name": "Vegetable oil",
           "amount": 60,
           "unit": "ml"
         },
         {
+          "id": "chicken-or-tuna",
           "name": "Cooked chicken or tuna",
           "amount": 300,
           "unit": "g"
         },
         {
+          "id": "mayonnaise",
           "name": "Mayonnaise",
           "amount": 4,
           "unit": "tbsp"
         },
         {
+          "id": "avocados",
           "name": "Avocados",
           "amount": 2
         },
         {
+          "id": "salt",
           "name": "Salt",
           "label": "To taste"
         }
@@ -204,36 +236,44 @@
       "history": "The dish is named after Huancayo, in the central Andes. It is said to have been sold to railway workers building the line from Lima to the highlands.",
       "ingredients": [
         {
+          "id": "yellow-potatoes",
           "name": "Yellow potatoes, boiled",
           "amount": 6
         },
         {
+          "id": "queso-fresco",
           "name": "Queso fresco",
           "amount": 200,
           "unit": "g"
         },
         {
+          "id": "aji-amarillo",
           "name": "Ají amarillo, seeded",
           "amount": 3
         },
         {
+          "id": "evaporated-milk",
           "name": "Evaporated milk",
           "amount": 120,
           "unit": "ml"
         },
         {
+          "id": "saltine-crackers",
           "name": "Saltine crackers",
           "amount": 4
         },
         {
+          "id": "eggs",
           "name": "Eggs, hard-boiled",
           "amount": 2
         },
         {
+          "id": "black-olives",
           "name": "Black olives",
           "amount": 8
         },
         {
+          "id": "lettuce-leaves",
           "name": "Lettuce leaves",
           "label": "To serve"
         }

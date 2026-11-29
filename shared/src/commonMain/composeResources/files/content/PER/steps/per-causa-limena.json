@@ -1,0 +1,61 @@
+{
+  "dishId": "per-causa-limena",
+  "tools": [
+    "Pot",
+    "Potato masher or ricer",
+    "Square dish or ring mould",
+    "Mixing bowls"
+  ],
+  "serve": "Serve it cold in neat slices, and take a photo to get your score.",
+  "steps": [
+    {
+      "text": "Boil the potatoes until soft, peel them and mash them while warm.",
+      "ingredients": [
+        "yellow-potatoes"
+      ],
+      "tip": "A ricer gives the smoothest causa.",
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Mix in the lime juice, ají amarillo paste, oil and salt until smooth. Let it cool.",
+      "ingredients": [
+        "limes",
+        "aji-amarillo-paste",
+        "vegetable-oil",
+        "salt"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Mix the chicken or tuna with the mayonnaise.",
+      "ingredients": [
+        "chicken-or-tuna",
+        "mayonnaise"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Slice the avocados.",
+      "ingredients": [
+        "avocados"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Spread half the potato in the dish, then the filling and the avocado, and finish with the rest of the potato.",
+      "ingredients": [],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Chill for at least 30 minutes, then cut into portions.",
+      "ingredients": [],
+      "image": null,
+      "video": null
+    }
+  ]
+}

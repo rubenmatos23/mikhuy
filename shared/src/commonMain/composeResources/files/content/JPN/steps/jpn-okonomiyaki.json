@@ -1,0 +1,54 @@
+{
+  "dishId": "jpn-okonomiyaki",
+  "tools": [
+    "Large bowl",
+    "Frying pan or griddle",
+    "Two spatulas"
+  ],
+  "serve": "Serve it on a plate while the bonito flakes dance, and take a photo to get your score.",
+  "steps": [
+    {
+      "text": "Mix the flour and dashi into a smooth batter, then beat in the eggs.",
+      "ingredients": [
+        "flour",
+        "dashi-stock",
+        "eggs"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Fold in the cabbage.",
+      "ingredients": [
+        "cabbage"
+      ],
+      "tip": "Mix lightly to keep the pancake fluffy.",
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Pour a round of batter into a hot oiled pan and lay the pork slices on top.",
+      "ingredients": [
+        "pork-belly"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Cook for 5 minutes, flip, and cook 5 more minutes with the pork side down.",
+      "ingredients": [],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Brush with sauce, zigzag with mayonnaise and top with bonito flakes and aonori.",
+      "ingredients": [
+        "okonomiyaki-sauce",
+        "japanese-mayonnaise",
+        "bonito-flakes"
+      ],
+      "image": null,
+      "video": null
+    }
+  ]
+}

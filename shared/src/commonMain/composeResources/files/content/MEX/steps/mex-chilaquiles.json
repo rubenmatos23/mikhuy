@@ -1,0 +1,53 @@
+{
+  "dishId": "mex-chilaquiles",
+  "tools": [
+    "Large frying pan",
+    "Small frying pan",
+    "Knife and board"
+  ],
+  "serve": "Serve them at once while still crunchy, and take a photo to get your score.",
+  "steps": [
+    {
+      "text": "Fry the tortilla triangles in hot oil until crisp, then drain them.",
+      "ingredients": [
+        "corn-tortillas",
+        "vegetable-oil"
+      ],
+      "tip": "Day-old tortillas fry crisper than fresh ones.",
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Heat the salsa in the large pan until it bubbles.",
+      "ingredients": [
+        "salsa"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Add the chips and toss for a minute, until coated but still a little crunchy.",
+      "ingredients": [],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Fry the eggs in the small pan.",
+      "ingredients": [
+        "eggs"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Top the chilaquiles with crema, cheese, onion rings and the eggs.",
+      "ingredients": [
+        "mexican-crema",
+        "queso-fresco",
+        "white-onion"
+      ],
+      "image": null,
+      "video": null
+    }
+  ]
+}

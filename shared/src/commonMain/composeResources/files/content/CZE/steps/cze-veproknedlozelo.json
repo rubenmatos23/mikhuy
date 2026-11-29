@@ -1,0 +1,59 @@
+{
+  "dishId": "cze-veproknedlozelo",
+  "tools": [
+    "Roasting dish",
+    "Saucepan",
+    "Knife and board"
+  ],
+  "serve": "Serve pork, dumplings and cabbage side by side, and take a photo to get your score.",
+  "steps": [
+    {
+      "text": "Heat the oven to 180 °C. Rub the pork with salt, crushed garlic and caraway.",
+      "ingredients": [
+        "pork-shoulder",
+        "garlic-cloves",
+        "caraway-seeds"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Roast it with a little water for about 2 hours, basting often.",
+      "ingredients": [],
+      "tip": "Score the fat first for a crisp crackling.",
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Fry the chopped onion, add the sauerkraut and a little water, and braise for 30 minutes.",
+      "ingredients": [
+        "onion",
+        "sauerkraut"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Season the cabbage with the sugar until it tastes sweet and sour.",
+      "ingredients": [
+        "sugar"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Warm and slice the dumplings.",
+      "ingredients": [
+        "bread-dumplings"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Slice the pork and spoon over the roasting juices.",
+      "ingredients": [],
+      "image": null,
+      "video": null
+    }
+  ]
+}

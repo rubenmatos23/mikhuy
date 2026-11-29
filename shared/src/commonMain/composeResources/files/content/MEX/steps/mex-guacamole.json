@@ -1,0 +1,53 @@
+{
+  "dishId": "mex-guacamole",
+  "tools": [
+    "Molcajete or bowl",
+    "Fork",
+    "Knife and board"
+  ],
+  "serve": "Serve it in a bowl with tortilla chips, and take a photo to get your score.",
+  "steps": [
+    {
+      "text": "Finely chop the onion, the chili and the coriander.",
+      "ingredients": [
+        "white-onion",
+        "serrano-chili",
+        "fresh-coriander"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Halve the avocados, remove the stones and scoop them into the bowl.",
+      "ingredients": [
+        "ripe-avocados"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Mash them with a fork, leaving some chunks.",
+      "ingredients": [],
+      "tip": "Mash just before serving so the guacamole stays green.",
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Stir in the onion, chili, coriander, lime juice and salt.",
+      "ingredients": [
+        "lime",
+        "salt"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Fold in the diced tomato.",
+      "ingredients": [
+        "tomato"
+      ],
+      "image": null,
+      "video": null
+    }
+  ]
+}

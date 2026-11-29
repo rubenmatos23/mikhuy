@@ -1,12 +1,15 @@
 package com.crazyapps.mikhuy.data.content
 
 import com.crazyapps.mikhuy.model.Country
+import com.crazyapps.mikhuy.model.Dish
+import com.crazyapps.mikhuy.model.DishSteps
 import com.crazyapps.mikhuy.resources.Res
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * Loads recipe content laid out as `countries.json` plus one `<CODE>/recipes.json` per country.
+ * Loads recipe content laid out as `countries.json`, one `<CODE>/recipes.json` per country
+ * and one `<CODE>/steps/<dishId>.json` per dish.
  * [read] fetches a file by its relative path; today it reads bundled resources
  * ([bundled]), later it can call the backend with the same paths.
  */
@@ -18,9 +21,14 @@ class ContentLoader(private val read: suspend (path: String) -> String) {
         country
     }
 
+    /** Cooking-mode steps of [dish], from `<CODE>/steps/<dishId>.json`. */
+    suspend fun steps(dish: Dish): DishSteps =
+        ContentJson.parseSteps(read("${dish.countryCode}/$STEPS_FOLDER/${dish.id}.json"), dish)
+
     companion object {
         const val INDEX_FILE = "countries.json"
         const val RECIPES_FILE = "recipes.json"
+        const val STEPS_FOLDER = "steps"
 
         /** Folder inside composeResources/files that holds the bundled content. */
         const val BUNDLED_ROOT = "files/content"

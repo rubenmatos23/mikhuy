@@ -1,0 +1,61 @@
+{
+  "dishId": "cze-svickova",
+  "tools": [
+    "Roasting dish with lid",
+    "Blender",
+    "Saucepan",
+    "Knife and board"
+  ],
+  "serve": "Serve beef and dumplings with the sauce, cranberries and whipped cream, and take a photo to get your score.",
+  "steps": [
+    {
+      "text": "Heat the oven to 160 °C. Brown the beef on all sides.",
+      "ingredients": [
+        "beef-sirloin"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Chop the vegetables and the onion and brown them in the dish with the spices.",
+      "ingredients": [
+        "carrots",
+        "parsley-root",
+        "celeriac",
+        "onion",
+        "spices"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Put the beef on the vegetables, add a cup of water, cover and roast for about 2 hours.",
+      "ingredients": [],
+      "tip": "Baste now and then, and add water if it dries out.",
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Take out the beef. Remove the bay leaf, then blend the vegetables with the juices until smooth.",
+      "ingredients": [],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Stir in the cream and simmer the sauce for 5 minutes. Season with a little sugar, lemon and salt.",
+      "ingredients": [
+        "cream"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Slice the beef and warm the dumplings.",
+      "ingredients": [
+        "bread-dumplings"
+      ],
+      "image": null,
+      "video": null
+    }
+  ]
+}

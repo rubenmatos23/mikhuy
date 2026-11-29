@@ -1,0 +1,77 @@
+{
+  "dishId": "mex-mole-poblano",
+  "tools": [
+    "Large pot",
+    "Dry frying pan",
+    "Blender",
+    "Large saucepan",
+    "Sieve"
+  ],
+  "serve": "Serve it with rice, sprinkle over the rest of the sesame seeds, and take a photo to get your score.",
+  "steps": [
+    {
+      "text": "Simmer the chicken or turkey in salted water until tender, about 45 minutes. Keep the broth.",
+      "ingredients": [
+        "chicken-or-turkey"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Seed the chiles and toast them briefly in a dry pan, then soak them in hot water.",
+      "ingredients": [
+        "dried-mulato-chiles",
+        "dried-ancho-chiles",
+        "dried-pasilla-chiles"
+      ],
+      "tip": "Toast only seconds per side: burnt chiles make the mole bitter.",
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Toast the almonds, half the sesame seeds and the spices until fragrant.",
+      "ingredients": [
+        "almonds",
+        "sesame-seeds",
+        "spices"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Roast the tomatoes in the pan until soft and blackened in spots.",
+      "ingredients": [
+        "tomatoes"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Blend the chiles, nuts, spices and tomatoes with some broth until very smooth. Strain.",
+      "ingredients": [],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Fry the paste in a little oil in the saucepan for 10 minutes, stirring often.",
+      "ingredients": [],
+      "tip": "The sauce spits: use a long spoon.",
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Add the chocolate and the broth bit by bit, and simmer for 30 minutes until glossy.",
+      "ingredients": [
+        "mexican-chocolate"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Add the meat and warm it in the sauce.",
+      "ingredients": [],
+      "image": null,
+      "video": null
+    }
+  ]
+}

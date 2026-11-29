@@ -36,6 +36,8 @@ data class Dish(
 )
 
 data class Ingredient(
+    /** Stable within its dish; cooking steps refer to ingredients by this id. */
+    val id: String,
     val amount: Amount,
     val name: String,
 )

@@ -1,0 +1,68 @@
+{
+  "dishId": "per-ceviche",
+  "tools": [
+    "Sharp knife and board",
+    "Glass or ceramic bowl",
+    "Citrus squeezer",
+    "Small pot"
+  ],
+  "serve": "Serve it right away with the sweet potato and corn, and take a photo to get your score.",
+  "steps": [
+    {
+      "text": "Boil the sweet potato and the corn cob until tender. Let them cool, then slice the potato and cut the corn into rounds.",
+      "ingredients": [
+        "sweet-potato",
+        "corn-cob"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Slice the red onion very thinly and rinse it in cold water to soften its bite.",
+      "ingredients": [
+        "red-onion"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Cut the fish into even cubes of about 2 cm and keep them cold in the fridge.",
+      "ingredients": [
+        "firm-white-fish"
+      ],
+      "tip": "Very fresh, very cold fish is the secret of a good ceviche.",
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Squeeze the limes. Seed and finely chop the chili.",
+      "ingredients": [
+        "limes",
+        "aji-limo"
+      ],
+      "tip": "Squeeze gently: pressing too hard makes the juice bitter.",
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Put the fish in the bowl, season with salt, add the chili and pour over the lime juice. Stir and leave for 2 to 5 minutes.",
+      "ingredients": [
+        "firm-white-fish",
+        "limes",
+        "aji-limo",
+        "salt"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Add the onion and chopped coriander and mix gently.",
+      "ingredients": [
+        "red-onion",
+        "fresh-coriander"
+      ],
+      "image": null,
+      "video": null
+    }
+  ]
+}

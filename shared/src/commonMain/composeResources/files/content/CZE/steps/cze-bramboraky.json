@@ -1,0 +1,53 @@
+{
+  "dishId": "cze-bramboraky",
+  "tools": [
+    "Grater",
+    "Bowl",
+    "Clean kitchen towel",
+    "Frying pan"
+  ],
+  "serve": "Serve them hot and crisp, and take a photo to get your score.",
+  "steps": [
+    {
+      "text": "Grate the potatoes and squeeze out the liquid in a towel.",
+      "ingredients": [
+        "potatoes"
+      ],
+      "tip": "The drier the potato, the crispier the pancake.",
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Mix with the eggs, flour, garlic, marjoram, salt and pepper.",
+      "ingredients": [
+        "eggs",
+        "flour",
+        "garlic-cloves",
+        "dried-marjoram",
+        "salt-and-pepper"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Heat a thin layer of fat in the pan.",
+      "ingredients": [
+        "lard-or-oil"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Spread spoonfuls of batter thin and fry until golden and crisp on both sides.",
+      "ingredients": [],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Drain on paper and keep warm while you fry the rest.",
+      "ingredients": [],
+      "image": null,
+      "video": null
+    }
+  ]
+}

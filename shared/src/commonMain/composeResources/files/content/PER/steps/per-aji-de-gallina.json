@@ -1,0 +1,61 @@
+{
+  "dishId": "per-aji-de-gallina",
+  "tools": [
+    "Pot",
+    "Large frying pan",
+    "Blender",
+    "Knife and board"
+  ],
+  "serve": "Serve it over rice with potato and egg, and take a photo to get your score.",
+  "steps": [
+    {
+      "text": "Poach the chicken in salted water for about 20 minutes. Keep the broth.",
+      "ingredients": [
+        "chicken-breast"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Shred the chicken with two forks once it is cool enough to handle.",
+      "ingredients": [],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Soak the bread in the evaporated milk, then blend it smooth.",
+      "ingredients": [
+        "white-bread",
+        "evaporated-milk"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Fry the chopped onion and garlic until soft, then add the ají amarillo paste and cook for 3 minutes.",
+      "ingredients": [
+        "onion",
+        "garlic-cloves",
+        "aji-amarillo-paste"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Stir in the bread mixture and a ladle of broth. Simmer, stirring, until thick and creamy.",
+      "ingredients": [],
+      "tip": "Add more broth if the sauce gets too thick.",
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Add the chicken, the chopped walnuts and the parmesan, and warm through.",
+      "ingredients": [
+        "walnuts",
+        "parmesan"
+      ],
+      "image": null,
+      "video": null
+    }
+  ]
+}

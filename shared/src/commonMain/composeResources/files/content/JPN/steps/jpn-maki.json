@@ -1,0 +1,60 @@
+{
+  "dishId": "jpn-maki",
+  "tools": [
+    "Pot with lid",
+    "Bamboo rolling mat",
+    "Sharp knife",
+    "Wide bowl"
+  ],
+  "serve": "Serve the rolls with soy sauce, wasabi and ginger, and take a photo to get your score.",
+  "steps": [
+    {
+      "text": "Rinse the rice until the water runs clear, then cook it.",
+      "ingredients": [
+        "sushi-rice"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Warm the vinegar with the sugar and a pinch of salt, and fold it into the hot rice. Let it cool.",
+      "ingredients": [
+        "rice-vinegar",
+        "sugar"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Cut the salmon, cucumber and avocado into long thin strips.",
+      "ingredients": [
+        "sushi-grade-salmon",
+        "cucumber",
+        "avocado"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Lay a nori sheet on the mat and spread a thin layer of rice, leaving a strip free at the top.",
+      "ingredients": [
+        "nori-sheets"
+      ],
+      "tip": "Wet your hands so the rice does not stick.",
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Add a line of filling and roll tightly with the mat.",
+      "ingredients": [],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Cut each roll into 6 to 8 pieces with a wet knife.",
+      "ingredients": [],
+      "image": null,
+      "video": null
+    }
+  ]
+}

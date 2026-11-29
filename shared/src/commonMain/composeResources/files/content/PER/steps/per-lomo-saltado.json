@@ -1,0 +1,63 @@
+{
+  "dishId": "per-lomo-saltado",
+  "tools": [
+    "Wok or large frying pan",
+    "Deep pan for frying",
+    "Pot for rice",
+    "Knife and board"
+  ],
+  "serve": "Serve it with a mound of rice, and take a photo to get your score.",
+  "steps": [
+    {
+      "text": "Cook the white rice and keep it warm.",
+      "ingredients": [
+        "white-rice"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Fry the potato sticks in hot oil until golden and crisp. Drain and salt them.",
+      "ingredients": [
+        "potatoes"
+      ],
+      "tip": "Dry the potatoes well before frying so they stay crisp.",
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Heat the wok until very hot. Sear the beef strips in two batches for a minute or two, then take them out.",
+      "ingredients": [
+        "beef-sirloin"
+      ],
+      "tip": "Do not crowd the wok, or the beef steams instead of searing.",
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "In the same wok, stir-fry the onion and ají amarillo for one minute.",
+      "ingredients": [
+        "red-onion",
+        "aji-amarillo"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Put the beef back, add the soy sauce and vinegar, then the tomatoes. Toss for 30 seconds, just until the tomatoes are warm.",
+      "ingredients": [
+        "soy-sauce",
+        "red-wine-vinegar",
+        "tomatoes"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Fold in the fries at the last moment.",
+      "ingredients": [],
+      "image": null,
+      "video": null
+    }
+  ]
+}

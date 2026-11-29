@@ -1,0 +1,78 @@
+{
+  "dishId": "mex-pozole-rojo",
+  "tools": [
+    "Large pot",
+    "Dry frying pan",
+    "Blender",
+    "Knife and board",
+    "Small bowls for toppings"
+  ],
+  "serve": "Serve it in a bowl, add the toppings, and take a photo to get your score.",
+  "steps": [
+    {
+      "text": "Put the pork in the large pot with half the onion, two garlic cloves and salt. Cover with water and bring to a boil.",
+      "ingredients": [
+        "pork-shoulder",
+        "white-onion",
+        "garlic-cloves",
+        "salt"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Skim off the foam, then simmer gently for about an hour, until the pork is tender.",
+      "ingredients": [],
+      "tip": "Keep it at a gentle simmer for a clear broth.",
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Toast the guajillo and ancho chiles in a dry pan, a few seconds per side, until they smell toasty. Then cover them with hot water and let them soften.",
+      "ingredients": [
+        "dried-guajillo-chiles",
+        "dried-ancho-chiles"
+      ],
+      "tip": "Watch them closely: burnt chiles turn the broth bitter.",
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Seed the softened chiles and blend them with the rest of the garlic, a piece of onion and a cup of the broth. Strain the sauce.",
+      "ingredients": [
+        "garlic-cloves"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Pour the chile sauce into the pot and stir.",
+      "ingredients": [],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Rinse the hominy and add it to the pot with the oregano. Simmer for 20 minutes.",
+      "ingredients": [
+        "cooked-hominy",
+        "dried-oregano"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Shred the pork into bite-sized pieces and taste the broth for salt.",
+      "ingredients": [],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Prepare the toppings: shred the cabbage, slice the radishes and cut the lime into wedges.",
+      "ingredients": [
+        "toppings"
+      ],
+      "image": null,
+      "video": null
+    }
+  ]
+}

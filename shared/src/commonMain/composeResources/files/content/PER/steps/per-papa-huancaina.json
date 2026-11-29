@@ -1,0 +1,56 @@
+{
+  "dishId": "per-papa-huancaina",
+  "tools": [
+    "Pot",
+    "Small frying pan",
+    "Blender",
+    "Knife and board"
+  ],
+  "serve": "Serve it cold with the sauce on top, and take a photo to get your score.",
+  "steps": [
+    {
+      "text": "Boil the potatoes and the eggs. Let them cool, then peel and slice them.",
+      "ingredients": [
+        "yellow-potatoes",
+        "eggs"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Fry the ají amarillo briefly in a little oil to soften it.",
+      "ingredients": [
+        "aji-amarillo"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Blend the ají, cheese, milk and crackers until smooth and thick.",
+      "ingredients": [
+        "queso-fresco",
+        "evaporated-milk",
+        "saltine-crackers"
+      ],
+      "tip": "Add crackers to thicken the sauce, or milk to loosen it.",
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Lay the lettuce on a plate and arrange the potato slices on top.",
+      "ingredients": [
+        "lettuce-leaves"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Cover with the sauce and garnish with egg and olives.",
+      "ingredients": [
+        "black-olives"
+      ],
+      "image": null,
+      "video": null
+    }
+  ]
+}

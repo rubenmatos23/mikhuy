@@ -1,0 +1,60 @@
+{
+  "dishId": "ita-risotto-milanese",
+  "tools": [
+    "Wide heavy pan",
+    "Saucepan for the broth",
+    "Wooden spoon",
+    "Grater"
+  ],
+  "serve": "Serve it on a flat plate, spread out in a wave, and take a photo to get your score.",
+  "steps": [
+    {
+      "text": "Keep the broth hot in a saucepan. Soak the saffron in a little of it.",
+      "ingredients": [
+        "broth",
+        "saffron-threads"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Soften the onion in half the butter without browning it.",
+      "ingredients": [
+        "onion",
+        "butter"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Add the rice and toast it for 2 minutes, stirring. Pour in the wine and let it evaporate.",
+      "ingredients": [
+        "carnaroli-rice",
+        "dry-white-wine"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Add the broth a ladle at a time, stirring, for about 17 minutes.",
+      "ingredients": [],
+      "tip": "Add the next ladle only when the last one is almost absorbed.",
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Stir in the saffron halfway through.",
+      "ingredients": [],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Off the heat, beat in the rest of the butter and the parmesan. Let it rest for 2 minutes.",
+      "ingredients": [
+        "parmesan"
+      ],
+      "image": null,
+      "video": null
+    }
+  ]
+}

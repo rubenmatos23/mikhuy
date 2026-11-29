@@ -1,0 +1,52 @@
+{
+  "dishId": "jpn-miso-soup",
+  "tools": [
+    "Saucepan",
+    "Small bowl",
+    "Ladle"
+  ],
+  "serve": "Serve it in small bowls, and take a photo to get your score.",
+  "steps": [
+    {
+      "text": "Soak the wakame in water for 5 minutes, then drain it.",
+      "ingredients": [
+        "dried-wakame"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Heat the dashi until just simmering.",
+      "ingredients": [
+        "dashi-stock"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Add the tofu cubes and the wakame and warm them for a minute.",
+      "ingredients": [
+        "silken-tofu"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Turn off the heat. Dissolve the miso in a ladle of dashi and stir it in.",
+      "ingredients": [
+        "miso-paste"
+      ],
+      "tip": "Never boil miso: it loses its aroma.",
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Add the spring onions.",
+      "ingredients": [
+        "spring-onions"
+      ],
+      "image": null,
+      "video": null
+    }
+  ]
+}

@@ -70,4 +70,24 @@ class BundledContentTest {
             assertTrue(File(BundledContent.root, "${dish.countryCode}/$image").isFile, "${dish.id}: $image missing")
         }
     }
+
+    @Test
+    fun everyDishHasValidSteps() {
+        val loader = ContentLoader { File(BundledContent.root, it).readText() }
+        for (dish in countries.flatMap { it.dishes }) {
+            // parseSteps checks the dish id and that every step uses known ingredient ids.
+            val steps = runBlocking { loader.steps(dish) }
+            assertTrue(steps.tools.isNotEmpty(), "${dish.id}: no tools")
+            assertTrue(steps.serve.isNotBlank(), "${dish.id}: no serve line")
+            assertTrue(steps.steps.all { it.text.isNotBlank() }, "${dish.id}: empty step")
+        }
+    }
+
+    @Test
+    fun everyStepFileBelongsToADish() {
+        for (country in countries) {
+            val files = File(BundledContent.root, "${country.code}/steps").listFiles()!!.map { it.name }.toSet()
+            assertEquals(country.dishes.map { "${it.id}.json" }.toSet(), files, country.code)
+        }
+    }
 }
