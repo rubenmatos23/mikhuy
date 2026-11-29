@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mikhuy cooking prep checklist</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#FFB627}a:hover{color:#FFD27A}
+@keyframes cook-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+</style>
+</helmet>
+<div style="width: 844px; height: 390px; box-sizing: border-box; display: flex; flex-direction: column; background: #17112B; color: #F6F1FF; font-family: Nunito, system-ui, sans-serif; overflow: hidden">
+  <header style="height: 52px; flex-shrink: 0; box-sizing: border-box; padding: 0 16px 0 4px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #2C2350; background: #1E1738">
+    <button aria-label="Exit cooking" style="width: 44px; height: 44px; flex-shrink: 0; border: 0; border-radius: 22px; background: transparent; color: #F6F1FF; display: flex; align-items: center; justify-content: center; cursor: pointer">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+    </button>
+    <div style="display: flex; flex-direction: column; gap: 0; min-width: 0; width: 190px">
+      <span style="font-family: Fredoka, sans-serif; font-weight: 700; font-size: 18px; line-height: 1.15">Pozole rojo</span>
+      <span style="font-size: 12px; font-weight: 700; color: #FFB627">Prep · get ready</span>
+    </div>
+    <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 4px">
+      <div role="img" aria-label="Progress: prep, then 8 steps" style="display: flex; gap: 4px">
+        <span style="flex: 1 1 0; height: 7px; border-radius: 4px; background: #FFB627"></span>
+        <span style="flex: 1 1 0; height: 7px; border-radius: 4px; background: #2C2350"></span>
+        <span style="flex: 1 1 0; height: 7px; border-radius: 4px; background: #2C2350"></span>
+        <span style="flex: 1 1 0; height: 7px; border-radius: 4px; background: #2C2350"></span>
+        <span style="flex: 1 1 0; height: 7px; border-radius: 4px; background: #2C2350"></span>
+        <span style="flex: 1 1 0; height: 7px; border-radius: 4px; background: #2C2350"></span>
+        <span style="flex: 1 1 0; height: 7px; border-radius: 4px; background: #2C2350"></span>
+        <span style="flex: 1 1 0; height: 7px; border-radius: 4px; background: #2C2350"></span>
+        <span style="flex: 1 1 0; height: 7px; border-radius: 4px; background: #2C2350"></span>
+      </div>
+      <span style="font-size: 11px; font-weight: 600; color: #B4A9D6">Prep · then 8 steps · about 90 min</span>
+    </div>
+    <svg width="42" height="28" viewBox="0 0 48 32" role="img" aria-label="Flag of Mexico" style="flex-shrink: 0; border-radius: 5px; border: 1px solid #3A3063"><rect x="0" y="0" width="16" height="32" fill="#006847"></rect><rect x="16" y="0" width="16" height="32" fill="#FFFFFF"></rect><rect x="32" y="0" width="16" height="32" fill="#CE1126"></rect><circle cx="24" cy="16" r="4.5" fill="#8C6A3E"></circle></svg>
+  </header>
+  <main style="flex-grow: 1; min-height: 0; display: flex; gap: 14px; padding: 12px 16px 0">
+    <section aria-label="Ingredients checklist" style="flex: 1 1 0; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 10px 14px; border-radius: 16px; background: #221A3D; border: 1px solid #2C2350">
+      <div style="display: flex; align-items: baseline; gap: 10px">
+        <h2 style="margin: 0; font-family: Fredoka, sans-serif; font-size: 15px; font-weight: 600; color: #FF4F79">Ingredients</h2>
+        <span style="font-size: 12px; font-weight: 600; color: #B4A9D6">for 4 servings</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; row-gap: 2px">
+        <sc-for list="{{ingredients}}" as="item" hint-placeholder-count="9">
+          <label style="display: flex; align-items: center; gap: 10px; min-height: 34px; font-size: 13px; font-weight: 600; cursor: pointer; color: {{item.color}}">
+            <input type="checkbox" defaultChecked="{{item.checked}}" style="width: 20px; height: 20px; margin: 0; flex-shrink: 0; accent-color: #FFB627">
+            <span style="width: 44px; flex-shrink: 0; font-weight: 800; color: #2EC4B6">{{item.amount}}</span>
+            <span style="min-width: 0">{{item.name}}</span>
+          </label>
+        </sc-for>
+      </div>
+    </section>
+    <section aria-label="Tools checklist" style="width: 230px; flex-shrink: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 10px 14px; border-radius: 16px; background: #221A3D; border: 1px solid #2C2350">
+      <h2 style="margin: 0; font-family: Fredoka, sans-serif; font-size: 15px; font-weight: 600; color: #FF4F79">Tools</h2>
+      <div style="display: flex; flex-direction: column; gap: 2px">
+        <sc-for list="{{tools}}" as="tool" hint-placeholder-count="5">
+          <label style="display: flex; align-items: center; gap: 10px; min-height: 34px; font-size: 13px; font-weight: 600; cursor: pointer; color: {{tool.color}}">
+            <input type="checkbox" defaultChecked="{{tool.checked}}" style="width: 20px; height: 20px; margin: 0; flex-shrink: 0; accent-color: #FFB627">
+            <span>{{tool.name}}</span>
+          </label>
+        </sc-for>
+      </div>
+    </section>
+  </main>
+  <footer style="height: 64px; flex-shrink: 0; box-sizing: border-box; padding: 0 16px; display: flex; align-items: center; gap: 12px">
+    <div role="note" style="display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 12px; background: rgba(46, 196, 182, 0.12); border: 1.5px solid #2EC4B6">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2EC4B6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><rect x="3" y="3" width="18" height="18" rx="4"></rect><path d="M8 12l3 3 5-6"></path></svg>
+      <span style="font-size: 14px; font-weight: 800; color: #F6F1FF">Tick what you have ready before you start</span>
+    </div>
+    <span style="flex-grow: 1"></span>
+    <button style="height: 46px; padding: 0 26px; display: flex; align-items: center; gap: 8px; border: 0; border-radius: 23px; background: #FFB627; color: #17112B; font-family: Fredoka, sans-serif; font-size: 17px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 0 #C7841A; transform-origin: center; animation: cook-pulse 1.2s ease-in-out infinite">
+      Let's cook
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+    </button>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":844,"height":390}}'>
+class Component extends DCLogic {
+renderVals() {
+const done = '#B4A9D6', todo = '#F6F1FF';
+const row = (amount, name, checked) => ({ amount, name, checked, color: checked ? done : todo });
+return {
+ingredients: [
+row('1 kg', 'Pork shoulder', true),
+row('800 g', 'Cooked hominy', true),
+row('4', 'Guajillo chiles', true),
+row('2', 'Ancho chiles', true),
+row('1', 'White onion', true),
+row('4', 'Garlic cloves', false),
+row('1 tsp', 'Dried oregano', false),
+row('', 'Salt', true),
+row('', 'Cabbage, radishes, lime', false)
+],
+tools: [
+{ name: 'Large pot', checked: true, color: done },
+{ name: 'Dry frying pan', checked: false, color: todo },
+{ name: 'Blender', checked: false, color: todo },
+{ name: 'Knife and board', checked: true, color: done },
+{ name: 'Small bowls for toppings', checked: false, color: todo }
+]
+};
+}
+}
+</script>
+</body>
+</html>
