@@ -23,15 +23,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -47,6 +42,7 @@ import com.crazyapps.mikhuy.ui.common.Flag
 import com.crazyapps.mikhuy.ui.common.MikhuyIconButton
 import com.crazyapps.mikhuy.ui.common.MikhuyIcons
 import com.crazyapps.mikhuy.ui.common.PhotoPlaceholder
+import com.crazyapps.mikhuy.ui.common.PrimaryButton
 import com.crazyapps.mikhuy.ui.common.ProgressDots
 import com.crazyapps.mikhuy.ui.common.formatDuration
 import com.crazyapps.mikhuy.ui.theme.MikhuyColors
@@ -58,13 +54,14 @@ fun DishDetailScreen(
     dish: Dish,
     country: Country,
     progress: PlayerProgress,
+    servings: Int,
+    onServingsChange: (Int) -> Unit,
     onBack: () -> Unit,
     onUploadImage: () -> Unit,
     onStartCooking: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val text = MikhuyTheme.text
-    var servings by rememberSaveable(dish.id) { mutableIntStateOf(dish.servings) }
 
     Column(modifier.fillMaxSize()) {
         // Header: back, name, meta line, flag
@@ -114,12 +111,12 @@ fun DishDetailScreen(
             IngredientsCard(
                 dish = dish,
                 servings = servings,
-                onServingsChange = { servings = Servings.clamp(it) },
+                onServingsChange = onServingsChange,
                 modifier = Modifier.width(290.dp).fillMaxHeight(),
             )
         }
 
-        // Bottom row: progress, Upload image (stub), Start cooking (stub)
+        // Bottom row: progress, Upload image (stub), Start cooking
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -141,7 +138,7 @@ fun DishDetailScreen(
                 )
             }
             UploadImageButton(onUploadImage)
-            StartCookingButton(onStartCooking)
+            PrimaryButton("Start cooking", onStartCooking, leadingIcon = MikhuyIcons.Play)
         }
     }
 }
@@ -238,35 +235,5 @@ private fun UploadImageButton(onClick: () -> Unit) {
     ) {
         Icon(MikhuyIcons.Camera, null, tint = MikhuyColors.teal, modifier = Modifier.size(18.dp))
         Text("Upload image", style = MikhuyTheme.text.button, color = MikhuyColors.teal)
-    }
-}
-
-/** Saffron, raised (4 dp darker edge below, like the mockup's box-shadow). Cook mode is not built yet. */
-@Composable
-private fun StartCookingButton(onClick: () -> Unit) {
-    val shape = RoundedCornerShape(22.dp)
-    Box(Modifier.padding(bottom = 4.dp)) {
-        Row(
-            Modifier
-                .height(44.dp)
-                .drawBehind {
-                    val edge = 4.dp.toPx()
-                    drawRoundRect(
-                        MikhuyColors.saffronPressedEdge,
-                        topLeft = Offset(0f, edge),
-                        size = size,
-                        cornerRadius = CornerRadius(size.height / 2),
-                    )
-                }
-                .clip(shape)
-                .background(MikhuyColors.saffron)
-                .clickable(role = Role.Button, onClick = onClick, indication = ripple(), interactionSource = null)
-                .padding(horizontal = 24.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Icon(MikhuyIcons.Play, null, tint = MikhuyColors.onPrimary, modifier = Modifier.size(18.dp))
-            Text("Start cooking", style = MikhuyTheme.text.primaryButton, color = MikhuyColors.onPrimary)
-        }
     }
 }

@@ -36,6 +36,12 @@ class MikhuyTextStyles(fredoka: FontFamily, nunito: FontFamily) {
     val zoomButton = TextStyle(fontFamily = fredoka, fontWeight = FontWeight.SemiBold, fontSize = 22.sp)
     val stepperButton = TextStyle(fontFamily = fredoka, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
     val placeholderTitle = TextStyle(fontFamily = fredoka, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+    // Cooking mode (CookPrep / CookStep / CookFinish)
+    val cookTitle = TextStyle(fontFamily = fredoka, fontWeight = FontWeight.Bold, fontSize = 18.sp, lineHeight = 1.15.em)
+    val cardTitle = TextStyle(fontFamily = fredoka, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+    val finishTitle = TextStyle(fontFamily = fredoka, fontWeight = FontWeight.Bold, fontSize = 34.sp, lineHeight = 1.1.em)
+    val cookButton = TextStyle(fontFamily = fredoka, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+    val cookButtonSecondary = TextStyle(fontFamily = fredoka, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
 
     // Nunito: everything else
     val tagline = TextStyle(fontFamily = nunito, fontWeight = FontWeight.Bold, fontSize = 18.sp)
@@ -47,6 +53,16 @@ class MikhuyTextStyles(fredoka: FontFamily, nunito: FontFamily) {
     val stepperValue = TextStyle(fontFamily = nunito, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
     val label = TextStyle(fontFamily = nunito, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
     val labelSmall = TextStyle(fontFamily = nunito, fontWeight = FontWeight.SemiBold, fontSize = 11.sp)
+    // Cooking mode
+    val cookStatus = TextStyle(fontFamily = nunito, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+    val checkAmount = TextStyle(fontFamily = nunito, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+    val instruction = TextStyle(fontFamily = nunito, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+    val stepText = TextStyle(fontFamily = nunito, fontWeight = FontWeight.Bold, fontSize = 20.sp, lineHeight = 1.4.em)
+    val tip = TextStyle(fontFamily = nunito, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, lineHeight = 1.4.em)
+    val stepIngredient = TextStyle(fontFamily = nunito, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+    val stepAmount = TextStyle(fontFamily = nunito, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+    val finishBody = TextStyle(fontFamily = nunito, fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 1.45.em)
+    val finishDots = TextStyle(fontFamily = nunito, fontWeight = FontWeight.Bold, fontSize = 13.sp)
 }
 
 private val LocalTextStyles = staticCompositionLocalOf<MikhuyTextStyles> {
