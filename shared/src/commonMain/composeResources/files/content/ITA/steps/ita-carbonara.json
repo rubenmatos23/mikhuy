@@ -1,0 +1,52 @@
+{
+  "dishId": "ita-carbonara",
+  "tools": [
+    "Large pot",
+    "Frying pan",
+    "Bowl",
+    "Grater"
+  ],
+  "serve": "Serve it at once with extra pecorino and pepper, and take a photo to get your score.",
+  "steps": [
+    {
+      "text": "Bring a large pot of salted water to a boil.",
+      "ingredients": [],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Fry the guanciale slowly in a dry pan until crisp. Turn off the heat.",
+      "ingredients": [
+        "guanciale"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Whisk the yolks, the whole egg, most of the pecorino and plenty of pepper in a bowl.",
+      "ingredients": [
+        "egg-yolks",
+        "whole-egg",
+        "pecorino-romano",
+        "black-pepper"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Cook the spaghetti until al dente. Keep a cup of the pasta water.",
+      "ingredients": [
+        "spaghetti"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Off the heat, toss the pasta with the guanciale. Add the egg mix and a splash of pasta water, stirring fast until creamy.",
+      "ingredients": [],
+      "tip": "Off the heat! Too much heat turns the eggs into scrambled eggs.",
+      "image": null,
+      "video": null
+    }
+  ]
+}

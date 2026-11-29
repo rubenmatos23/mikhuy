@@ -1,0 +1,65 @@
+{
+  "dishId": "ita-pizza-margherita",
+  "tools": [
+    "Large bowl",
+    "Baking tray or pizza stone",
+    "Kitchen towel"
+  ],
+  "serve": "Serve it whole on a board, and take a photo to get your score.",
+  "steps": [
+    {
+      "text": "Mix the flour, water and yeast, then add the salt. Knead for 10 minutes until smooth.",
+      "ingredients": [
+        "flour",
+        "water",
+        "dried-yeast",
+        "salt"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Cover the dough and let it rise for about 1½ hours, until doubled.",
+      "ingredients": [],
+      "tip": "A warm spot helps the dough rise.",
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Heat the oven to its highest setting with the tray inside.",
+      "ingredients": [],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Crush the tomatoes with a little salt and olive oil. Tear the mozzarella and let it drain.",
+      "ingredients": [
+        "peeled-tomatoes",
+        "mozzarella",
+        "olive-oil"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Divide the dough and stretch each piece thin with your fingers, leaving a thicker edge.",
+      "ingredients": [],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Spread the tomato, add the mozzarella and bake for 6 to 10 minutes until blistered.",
+      "ingredients": [],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Finish with fresh basil and a drizzle of oil.",
+      "ingredients": [
+        "fresh-basil"
+      ],
+      "image": null,
+      "video": null
+    }
+  ]
+}

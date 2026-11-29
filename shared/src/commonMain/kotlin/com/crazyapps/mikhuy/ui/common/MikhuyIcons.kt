@@ -41,6 +41,39 @@ object MikhuyIcons {
     /** Replaces the "✓" character, which neither bundled font contains. */
     val Check: ImageVector = strokeIcon("Check", 3f, "M5 12.5l4.5 4.5L19 7.5")
 
+    // Cooking mode
+    val ArrowRight: ImageVector = strokeIcon("ArrowRight", 2.6f, "M5 12h14M13 6l6 6-6 6")
+
+    val ArrowLeft: ImageVector = strokeIcon("ArrowLeft", 2.6f, "M19 12H5M11 6l-6 6 6 6")
+
+    /** Ticked box of the prep instruction. */
+    val CheckSquare: ImageVector = strokeIcon(
+        "CheckSquare", 2.2f,
+        "M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4z",
+        "M8 12l3 3 5-6",
+    )
+
+    val Lightbulb: ImageVector = strokeIcon(
+        "Lightbulb", 2f,
+        "M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z",
+    )
+
+    val Sun: ImageVector = strokeIcon(
+        "Sun", 2f,
+        circle(12f, 12f, 4f),
+        "M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4",
+    )
+
+    val Target: ImageVector = strokeIcon("Target", 2f, circle(12f, 12f, 9f), circle(12f, 12f, 4f))
+
+    val Star: ImageVector = strokeIcon("Star", 2f, "M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z")
+
+    val Landscape: ImageVector = strokeIcon(
+        "Landscape", 2f,
+        "M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z",
+        "M3 15l5-5 4 4 3-3 6 6",
+    )
+
     private fun circle(cx: Float, cy: Float, r: Float) =
         "M${cx - r} ${cy}a$r $r 0 1 0 ${2 * r} 0a$r $r 0 1 0 ${-2 * r} 0z"
 

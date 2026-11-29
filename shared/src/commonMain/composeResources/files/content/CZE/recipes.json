@@ -1,0 +1,265 @@
+{
+  "code": "CZE",
+  "name": "Czech Republic",
+  "dishes": [
+    {
+      "id": "cze-svickova",
+      "name": "Svíčková",
+      "difficulty": "Hard",
+      "timeMinutes": 180,
+      "servings": 6,
+      "image": null,
+      "about": "Beef sirloin braised with root vegetables, then served in a smooth, creamy vegetable sauce with bread dumplings, cranberries and whipped cream.",
+      "history": "Svíčková is the classic Sunday and wedding dish of Bohemia. The sauce comes from the Austro-Hungarian kitchen, where root vegetables and cream were everyday staples.",
+      "ingredients": [
+        {
+          "id": "beef-sirloin",
+          "name": "Beef sirloin",
+          "amount": 1,
+          "unit": "kg"
+        },
+        {
+          "id": "carrots",
+          "name": "Carrots",
+          "amount": 2
+        },
+        {
+          "id": "parsley-root",
+          "name": "Parsley root",
+          "amount": 1
+        },
+        {
+          "id": "celeriac",
+          "name": "Celeriac",
+          "amount": 0.25
+        },
+        {
+          "id": "onion",
+          "name": "Onion",
+          "amount": 1
+        },
+        {
+          "id": "cream",
+          "name": "Cream",
+          "amount": 250,
+          "unit": "ml"
+        },
+        {
+          "id": "spices",
+          "name": "Allspice, bay leaf, peppercorns",
+          "label": "1 pinch"
+        },
+        {
+          "id": "bread-dumplings",
+          "name": "Bread dumplings, cranberries",
+          "label": "To serve"
+        }
+      ]
+    },
+    {
+      "id": "cze-gulas",
+      "name": "Guláš",
+      "difficulty": "Medium",
+      "timeMinutes": 150,
+      "servings": 4,
+      "image": null,
+      "about": "Beef slowly stewed with lots of onion, sweet paprika and caraway until the sauce is thick and dark. Served with dumplings or bread.",
+      "history": "Goulash came from Hungarian herdsmen, but the Czech version is thicker and became a pub classic, often eaten with a beer.",
+      "ingredients": [
+        {
+          "id": "beef-shin",
+          "name": "Beef shin, in chunks",
+          "amount": 1,
+          "unit": "kg"
+        },
+        {
+          "id": "onions",
+          "name": "Onions, chopped",
+          "amount": 600,
+          "unit": "g"
+        },
+        {
+          "id": "sweet-paprika",
+          "name": "Sweet paprika",
+          "amount": 3,
+          "unit": "tbsp"
+        },
+        {
+          "id": "caraway-seeds",
+          "name": "Caraway seeds",
+          "amount": 1,
+          "unit": "tsp"
+        },
+        {
+          "id": "tomato-paste",
+          "name": "Tomato paste",
+          "amount": 2,
+          "unit": "tbsp"
+        },
+        {
+          "id": "garlic-cloves",
+          "name": "Garlic cloves",
+          "amount": 3
+        },
+        {
+          "id": "dried-marjoram",
+          "name": "Dried marjoram",
+          "amount": 1,
+          "unit": "tsp"
+        },
+        {
+          "id": "lard-or-oil",
+          "name": "Lard or oil",
+          "amount": 2,
+          "unit": "tbsp"
+        }
+      ]
+    },
+    {
+      "id": "cze-veproknedlozelo",
+      "name": "Vepřo knedlo zelo",
+      "difficulty": "Medium",
+      "timeMinutes": 120,
+      "servings": 4,
+      "image": null,
+      "about": "Roast pork with caraway and garlic, bread dumplings and braised sauerkraut. Its name is just its three parts: pork, dumpling, cabbage.",
+      "history": "This is often called the Czech national dish. It is the heart of Sunday lunch in many Czech families.",
+      "ingredients": [
+        {
+          "id": "pork-shoulder",
+          "name": "Pork shoulder",
+          "amount": 1.2,
+          "unit": "kg"
+        },
+        {
+          "id": "caraway-seeds",
+          "name": "Caraway seeds",
+          "amount": 2,
+          "unit": "tsp"
+        },
+        {
+          "id": "garlic-cloves",
+          "name": "Garlic cloves",
+          "amount": 4
+        },
+        {
+          "id": "sauerkraut",
+          "name": "Sauerkraut",
+          "amount": 500,
+          "unit": "g"
+        },
+        {
+          "id": "onion",
+          "name": "Onion",
+          "amount": 1
+        },
+        {
+          "id": "sugar",
+          "name": "Sugar",
+          "amount": 1,
+          "unit": "tbsp"
+        },
+        {
+          "id": "bread-dumplings",
+          "name": "Bread dumplings",
+          "label": "To serve"
+        }
+      ]
+    },
+    {
+      "id": "cze-smazeny-syr",
+      "name": "Smažený sýr",
+      "difficulty": "Easy",
+      "timeMinutes": 20,
+      "servings": 4,
+      "image": null,
+      "about": "Thick slices of cheese, breaded and fried until golden outside and melting inside. Served with fries and tartar sauce.",
+      "history": "Fried cheese became a favourite in Czechoslovak canteens and street stands in the 1950s and 60s, and it is still on almost every pub menu.",
+      "ingredients": [
+        {
+          "id": "edam-cheese",
+          "name": "Edam cheese, in thick slices",
+          "amount": 400,
+          "unit": "g"
+        },
+        {
+          "id": "flour",
+          "name": "Flour",
+          "amount": 60,
+          "unit": "g"
+        },
+        {
+          "id": "eggs",
+          "name": "Eggs, beaten",
+          "amount": 2
+        },
+        {
+          "id": "breadcrumbs",
+          "name": "Breadcrumbs",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "id": "vegetable-oil",
+          "name": "Vegetable oil",
+          "label": "For frying"
+        },
+        {
+          "id": "tartar-sauce",
+          "name": "Tartar sauce, fries",
+          "label": "To serve"
+        }
+      ]
+    },
+    {
+      "id": "cze-bramboraky",
+      "name": "Bramboráky",
+      "difficulty": "Easy",
+      "timeMinutes": 40,
+      "servings": 4,
+      "image": null,
+      "about": "Crispy potato pancakes with garlic and marjoram, fried in a little lard or oil.",
+      "history": "Potato pancakes are a country dish found across Central Europe. In Bohemia they are flavoured with marjoram and garlic and eaten at fairs and at home.",
+      "ingredients": [
+        {
+          "id": "potatoes",
+          "name": "Potatoes, grated",
+          "amount": 1,
+          "unit": "kg"
+        },
+        {
+          "id": "eggs",
+          "name": "Eggs",
+          "amount": 2
+        },
+        {
+          "id": "flour",
+          "name": "Flour",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "id": "garlic-cloves",
+          "name": "Garlic cloves, crushed",
+          "amount": 4
+        },
+        {
+          "id": "dried-marjoram",
+          "name": "Dried marjoram",
+          "amount": 2,
+          "unit": "tsp"
+        },
+        {
+          "id": "salt-and-pepper",
+          "name": "Salt and pepper",
+          "label": "To taste"
+        },
+        {
+          "id": "lard-or-oil",
+          "name": "Lard or oil",
+          "label": "For frying"
+        }
+      ]
+    }
+  ]
+}

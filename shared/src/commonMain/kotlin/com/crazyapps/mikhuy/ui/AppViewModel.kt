@@ -6,11 +6,13 @@ import com.crazyapps.mikhuy.data.GameRepository
 import com.crazyapps.mikhuy.data.SampleGameRepository
 import com.crazyapps.mikhuy.game.CountryState
 import com.crazyapps.mikhuy.game.ProgressRules
+import com.crazyapps.mikhuy.game.Servings
 import com.crazyapps.mikhuy.map.WorldMap
 import com.crazyapps.mikhuy.model.Country
 import com.crazyapps.mikhuy.model.CountryCode
 import com.crazyapps.mikhuy.model.Dish
 import com.crazyapps.mikhuy.model.DishId
+import com.crazyapps.mikhuy.model.DishSteps
 import com.crazyapps.mikhuy.model.PlayerProgress
 import com.crazyapps.mikhuy.ui.shell.TopBarStats
 import com.crazyapps.mikhuy.resources.Res
@@ -26,6 +28,9 @@ sealed interface Screen {
     data object Splash : Screen
     data object Map : Screen
     data class DishDetail(val dishId: DishId) : Screen
+
+    /** Cooking mode, full screen. [page]: 0 = prep checklist, 1..N = step N, N + 1 = finish. */
+    data class Cooking(val dishId: DishId, val page: Int) : Screen
 }
 
 data class AppUiState(
@@ -38,6 +43,12 @@ data class AppUiState(
     /** Null until the bundled map has been parsed (during the splash). */
     val world: WorldMap? = null,
     val splashAnimationDone: Boolean = false,
+    /** Servings chosen on dish detail; reset when a dish is opened, kept through cooking mode. */
+    val servings: Int = Servings.MIN,
+    /** Steps of the dish being cooked; set while [screen] is [Screen.Cooking]. */
+    val cookingSteps: DishSteps? = null,
+    /** True once "Let's cook" was tapped, so its pulse does not start again on the prep page. */
+    val leftPrep: Boolean = false,
 ) {
     private val countriesByCode: Map<CountryCode, Country> by lazy { countries.associateBy { it.code } }
 
@@ -65,18 +76,57 @@ data class AppUiState(
     /** Opens a dish of the selected country; the selection is kept for Back. */
     fun openingDish(id: DishId): AppUiState {
         val dish = dish(id) ?: return this
-        return copy(screen = Screen.DishDetail(id), selectedCountry = dish.countryCode)
+        return copy(screen = Screen.DishDetail(id), selectedCountry = dish.countryCode, servings = dish.servings)
+    }
+
+    fun withServings(servings: Int): AppUiState = copy(servings = Servings.clamp(servings))
+
+    // --- Cooking mode ---
+
+    /** Opens the prep checklist of the dish shown on dish detail; ignored anywhere else. */
+    fun startingCooking(steps: DishSteps): AppUiState {
+        val detail = screen as? Screen.DishDetail ?: return this
+        if (detail.dishId != steps.dishId) return this
+        return copy(screen = Screen.Cooking(detail.dishId, 0), cookingSteps = steps, leftPrep = false)
+    }
+
+    /** Last cooking page (finish), or -1 outside cooking mode. */
+    val lastCookingPage: Int get() = cookingSteps?.let { it.steps.size + 1 } ?: -1
+
+    /** Prep → step 1 → … → finish. */
+    fun cookNext(): AppUiState {
+        val cooking = screen as? Screen.Cooking ?: return this
+        if (cooking.page >= lastCookingPage) return this
+        return copy(screen = cooking.copy(page = cooking.page + 1), leftPrep = true)
+    }
+
+    /** Finish → last step → … → step 1 → prep. */
+    fun cookPrevious(): AppUiState {
+        val cooking = screen as? Screen.Cooking ?: return this
+        if (cooking.page <= 0) return this
+        return copy(screen = cooking.copy(page = cooking.page - 1))
+    }
+
+    /** × in the cooking header: back to dish detail, servings and country selection kept. */
+    fun exitingCooking(): AppUiState {
+        val cooking = screen as? Screen.Cooking ?: return this
+        return copy(screen = Screen.DishDetail(cooking.dishId), cookingSteps = null, leftPrep = false)
     }
 
     /** True when the app handles Back itself; false means the system should (leave the app). */
     fun canGoBack(): Boolean = when (screen) {
+        is Screen.Cooking -> true
         is Screen.DishDetail -> true
         Screen.Map -> selectedCountry != null
         Screen.Splash -> false
     }
 
-    /** Dish detail → map with the same country selected; map with a selection → full map. */
-    fun back(): AppUiState = when (screen) {
+    /**
+     * Cooking → previous page, prep → dish detail; dish detail → map with the same country
+     * selected; map with a selection → full map.
+     */
+    fun back(): AppUiState = when (val s = screen) {
+        is Screen.Cooking -> if (s.page == 0) exitingCooking() else cookPrevious()
         is Screen.DishDetail -> copy(screen = Screen.Map)
         Screen.Map -> copy(selectedCountry = null)
         Screen.Splash -> this
@@ -136,8 +186,37 @@ class AppViewModel(
     /** Stub: open decision (in-app camera only, or gallery allowed?). Does nothing until decided. */
     fun onUploadImage() = Unit
 
-    /** Stub: cook mode is not built yet. */
-    fun onStartCooking() = Unit
+    fun setServings(servings: Int) = _state.update { it.withServings(servings) }
+
+    private var loadingSteps = false
+
+    /** Loads the dish's steps, then opens the prep checklist. On a load error it stays on dish detail. */
+    fun startCooking() {
+        val detail = _state.value.screen as? Screen.DishDetail ?: return
+        val dish = _state.value.dish(detail.dishId) ?: return
+        if (loadingSteps) return
+        loadingSteps = true
+        viewModelScope.launch {
+            try {
+                val steps = repository.steps(dish)
+                _state.update { it.startingCooking(steps) }
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                println("Mikhuy: could not load steps of ${dish.id}: $e")
+            } finally {
+                loadingSteps = false
+            }
+        }
+    }
+
+    fun cookNext() = _state.update { it.cookNext() }
+
+    fun cookPrevious() = _state.update { it.cookPrevious() }
+
+    fun exitCooking() = _state.update { it.exitingCooking() }
+
+    /** Stub: the in-app camera and AI scoring are not built yet (camera screen not designed). */
+    fun onTakePhoto() = Unit
 
     private companion object {
         const val WORLD_MAP_FILE = "files/world_110m.txt"

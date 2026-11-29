@@ -1,0 +1,52 @@
+{
+  "dishId": "cze-smazeny-syr",
+  "tools": [
+    "Three shallow plates",
+    "Frying pan",
+    "Paper towels"
+  ],
+  "serve": "Serve it hot with tartar sauce and fries, and take a photo to get your score.",
+  "steps": [
+    {
+      "text": "Put the flour, the beaten eggs and the breadcrumbs on three plates.",
+      "ingredients": [
+        "flour",
+        "eggs",
+        "breadcrumbs"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Coat each cheese slice in flour, egg and breadcrumbs, then in egg and breadcrumbs again.",
+      "ingredients": [
+        "edam-cheese"
+      ],
+      "tip": "The double coat keeps the cheese from leaking out.",
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Heat the oil in the pan.",
+      "ingredients": [
+        "vegetable-oil"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Fry the cheese for about 1 minute per side until golden. Drain on paper.",
+      "ingredients": [],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Put the tartar sauce in a small bowl.",
+      "ingredients": [
+        "tartar-sauce"
+      ],
+      "image": null,
+      "video": null
+    }
+  ]
+}

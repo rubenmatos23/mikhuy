@@ -1,0 +1,59 @@
+{
+  "dishId": "ita-tiramisu",
+  "tools": [
+    "Two mixing bowls",
+    "Whisk or electric mixer",
+    "Serving dish",
+    "Small sieve"
+  ],
+  "serve": "Serve a slice with the cocoa layer on top, and take a photo to get your score.",
+  "steps": [
+    {
+      "text": "Separate the eggs. Whisk the yolks with the sugar until pale.",
+      "ingredients": [
+        "eggs",
+        "sugar"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Beat in the mascarpone until smooth.",
+      "ingredients": [
+        "mascarpone"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Whisk the whites to stiff peaks and fold them gently into the cream.",
+      "ingredients": [],
+      "tip": "Fold, don't stir, to keep the cream airy.",
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Dip the ladyfingers quickly in the coffee and lay them in the dish.",
+      "ingredients": [
+        "ladyfingers",
+        "strong-coffee"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Cover with half the cream, then repeat the layers.",
+      "ingredients": [],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Chill overnight, then dust with cocoa just before serving.",
+      "ingredients": [
+        "cocoa-powder"
+      ],
+      "image": null,
+      "video": null
+    }
+  ]
+}

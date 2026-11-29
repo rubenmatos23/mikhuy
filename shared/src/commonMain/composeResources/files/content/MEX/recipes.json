@@ -1,0 +1,279 @@
+{
+  "code": "MEX",
+  "name": "Mexico",
+  "dishes": [
+    {
+      "id": "mex-tacos-al-pastor",
+      "name": "Tacos al pastor",
+      "difficulty": "Medium",
+      "timeMinutes": 60,
+      "servings": 4,
+      "image": null,
+      "about": "Thin slices of pork marinated in chiles and achiote, cooked on a vertical spit and served on small corn tortillas with pineapple.",
+      "history": "Lebanese immigrants brought spit-roasted lamb to Puebla in the early 20th century. Mexican cooks swapped in pork and a chile marinade, and tacos al pastor were born in Mexico City.",
+      "ingredients": [
+        {
+          "id": "pork-shoulder",
+          "name": "Pork shoulder, thinly sliced",
+          "amount": 1,
+          "unit": "kg"
+        },
+        {
+          "id": "dried-guajillo-chiles",
+          "name": "Dried guajillo chiles",
+          "amount": 3
+        },
+        {
+          "id": "achiote-paste",
+          "name": "Achiote paste",
+          "amount": 50,
+          "unit": "g"
+        },
+        {
+          "id": "pineapple-juice",
+          "name": "Pineapple juice",
+          "amount": 120,
+          "unit": "ml"
+        },
+        {
+          "id": "small-corn-tortillas",
+          "name": "Small corn tortillas",
+          "amount": 16
+        },
+        {
+          "id": "fresh-pineapple",
+          "name": "Fresh pineapple",
+          "amount": 0.25
+        },
+        {
+          "id": "white-onion",
+          "name": "White onion, chopped",
+          "amount": 1
+        },
+        {
+          "id": "toppings",
+          "name": "Coriander, lime, salsa",
+          "label": "To serve"
+        }
+      ]
+    },
+    {
+      "id": "mex-guacamole",
+      "name": "Guacamole",
+      "difficulty": "Easy",
+      "timeMinutes": 15,
+      "servings": 4,
+      "image": null,
+      "about": "Ripe avocado mashed with lime, onion, chili and coriander. Fresh, simple and made just before eating.",
+      "history": "The Aztecs made ahuacamolli, an avocado sauce, long before the Spanish arrived. The word comes from Nahuatl ahuacatl (avocado) and molli (sauce).",
+      "ingredients": [
+        {
+          "id": "ripe-avocados",
+          "name": "Ripe avocados",
+          "amount": 3
+        },
+        {
+          "id": "lime",
+          "name": "Lime, juiced",
+          "amount": 1
+        },
+        {
+          "id": "white-onion",
+          "name": "White onion, finely chopped",
+          "amount": 0.5
+        },
+        {
+          "id": "serrano-chili",
+          "name": "Serrano chili, chopped",
+          "amount": 1
+        },
+        {
+          "id": "tomato",
+          "name": "Tomato, diced",
+          "amount": 1
+        },
+        {
+          "id": "fresh-coriander",
+          "name": "Fresh coriander",
+          "label": "1 handful"
+        },
+        {
+          "id": "salt",
+          "name": "Salt",
+          "label": "To taste"
+        }
+      ]
+    },
+    {
+      "id": "mex-chilaquiles",
+      "name": "Chilaquiles",
+      "difficulty": "Easy",
+      "timeMinutes": 30,
+      "servings": 4,
+      "image": null,
+      "about": "Fried tortilla chips simmered briefly in red or green salsa, topped with cream, cheese, onion and often a fried egg.",
+      "history": "Chilaquiles were a way to use up yesterday's tortillas. The name comes from Nahuatl chīlāquilitl, roughly \"herbs in chili\", and today it is a classic breakfast.",
+      "ingredients": [
+        {
+          "id": "corn-tortillas",
+          "name": "Corn tortillas, cut in triangles",
+          "amount": 12
+        },
+        {
+          "id": "salsa",
+          "name": "Green or red salsa",
+          "amount": 500,
+          "unit": "ml"
+        },
+        {
+          "id": "mexican-crema",
+          "name": "Mexican crema",
+          "amount": 100,
+          "unit": "ml"
+        },
+        {
+          "id": "queso-fresco",
+          "name": "Queso fresco, crumbled",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "id": "white-onion",
+          "name": "White onion, in rings",
+          "amount": 0.5
+        },
+        {
+          "id": "eggs",
+          "name": "Eggs",
+          "amount": 4
+        },
+        {
+          "id": "vegetable-oil",
+          "name": "Vegetable oil",
+          "label": "For frying"
+        }
+      ]
+    },
+    {
+      "id": "mex-pozole-rojo",
+      "name": "Pozole rojo",
+      "difficulty": "Medium",
+      "timeMinutes": 90,
+      "servings": 4,
+      "image": null,
+      "about": "A hearty soup of hominy and tender pork in a deep red broth of dried guajillo and ancho chiles. Each bowl is finished at the table with crunchy toppings.",
+      "history": "Pozole goes back to pre-Hispanic Mexico; its name comes from the Nahuatl word pozolli. Maize was sacred, and the dish was cooked for ceremonies. Today it is a festive dish, served above all around Independence Day in September.",
+      "ingredients": [
+        {
+          "id": "pork-shoulder",
+          "name": "Pork shoulder, in chunks",
+          "amount": 1,
+          "unit": "kg"
+        },
+        {
+          "id": "cooked-hominy",
+          "name": "Cooked hominy",
+          "amount": 800,
+          "unit": "g"
+        },
+        {
+          "id": "dried-guajillo-chiles",
+          "name": "Dried guajillo chiles",
+          "amount": 4
+        },
+        {
+          "id": "dried-ancho-chiles",
+          "name": "Dried ancho chiles",
+          "amount": 2
+        },
+        {
+          "id": "white-onion",
+          "name": "White onion",
+          "amount": 1
+        },
+        {
+          "id": "garlic-cloves",
+          "name": "Garlic cloves",
+          "amount": 4
+        },
+        {
+          "id": "dried-oregano",
+          "name": "Dried oregano",
+          "amount": 1,
+          "unit": "tsp"
+        },
+        {
+          "id": "salt",
+          "name": "Salt",
+          "label": "To taste"
+        },
+        {
+          "id": "toppings",
+          "name": "Cabbage, radishes, lime, tostadas",
+          "label": "To serve"
+        }
+      ]
+    },
+    {
+      "id": "mex-mole-poblano",
+      "name": "Mole poblano",
+      "difficulty": "Hard",
+      "timeMinutes": 180,
+      "servings": 6,
+      "image": null,
+      "about": "A dark, glossy sauce of dried chiles, nuts, seeds, spices and a little chocolate, served over turkey or chicken.",
+      "history": "Legend places its invention in a convent in Puebla in the 17th century. Mole poblano mixes native chiles and cacao with spices from the Old World, and it is the dish of big celebrations.",
+      "ingredients": [
+        {
+          "id": "chicken-or-turkey",
+          "name": "Chicken or turkey pieces",
+          "amount": 1.5,
+          "unit": "kg"
+        },
+        {
+          "id": "dried-mulato-chiles",
+          "name": "Dried mulato chiles",
+          "amount": 6
+        },
+        {
+          "id": "dried-ancho-chiles",
+          "name": "Dried ancho chiles",
+          "amount": 4
+        },
+        {
+          "id": "dried-pasilla-chiles",
+          "name": "Dried pasilla chiles",
+          "amount": 4
+        },
+        {
+          "id": "almonds",
+          "name": "Almonds",
+          "amount": 50,
+          "unit": "g"
+        },
+        {
+          "id": "sesame-seeds",
+          "name": "Sesame seeds",
+          "amount": 30,
+          "unit": "g"
+        },
+        {
+          "id": "mexican-chocolate",
+          "name": "Mexican chocolate",
+          "amount": 45,
+          "unit": "g"
+        },
+        {
+          "id": "tomatoes",
+          "name": "Tomatoes",
+          "amount": 2
+        },
+        {
+          "id": "spices",
+          "name": "Cinnamon, clove, anise",
+          "label": "1 pinch"
+        }
+      ]
+    }
+  ]
+}

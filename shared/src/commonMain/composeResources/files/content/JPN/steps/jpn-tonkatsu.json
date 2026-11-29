@@ -1,0 +1,55 @@
+{
+  "dishId": "jpn-tonkatsu",
+  "tools": [
+    "Three shallow plates",
+    "Deep pan",
+    "Wire rack",
+    "Knife and board"
+  ],
+  "serve": "Serve it sliced with cabbage, rice and sauce, and take a photo to get your score.",
+  "steps": [
+    {
+      "text": "Shred the cabbage very finely and keep it in cold water.",
+      "ingredients": [
+        "white-cabbage"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Cut small slits in the fat of the cutlets so they stay flat. Season with salt and pepper.",
+      "ingredients": [
+        "pork-loin-cutlets"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Coat the cutlets in flour, egg and panko.",
+      "ingredients": [
+        "flour",
+        "eggs",
+        "panko-breadcrumbs"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Fry them in oil at 170 °C for 5 to 6 minutes until golden. Rest them on a rack.",
+      "ingredients": [
+        "vegetable-oil"
+      ],
+      "tip": "Resting 3 minutes keeps the meat juicy.",
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Slice into strips and pour the sauce into a small bowl.",
+      "ingredients": [
+        "tonkatsu-sauce"
+      ],
+      "image": null,
+      "video": null
+    }
+  ]
+}

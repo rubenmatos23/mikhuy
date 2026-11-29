@@ -1,0 +1,62 @@
+{
+  "dishId": "jpn-shoyu-ramen",
+  "tools": [
+    "Large stockpot",
+    "Small pot",
+    "Saucepan",
+    "Bowl for marinating"
+  ],
+  "serve": "Serve it steaming hot in deep bowls, and take a photo to get your score.",
+  "steps": [
+    {
+      "text": "Simmer the chicken bones in water for 3 hours, skimming often, then strain the broth.",
+      "ingredients": [
+        "chicken-bones"
+      ],
+      "tip": "Keep it below a boil for a clear broth.",
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Roll and tie the pork belly and braise it in water with the soy sauce and mirin for 2 hours.",
+      "ingredients": [
+        "pork-belly",
+        "soy-sauce",
+        "mirin"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Boil the eggs for 6½ minutes, cool and peel them, and marinate them in the braising liquid.",
+      "ingredients": [
+        "eggs"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Season the broth with some of the soy braising liquid.",
+      "ingredients": [],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Cook the noodles as the packet says.",
+      "ingredients": [
+        "fresh-ramen-noodles"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Put the noodles in bowls, ladle over the hot broth, and top with sliced pork, a halved egg, spring onion and nori.",
+      "ingredients": [
+        "spring-onions",
+        "nori-sheets"
+      ],
+      "image": null,
+      "video": null
+    }
+  ]
+}

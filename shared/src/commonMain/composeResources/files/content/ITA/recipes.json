@@ -1,0 +1,268 @@
+{
+  "code": "ITA",
+  "name": "Italy",
+  "dishes": [
+    {
+      "id": "ita-carbonara",
+      "name": "Spaghetti carbonara",
+      "difficulty": "Easy",
+      "timeMinutes": 25,
+      "servings": 4,
+      "image": null,
+      "about": "Spaghetti tossed with crisp guanciale, egg yolks, pecorino and black pepper into a silky sauce, without cream.",
+      "history": "Carbonara appeared in Rome after the Second World War. One theory says it was inspired by the bacon and eggs of American soldiers' rations.",
+      "ingredients": [
+        {
+          "id": "spaghetti",
+          "name": "Spaghetti",
+          "amount": 400,
+          "unit": "g"
+        },
+        {
+          "id": "guanciale",
+          "name": "Guanciale, in strips",
+          "amount": 150,
+          "unit": "g"
+        },
+        {
+          "id": "egg-yolks",
+          "name": "Egg yolks",
+          "amount": 4
+        },
+        {
+          "id": "whole-egg",
+          "name": "Whole egg",
+          "amount": 1
+        },
+        {
+          "id": "pecorino-romano",
+          "name": "Pecorino romano, grated",
+          "amount": 80,
+          "unit": "g"
+        },
+        {
+          "id": "black-pepper",
+          "name": "Black pepper",
+          "label": "To taste"
+        }
+      ]
+    },
+    {
+      "id": "ita-pizza-margherita",
+      "name": "Pizza margherita",
+      "difficulty": "Medium",
+      "timeMinutes": 120,
+      "servings": 4,
+      "image": null,
+      "about": "A thin Neapolitan base with tomato, mozzarella and basil, baked as hot as your oven goes.",
+      "history": "In 1889 the Naples pizzaiolo Raffaele Esposito is said to have made this pizza for Queen Margherita, in the colours of the Italian flag.",
+      "ingredients": [
+        {
+          "id": "flour",
+          "name": "Flour, type 00",
+          "amount": 500,
+          "unit": "g"
+        },
+        {
+          "id": "water",
+          "name": "Water",
+          "amount": 325,
+          "unit": "ml"
+        },
+        {
+          "id": "dried-yeast",
+          "name": "Dried yeast",
+          "amount": 3,
+          "unit": "g"
+        },
+        {
+          "id": "salt",
+          "name": "Salt",
+          "amount": 12,
+          "unit": "g"
+        },
+        {
+          "id": "peeled-tomatoes",
+          "name": "Peeled tomatoes",
+          "amount": 400,
+          "unit": "g"
+        },
+        {
+          "id": "mozzarella",
+          "name": "Mozzarella",
+          "amount": 250,
+          "unit": "g"
+        },
+        {
+          "id": "fresh-basil",
+          "name": "Fresh basil",
+          "label": "1 handful"
+        },
+        {
+          "id": "olive-oil",
+          "name": "Olive oil",
+          "amount": 2,
+          "unit": "tbsp"
+        }
+      ]
+    },
+    {
+      "id": "ita-risotto-milanese",
+      "name": "Risotto alla milanese",
+      "difficulty": "Medium",
+      "timeMinutes": 40,
+      "servings": 4,
+      "image": null,
+      "about": "Creamy rice slowly cooked in broth with saffron, finished with butter and parmesan. Golden and comforting.",
+      "history": "A Milan legend tells of a glassmaker's apprentice working on the cathedral who added saffron, used to colour glass, to a wedding risotto in 1574.",
+      "ingredients": [
+        {
+          "id": "carnaroli-rice",
+          "name": "Carnaroli rice",
+          "amount": 320,
+          "unit": "g"
+        },
+        {
+          "id": "broth",
+          "name": "Hot beef or chicken broth",
+          "amount": 1.2,
+          "unit": "l"
+        },
+        {
+          "id": "saffron-threads",
+          "name": "Saffron threads",
+          "label": "1 pinch"
+        },
+        {
+          "id": "onion",
+          "name": "Onion, finely chopped",
+          "amount": 1
+        },
+        {
+          "id": "dry-white-wine",
+          "name": "Dry white wine",
+          "amount": 100,
+          "unit": "ml"
+        },
+        {
+          "id": "butter",
+          "name": "Butter",
+          "amount": 60,
+          "unit": "g"
+        },
+        {
+          "id": "parmesan",
+          "name": "Parmesan, grated",
+          "amount": 60,
+          "unit": "g"
+        }
+      ]
+    },
+    {
+      "id": "ita-lasagne",
+      "name": "Lasagne alla bolognese",
+      "difficulty": "Hard",
+      "timeMinutes": 180,
+      "servings": 6,
+      "image": null,
+      "about": "Sheets of fresh egg pasta layered with slow-cooked ragù, béchamel and parmesan, baked until bubbling.",
+      "history": "Bologna's ragù and fresh pasta come together in this Sunday dish of Emilia-Romagna. The bolognese version traditionally uses green spinach pasta.",
+      "ingredients": [
+        {
+          "id": "fresh-lasagne-sheets",
+          "name": "Fresh lasagne sheets",
+          "amount": 500,
+          "unit": "g"
+        },
+        {
+          "id": "minced-beef-and-pork",
+          "name": "Minced beef and pork",
+          "amount": 500,
+          "unit": "g"
+        },
+        {
+          "id": "tomato-passata",
+          "name": "Tomato passata",
+          "amount": 400,
+          "unit": "g"
+        },
+        {
+          "id": "soffritto-vegetables",
+          "name": "Carrot, onion and celery, chopped",
+          "amount": 1
+        },
+        {
+          "id": "milk",
+          "name": "Milk",
+          "amount": 1,
+          "unit": "l"
+        },
+        {
+          "id": "butter",
+          "name": "Butter",
+          "amount": 80,
+          "unit": "g"
+        },
+        {
+          "id": "flour",
+          "name": "Flour",
+          "amount": 80,
+          "unit": "g"
+        },
+        {
+          "id": "parmesan",
+          "name": "Parmesan, grated",
+          "amount": 120,
+          "unit": "g"
+        }
+      ]
+    },
+    {
+      "id": "ita-tiramisu",
+      "name": "Tiramisù",
+      "difficulty": "Easy",
+      "timeMinutes": 30,
+      "servings": 6,
+      "image": null,
+      "about": "Coffee-soaked ladyfingers layered with a mascarpone cream and dusted with cocoa. No baking, but it needs a night in the fridge.",
+      "history": "Tiramisù comes from the Veneto region and became famous in the 1970s and 80s. Its name means \"pick me up\".",
+      "ingredients": [
+        {
+          "id": "mascarpone",
+          "name": "Mascarpone",
+          "amount": 500,
+          "unit": "g"
+        },
+        {
+          "id": "eggs",
+          "name": "Eggs",
+          "amount": 4
+        },
+        {
+          "id": "sugar",
+          "name": "Sugar",
+          "amount": 100,
+          "unit": "g"
+        },
+        {
+          "id": "ladyfingers",
+          "name": "Ladyfingers",
+          "amount": 300,
+          "unit": "g"
+        },
+        {
+          "id": "strong-coffee",
+          "name": "Strong coffee, cooled",
+          "amount": 300,
+          "unit": "ml"
+        },
+        {
+          "id": "cocoa-powder",
+          "name": "Cocoa powder",
+          "amount": 2,
+          "unit": "tbsp"
+        }
+      ]
+    }
+  ]
+}

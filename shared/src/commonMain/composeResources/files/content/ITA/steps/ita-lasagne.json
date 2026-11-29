@@ -1,0 +1,67 @@
+{
+  "dishId": "ita-lasagne",
+  "tools": [
+    "Large pan",
+    "Saucepan",
+    "Whisk",
+    "Baking dish"
+  ],
+  "serve": "Serve a neat square on a plate, and take a photo to get your score.",
+  "steps": [
+    {
+      "text": "Soften the chopped vegetables in a little oil, then brown the meat.",
+      "ingredients": [
+        "soffritto-vegetables",
+        "minced-beef-and-pork"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Add the passata and simmer gently for at least 1½ hours.",
+      "ingredients": [
+        "tomato-passata"
+      ],
+      "tip": "The slower the ragù, the richer it gets.",
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "For the béchamel, melt the butter, stir in the flour, then whisk in the milk until thick. Season with salt and nutmeg.",
+      "ingredients": [
+        "butter",
+        "flour",
+        "milk"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Heat the oven to 180 °C.",
+      "ingredients": [],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Layer ragù, pasta, béchamel and parmesan in the dish, five or six times.",
+      "ingredients": [
+        "fresh-lasagne-sheets",
+        "parmesan"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Finish with béchamel and parmesan, and bake for 30 to 40 minutes.",
+      "ingredients": [],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Let it rest for 10 minutes before cutting.",
+      "ingredients": [],
+      "image": null,
+      "video": null
+    }
+  ]
+}

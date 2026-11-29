@@ -1,0 +1,55 @@
+{
+  "dishId": "cze-gulas",
+  "tools": [
+    "Heavy pot",
+    "Wooden spoon",
+    "Knife and board"
+  ],
+  "serve": "Serve it with dumplings or bread and sliced onion, and take a photo to get your score.",
+  "steps": [
+    {
+      "text": "Fry the onions slowly in the lard until deep golden, about 20 minutes.",
+      "ingredients": [
+        "onions",
+        "lard-or-oil"
+      ],
+      "tip": "Lots of well-browned onion makes the sauce thick.",
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Add the beef and brown it on all sides.",
+      "ingredients": [
+        "beef-shin"
+      ],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Take the pot off the heat, stir in the paprika and caraway, then add the tomato paste.",
+      "ingredients": [
+        "sweet-paprika",
+        "caraway-seeds",
+        "tomato-paste"
+      ],
+      "tip": "Paprika burns quickly, so the pot comes off the heat.",
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Add water to just cover and simmer, covered, for 2 hours until tender.",
+      "ingredients": [],
+      "image": null,
+      "video": null
+    },
+    {
+      "text": "Stir in the crushed garlic and the marjoram and simmer for 5 more minutes.",
+      "ingredients": [
+        "garlic-cloves",
+        "dried-marjoram"
+      ],
+      "image": null,
+      "video": null
+    }
+  ]
+}
