@@ -91,7 +91,7 @@ data class AppUiState(
 }
 
 class AppViewModel(
-    private val repository: GameRepository = SampleGameRepository,
+    private val repository: GameRepository = SampleGameRepository(),
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(AppUiState())

@@ -1,5 +1,6 @@
 package com.crazyapps.mikhuy.data
 
+import com.crazyapps.mikhuy.data.content.ContentLoader
 import com.crazyapps.mikhuy.model.Country
 import com.crazyapps.mikhuy.model.PlayerProgress
 
@@ -12,7 +13,10 @@ interface GameRepository {
     suspend fun progress(): PlayerProgress
 }
 
-object SampleGameRepository : GameRepository {
-    override suspend fun countries(): List<Country> = SampleContent.countries
+/** Recipes from the JSON files bundled in the app; progress from [SampleProgress]. */
+class SampleGameRepository(
+    private val content: ContentLoader = ContentLoader.bundled,
+) : GameRepository {
+    override suspend fun countries(): List<Country> = content.countries()
     override suspend fun progress(): PlayerProgress = SampleProgress.progress
 }

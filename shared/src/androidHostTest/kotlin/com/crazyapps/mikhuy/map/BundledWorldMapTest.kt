@@ -1,6 +1,6 @@
 package com.crazyapps.mikhuy.map
 
-import com.crazyapps.mikhuy.data.SampleContent
+import com.crazyapps.mikhuy.data.BundledContent
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -15,7 +15,7 @@ class BundledWorldMapTest {
 
     @Test
     fun everyCountryWithRecipesIsOnTheMap() {
-        for (country in SampleContent.countries) {
+        for (country in BundledContent.countries) {
             assertNotNull(map.country(country.code), "${country.name} (${country.code}) missing from the map")
         }
     }

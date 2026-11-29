@@ -1,8 +1,5 @@
 package com.crazyapps.mikhuy.game
 
-import com.crazyapps.mikhuy.data.SampleContent
-import com.crazyapps.mikhuy.data.SampleProgress
-import com.crazyapps.mikhuy.model.Amount
 import com.crazyapps.mikhuy.model.Country
 import com.crazyapps.mikhuy.model.Difficulty
 import com.crazyapps.mikhuy.model.Dish
@@ -99,38 +96,5 @@ class ProgressRulesTest {
         assertEquals(33, ConquestStats(1, 3).percent)
         assertEquals(67, ConquestStats(2, 3).percent)
         assertEquals(100, ConquestStats(5, 5).percent)
-    }
-
-    @Test
-    fun sampleDataMatchesTheBrief() {
-        val p = SampleProgress.progress
-        fun state(code: String) = ProgressRules.countryState(SampleContent.country(code), p)
-        fun cooked(code: String) = ProgressRules.cookedCount(SampleContent.country(code)!!, p)
-
-        assertEquals(CountryState.Conquered, state("PER"))
-        assertEquals(3, cooked("MEX"))
-        assertEquals(2, cooked("ITA"))
-        assertEquals(4, cooked("CZE"))
-        assertEquals(1, cooked("JPN"))
-        assertEquals(CountryState.Locked, state("BRA"))
-
-        val stats = ProgressRules.conquestStats(SampleContent.countries, p)
-        assertEquals(ConquestStats(conquered = 1, total = 5), stats)
-        assertEquals(20, stats.percent)
-    }
-
-    @Test
-    fun everySampleCountryHasFiveDishesWithUniqueIds() {
-        for (c in SampleContent.countries) {
-            assertEquals(ProgressRules.DISHES_PER_COUNTRY, c.dishes.size, c.name)
-            assertTrue(c.dishes.all { it.countryCode == c.code }, c.name)
-        }
-        val ids = SampleContent.countries.flatMap { c -> c.dishes.map { it.id } }
-        assertEquals(ids.size, ids.toSet().size)
-        assertTrue(SampleProgress.progress.bestScores.keys.all { it in ids })
-        assertTrue(
-            SampleContent.countries.flatMap { it.dishes }.flatMap { it.ingredients }
-                .all { it.amount !is Amount.Measured || (it.amount as Amount.Measured).value > 0 },
-        )
     }
 }

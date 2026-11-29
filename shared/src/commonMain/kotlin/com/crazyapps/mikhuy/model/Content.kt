@@ -28,6 +28,11 @@ data class Dish(
     val about: String,
     val history: String,
     val ingredients: List<Ingredient>,
+    /**
+     * Link to the dish photo: a path relative to the country's content folder (bundled content)
+     * or a full URL (backend). Null while the photo does not exist; the UI shows a placeholder.
+     */
+    val image: String? = null,
 )
 
 data class Ingredient(
