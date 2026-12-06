@@ -16,6 +16,16 @@ class DeviceStore(private val settings: Settings) {
         get() = settings.getStringOrNull(LAST_CONTINENT)?.let(ContinentId::fromId) ?: ContinentId.SouthAmerica
         set(value) = settings.putString(LAST_CONTINENT, value.id)
 
+    /**
+     * "Cooking reminders" as changed on this device; null when never changed. Kept locally until
+     * `PATCH /settings/preferences` exists (docs/api/README.md).
+     */
+    var cookingRemindersOverride: Boolean?
+        get() = if (settings.hasKey(COOKING_REMINDERS)) settings.getBoolean(COOKING_REMINDERS, true) else null
+        set(value) {
+            if (value == null) settings.remove(COOKING_REMINDERS) else settings.putBoolean(COOKING_REMINDERS, value)
+        }
+
     /** Local mode only: the simulated pending manual review. */
     var localPendingReview: PendingReviewDto?
         get() = settings.getStringOrNull(LOCAL_PENDING_REVIEW)?.let {
@@ -35,6 +45,7 @@ class DeviceStore(private val settings: Settings) {
 
     private companion object {
         const val LAST_CONTINENT = "passport.lastContinent"
+        const val COOKING_REMINDERS = "prefs.pending.cookingReminders"
         const val LOCAL_PENDING_REVIEW = "local.pendingReview"
         const val LOCAL_ID_COUNTER = "local.idCounter"
     }

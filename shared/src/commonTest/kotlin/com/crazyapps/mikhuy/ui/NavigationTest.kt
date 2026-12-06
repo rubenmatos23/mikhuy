@@ -88,6 +88,22 @@ class NavigationTest {
         assertEquals(setOf("PER", "MEX", "ITA", "CZE", "JPN"), states.keys)
     }
 
+    // --- Settings ---
+
+    @Test
+    fun settingsOpensFromTheMapAndBackReturnsToIt() {
+        val selected = onMap.selecting("MEX")!!
+        val settings = selected.openingSettings()
+        assertEquals(Screen.Settings, settings.screen)
+        assertTrue(settings.canGoBack())
+        val back = settings.back()
+        assertEquals(Screen.Map, back.screen)
+        assertEquals("MEX", back.selectedCountry, "the map keeps its selection")
+        // Only from the map: dish detail has no settings button.
+        val detail = selected.openingDish("mex-1")
+        assertEquals(detail, detail.openingSettings())
+    }
+
     // --- Home payload (GET /home) ---
 
     private fun progress(code: String, state: CountryState, cooked: Int) = CountryProgress(code, state, cooked, 5)

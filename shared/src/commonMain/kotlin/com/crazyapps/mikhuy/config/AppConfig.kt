@@ -22,6 +22,8 @@ data class AppConfig(
     val dataMode: DataMode = DataMode.Local,
     val apiBaseUrl: String = "",
     val userAgent: String = "Mikhuy",
+    /** Shown in Settings → About. */
+    val appVersion: String = "",
 ) {
     /** Remote without a base URL cannot work: it falls back to local data. */
     val effectiveDataMode: DataMode

@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import com.crazyapps.mikhuy.config.AppPlatform
@@ -27,6 +28,8 @@ import com.crazyapps.mikhuy.ui.map.MapCameraState
 import com.crazyapps.mikhuy.ui.map.WorldMapScreen
 import com.crazyapps.mikhuy.ui.map.rememberMapCameraState
 import com.crazyapps.mikhuy.ui.shell.AppShell
+import com.crazyapps.mikhuy.ui.settings.SettingsScreen
+import com.crazyapps.mikhuy.ui.settings.SettingsViewModel
 import com.crazyapps.mikhuy.ui.splash.SplashScreen
 import com.crazyapps.mikhuy.ui.theme.MikhuyTheme
 
@@ -49,14 +52,14 @@ fun App(platform: AppPlatform) {
             if (splash) {
                 SplashScreen(onFinished = viewModel::onSplashAnimationDone)
             } else {
-                MainContent(state, viewModel, camera)
+                MainContent(state, viewModel, camera, container)
             }
         }
     }
 }
 
 @Composable
-private fun MainContent(state: AppUiState, viewModel: AppViewModel, camera: MapCameraState) {
+private fun MainContent(state: AppUiState, viewModel: AppViewModel, camera: MapCameraState, container: AppContainer) {
     val world = state.world ?: return
     // v3: the stats top bar and the bottom bar appear only on the map; every other screen is full screen.
     AnimatedContent(
@@ -68,6 +71,7 @@ private fun MainContent(state: AppUiState, viewModel: AppViewModel, camera: MapC
         when (screen) {
             is Screen.Cooking -> CookingContent(state, viewModel)
             is Screen.DishDetail -> DishDetailContent(screen, state, viewModel)
+            Screen.Settings -> SettingsContent(container, viewModel)
             else -> MapContent(state, viewModel, camera, world)
         }
     }
@@ -119,6 +123,22 @@ private fun DishDetailContent(screen: Screen.DishDetail, state: AppUiState, view
         onUploadImage = viewModel::onUploadImage,
         onStartCooking = viewModel::startCooking,
         modifier = Modifier.background(MikhuyColors.background),
+    )
+}
+
+@Composable
+private fun SettingsContent(container: AppContainer, appViewModel: AppViewModel) {
+    val settings = viewModel { SettingsViewModel(container.settings, container.deviceStore) }
+    // Reload on every visit, so the stats are current.
+    LaunchedEffect(Unit) { settings.load() }
+    val state by settings.state.collectAsStateWithLifecycle()
+    SettingsScreen(
+        state = state,
+        appVersion = container.config.appVersion,
+        onBack = appViewModel::back,
+        onRetry = settings::load,
+        onOpenPassport = appViewModel::openPassport,
+        onCookingRemindersChange = settings::setCookingReminders,
     )
 }
 

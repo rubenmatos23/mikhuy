@@ -41,6 +41,12 @@ class MikhuyTextStyles(fredoka: FontFamily, nunito: FontFamily) {
     val cardTitle = TextStyle(fontFamily = fredoka, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
     val finishTitle = TextStyle(fontFamily = fredoka, fontWeight = FontWeight.Bold, fontSize = 34.sp, lineHeight = 1.1.em)
     val cookButton = TextStyle(fontFamily = fredoka, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+    // Settings and passport (v3)
+    val profileName = TextStyle(fontFamily = fredoka, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+    val avatarInitials = TextStyle(fontFamily = fredoka, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+    val streak = TextStyle(fontFamily = fredoka, fontWeight = FontWeight.Bold, fontSize = 21.sp)
+    val statTile = TextStyle(fontFamily = fredoka, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+    val settingsSection = TextStyle(fontFamily = fredoka, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
     val cookButtonSecondary = TextStyle(fontFamily = fredoka, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
 
     // Nunito: everything else
@@ -51,6 +57,10 @@ class MikhuyTextStyles(fredoka: FontFamily, nunito: FontFamily) {
     val dishName = TextStyle(fontFamily = nunito, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
     val statValue = TextStyle(fontFamily = nunito, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
     val stepperValue = TextStyle(fontFamily = nunito, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+    val chip = TextStyle(fontFamily = nunito, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+    val statLabel = TextStyle(fontFamily = nunito, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+    val settingsRow = TextStyle(fontFamily = nunito, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+    val settingsValue = TextStyle(fontFamily = nunito, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
     val label = TextStyle(fontFamily = nunito, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
     val labelSmall = TextStyle(fontFamily = nunito, fontWeight = FontWeight.SemiBold, fontSize = 11.sp)
     // Cooking mode

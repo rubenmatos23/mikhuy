@@ -27,6 +27,7 @@ class MainActivity : ComponentActivity() {
             dataMode = DataMode.parse(BuildConfig.DATA_MODE),
             apiBaseUrl = BuildConfig.API_BASE_URL,
             userAgent = "Mikhuy/${BuildConfig.VERSION_NAME} (Android)",
+            appVersion = BuildConfig.VERSION_NAME,
         )
         val platform = androidPlatform(applicationContext, config)
         setContent {

@@ -21,6 +21,7 @@ fun iosPlatform(): AppPlatform {
             dataMode = DataMode.parse(info("MikhuyDataMode")),
             apiBaseUrl = info("MikhuyApiBaseUrl").orEmpty(),
             userAgent = "Mikhuy/$version (iOS)",
+            appVersion = version,
         ),
         settings = NSUserDefaultsSettings(NSUserDefaults.standardUserDefaults),
         cacheDir = "$caches/api",

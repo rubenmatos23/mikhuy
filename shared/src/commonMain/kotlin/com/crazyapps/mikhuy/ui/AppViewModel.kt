@@ -31,6 +31,9 @@ sealed interface Screen {
     data object Map : Screen
     data class DishDetail(val dishId: DishId) : Screen
 
+    /** Settings (v3), opened by the settings button on the map. */
+    data object Settings : Screen
+
     /** Cooking mode, full screen. [page]: 0 = prep checklist, 1..N = step N, N + 1 = finish. */
     data class Cooking(val dishId: DishId, val page: Int) : Screen
 }
@@ -101,6 +104,9 @@ data class AppUiState(
         return copy(screen = Screen.DishDetail(id), selectedCountry = dish.countryCode, servings = dish.servings)
     }
 
+    /** The settings button is only on the map (the stats top bar). */
+    fun openingSettings(): AppUiState = if (screen == Screen.Map) copy(screen = Screen.Settings) else this
+
     fun withServings(servings: Int): AppUiState = copy(servings = Servings.clamp(servings))
 
     // --- Cooking mode ---
@@ -139,6 +145,7 @@ data class AppUiState(
     fun canGoBack(): Boolean = when (screen) {
         is Screen.Cooking -> true
         is Screen.DishDetail -> true
+        Screen.Settings -> true
         Screen.Map -> selectedCountry != null
         Screen.Splash -> false
     }
@@ -150,6 +157,7 @@ data class AppUiState(
     fun back(): AppUiState = when (val s = screen) {
         is Screen.Cooking -> if (s.page == 0) exitingCooking() else cookPrevious()
         is Screen.DishDetail -> copy(screen = Screen.Map)
+        Screen.Settings -> copy(screen = Screen.Map)
         Screen.Map -> copy(selectedCountry = null)
         Screen.Splash -> this
     }
@@ -214,8 +222,10 @@ class AppViewModel(
 
     fun back() = _state.update { it.back() }
 
-    /** Stub: the settings / account screen is not designed yet. */
-    fun onSettingsClick() = Unit
+    fun onSettingsClick() = _state.update { it.openingSettings() }
+
+    /** Stub until the passport screen exists (next milestone). */
+    fun openPassport() = Unit
 
     /** Stub: open decision (in-app camera only, or gallery allowed?). Does nothing until decided. */
     fun onUploadImage() = Unit

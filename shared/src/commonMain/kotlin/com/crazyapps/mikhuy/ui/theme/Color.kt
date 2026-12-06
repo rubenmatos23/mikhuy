@@ -32,6 +32,9 @@ object MikhuyColors {
     val placeholderIcon = Color(0xFF8E83C2)
     /** Background of the "✓ score" pill: teal at 14 %. */
     val tealSoft = Color(0x242EC4B6)
+
+    /** rgba(255, 182, 39, 0.14): streak pill. */
+    val saffronSoft = Color(0x24FFB627)
     /** Legend background: surface at 92 %. */
     val legendBackground = Color(0xEB1E1738)
 

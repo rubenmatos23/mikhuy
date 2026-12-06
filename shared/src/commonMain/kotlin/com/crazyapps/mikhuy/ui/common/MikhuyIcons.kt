@@ -74,6 +74,25 @@ object MikhuyIcons {
         "M3 15l5-5 4 4 3-3 6 6",
     )
 
+    // Settings and passport (v3)
+    val ChevronRight: ImageVector = strokeIcon("ChevronRight", 2.4f, "M9 6l6 6-6 6")
+
+    /** Weekly cooking streak: saffron flame with a magenta core. Two colours: draw with Image, not Icon. */
+    val Flame: ImageVector = ImageVector.Builder("Flame", 24.dp, 24.dp, 24f, 24f)
+        .addPath(
+            PathParser().parsePathString(
+                "M12 2c.6 3.2 2.6 5 4.2 7 1.3 1.7 2.3 3.5 2.3 5.8A6.5 6.5 0 0 1 12 21.5a6.5 6.5 0 0 1-6.5-6.7c0-2.4 1.2-4.2 2.6-5.6.2 1.6.9 2.8 2 3.4C10.3 9 10.5 5.2 12 2z",
+            ).toNodes(),
+            fill = SolidColor(Color(0xFFFFB627)),
+        )
+        .addPath(
+            PathParser().parsePathString(
+                "M12 12.5c.9 1.3 2.5 2.4 2.5 4.4a2.5 2.5 0 0 1-5 0c0-1.5.9-2.4 1.6-3.2.1.7.4 1.1.9 1.3 0-1 0-1.7 0-2.5z",
+            ).toNodes(),
+            fill = SolidColor(Color(0xFFFF4F79)),
+        )
+        .build()
+
     private fun circle(cx: Float, cy: Float, r: Float) =
         "M${cx - r} ${cy}a$r $r 0 1 0 ${2 * r} 0a$r $r 0 1 0 ${-2 * r} 0z"
 
