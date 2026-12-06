@@ -34,7 +34,7 @@ import com.crazyapps.mikhuy.ui.theme.MikhuyTheme
 fun App(platform: AppPlatform) {
     MikhuyTheme {
         val container = remember(platform) { AppContainer(platform) }
-        val viewModel = viewModel { AppViewModel(container.game) }
+        val viewModel = viewModel { AppViewModel(container.game, container.home) }
         val state by viewModel.state.collectAsStateWithLifecycle()
         // Hoisted so zoom and pan survive opening the dish detail.
         val camera = rememberMapCameraState()
@@ -58,16 +58,17 @@ fun App(platform: AppPlatform) {
 @Composable
 private fun MainContent(state: AppUiState, viewModel: AppViewModel, camera: MapCameraState) {
     val world = state.world ?: return
-    // Cooking mode is full screen: the shell's top and bottom bars are hidden.
+    // v3: the stats top bar and the bottom bar appear only on the map; every other screen is full screen.
     AnimatedContent(
-        targetState = state.screen is Screen.Cooking,
+        targetState = state.screen,
+        contentKey = { it::class },
         transitionSpec = { fadeIn() togetherWith fadeOut() },
-        label = "cooking",
-    ) { cooking ->
-        if (cooking) {
-            CookingContent(state, viewModel)
-        } else {
-            ShellContent(state, viewModel, camera, world)
+        label = "screen",
+    ) { screen ->
+        when (screen) {
+            is Screen.Cooking -> CookingContent(state, viewModel)
+            is Screen.DishDetail -> DishDetailContent(screen, state, viewModel)
+            else -> MapContent(state, viewModel, camera, world)
         }
     }
 }
@@ -80,13 +81,14 @@ private fun CookingContent(state: AppUiState, viewModel: AppViewModel) {
     val country = dish?.let { state.country(it.countryCode) }
     val steps = state.cookingSteps
     if (cooking == null || dish == null || country == null || steps == null) {
-        Box(Modifier.fillMaxSize().background(MikhuyColors.background))
+        Background()
         return
     }
     CookingScreen(
         dish = dish,
         country = country,
         progress = state.progress,
+        cooked = state.cookedCount(country),
         steps = steps,
         page = cooking.page,
         servings = state.servings,
@@ -99,41 +101,44 @@ private fun CookingContent(state: AppUiState, viewModel: AppViewModel) {
 }
 
 @Composable
-private fun ShellContent(state: AppUiState, viewModel: AppViewModel, camera: MapCameraState, world: WorldMap) {
+private fun DishDetailContent(screen: Screen.DishDetail, state: AppUiState, viewModel: AppViewModel) {
+    val dish = state.dish(screen.dishId)
+    val country = dish?.let { state.country(it.countryCode) }
+    if (dish == null || country == null) {
+        Background()
+        return
+    }
+    DishDetailScreen(
+        dish = dish,
+        country = country,
+        progress = state.progress,
+        cooked = state.cookedCount(country),
+        servings = state.servings,
+        onServingsChange = viewModel::setServings,
+        onBack = viewModel::back,
+        onUploadImage = viewModel::onUploadImage,
+        onStartCooking = viewModel::startCooking,
+        modifier = Modifier.background(MikhuyColors.background),
+    )
+}
+
+@Composable
+private fun MapContent(state: AppUiState, viewModel: AppViewModel, camera: MapCameraState, world: WorldMap) {
     AppShell(stats = state.topBarStats, onSettingsClick = viewModel::onSettingsClick) {
-        // Map and dish detail swap inside the shell; the top and bottom bars stay.
-        AnimatedContent(
-            targetState = state.screen,
-            contentKey = { it is Screen.DishDetail },
-            transitionSpec = { fadeIn() togetherWith fadeOut() },
-            label = "main",
-            modifier = Modifier.fillMaxSize(),
-        ) { screen ->
-            val dish = (screen as? Screen.DishDetail)?.let { state.dish(it.dishId) }
-            val dishCountry = dish?.let { state.country(it.countryCode) }
-            if (dish != null && dishCountry != null) {
-                DishDetailScreen(
-                    dish = dish,
-                    country = dishCountry,
-                    progress = state.progress,
-                    servings = state.servings,
-                    onServingsChange = viewModel::setServings,
-                    onBack = viewModel::back,
-                    onUploadImage = viewModel::onUploadImage,
-                    onStartCooking = viewModel::startCooking,
-                )
-            } else {
-                Box(Modifier.fillMaxSize()) {
-                    WorldMapScreen(
-                        state = state,
-                        world = world,
-                        camera = camera,
-                        onSelectCountry = viewModel::selectCountry,
-                        onCloseCountry = viewModel::clearSelection,
-                        onDishClick = { viewModel.openDish(it.id) },
-                    )
-                }
-            }
+        Box(Modifier.fillMaxSize()) {
+            WorldMapScreen(
+                state = state,
+                world = world,
+                camera = camera,
+                onSelectCountry = viewModel::selectCountry,
+                onCloseCountry = viewModel::clearSelection,
+                onDishClick = { viewModel.openDish(it.id) },
+            )
         }
     }
+}
+
+@Composable
+private fun Background() {
+    Box(Modifier.fillMaxSize().background(MikhuyColors.background))
 }

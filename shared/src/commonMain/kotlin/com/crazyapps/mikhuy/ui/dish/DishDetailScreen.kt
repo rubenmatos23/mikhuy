@@ -44,16 +44,19 @@ import com.crazyapps.mikhuy.ui.common.MikhuyIcons
 import com.crazyapps.mikhuy.ui.common.PhotoPlaceholder
 import com.crazyapps.mikhuy.ui.common.PrimaryButton
 import com.crazyapps.mikhuy.ui.common.ProgressDots
+import com.crazyapps.mikhuy.ui.common.ScreenHeader
 import com.crazyapps.mikhuy.ui.common.formatDuration
 import com.crazyapps.mikhuy.ui.theme.MikhuyColors
 import com.crazyapps.mikhuy.ui.theme.MikhuyTheme
 
-/** DishDetail.dc.html: full screen inside the app shell (map and panel hidden). */
+/** DishDetail.dc.html (v3): full screen, no stats top bar and no bottom bar; the dish header is the top bar. */
 @Composable
 fun DishDetailScreen(
     dish: Dish,
     country: Country,
     progress: PlayerProgress,
+    /** Dishes of [country] that count. */
+    cooked: Int,
     servings: Int,
     onServingsChange: (Int) -> Unit,
     onBack: () -> Unit,
@@ -64,13 +67,8 @@ fun DishDetailScreen(
     val text = MikhuyTheme.text
 
     Column(modifier.fillMaxSize()) {
-        // Header: back, name, meta line, flag
-        Row(
-            Modifier.fillMaxWidth().padding(start = 6.dp, top = 6.dp, end = 16.dp, bottom = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            MikhuyIconButton(MikhuyIcons.Back, "Back to map", onBack, tint = MikhuyColors.textPrimary)
+        // Header (60 dp top bar): back, name, meta line, flag
+        ScreenHeader(onBack = onBack, backLabel = "Back to map", modifier = Modifier.padding(bottom = 12.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                 Text(dish.name, style = text.screenTitle, color = MikhuyColors.textPrimary)
                 Text(
@@ -122,7 +120,6 @@ fun DishDetailScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            val cooked = ProgressRules.cookedCount(country, progress)
             val score = ProgressRules.cookedScore(dish, progress)
             Row(
                 Modifier.weight(1f),

@@ -47,6 +47,7 @@ internal fun CookFinishPage(
     dish: Dish,
     country: Country,
     progress: PlayerProgress,
+    cooked: Int,
     steps: DishSteps,
     onBackToSteps: () -> Unit,
     onTakePhoto: () -> Unit,
@@ -64,7 +65,7 @@ internal fun CookFinishPage(
                     color = MikhuyColors.saffron,
                 )
                 Text(steps.serve, style = text.finishBody, color = MikhuyColors.textPrimary)
-                ScoreGoal(dish, country, progress)
+                ScoreGoal(dish, country, progress, cooked)
             }
             CookCard(
                 Modifier.width(290.dp).align(Alignment.CenterVertically),
@@ -102,9 +103,8 @@ internal fun CookFinishPage(
  * (not designed yet).
  */
 @Composable
-private fun ScoreGoal(dish: Dish, country: Country, progress: PlayerProgress) {
+private fun ScoreGoal(dish: Dish, country: Country, progress: PlayerProgress, cooked: Int) {
     val total = country.dishes.size
-    val cooked = ProgressRules.cookedCount(country, progress)
     val best = ProgressRules.cookedScore(dish, progress)
     val shape = RoundedCornerShape(14.dp)
     Row(

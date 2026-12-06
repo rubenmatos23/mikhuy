@@ -48,12 +48,13 @@ val CountryPanelWidth = 330.dp
 fun CountryPanel(
     country: Country,
     progress: PlayerProgress,
+    /** Dishes that count, from the home payload (or the rules when it is missing). */
+    cooked: Int,
     onDishClick: (Dish) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val text = MikhuyTheme.text
-    val cooked = ProgressRules.cookedCount(country, progress)
     val total = country.dishes.size
     val conquered = cooked == total
 

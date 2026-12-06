@@ -3,7 +3,8 @@ package com.crazyapps.mikhuy.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.crazyapps.mikhuy.data.GameRepository
-import com.crazyapps.mikhuy.data.SampleGameRepository
+import com.crazyapps.mikhuy.data.Loaded
+import com.crazyapps.mikhuy.data.repo.HomeRepository
 import com.crazyapps.mikhuy.game.CountryState
 import com.crazyapps.mikhuy.game.ProgressRules
 import com.crazyapps.mikhuy.game.Servings
@@ -13,6 +14,7 @@ import com.crazyapps.mikhuy.model.CountryCode
 import com.crazyapps.mikhuy.model.Dish
 import com.crazyapps.mikhuy.model.DishId
 import com.crazyapps.mikhuy.model.DishSteps
+import com.crazyapps.mikhuy.model.Home
 import com.crazyapps.mikhuy.model.PlayerProgress
 import com.crazyapps.mikhuy.ui.shell.TopBarStats
 import com.crazyapps.mikhuy.resources.Res
@@ -37,6 +39,10 @@ data class AppUiState(
     val screen: Screen = Screen.Splash,
     val countries: List<Country> = emptyList(),
     val progress: PlayerProgress = PlayerProgress(),
+    /** World map payload (`GET /home`). Null when it could not be loaded: the game rules on [progress] are the fallback. */
+    val home: Home? = null,
+    /** True once loading home finished, whether it worked or not. */
+    val homeLoaded: Boolean = false,
     /** Kept while the dish detail is open, so Back returns to the same selection. */
     val selectedCountry: CountryCode? = null,
     val contentLoaded: Boolean = false,
@@ -56,20 +62,36 @@ data class AppUiState(
 
     fun dish(id: DishId): Dish? = countries.firstNotNullOfOrNull { c -> c.dishes.firstOrNull { it.id == id } }
 
-    /** Map state of every country with recipes; countries not in the map are locked. */
+    /**
+     * Map state per country; countries missing from the map are locked. The home payload wins;
+     * without it the game rules decide (docs/architecture.md, section 1.4).
+     */
     fun countryStates(): Map<CountryCode, CountryState> =
-        countries.associate { it.code to ProgressRules.countryState(it, progress) }
+        home?.countries?.mapValues { it.value.state }
+            ?: countries.associate { it.code to ProgressRules.countryState(it, progress) }
+
+    fun stateOf(code: CountryCode): CountryState =
+        home?.stateOf(code) ?: ProgressRules.countryState(country(code), progress)
+
+    /** Dishes of [country] that count; from the home payload when there is one. */
+    fun cookedCount(country: Country): Int {
+        val h = home ?: return ProgressRules.cookedCount(country, progress)
+        return h.countries[country.code]?.dishesCooked ?: 0
+    }
 
     // --- Navigation rules (pure, unit-tested) -------------------------------------------------
 
-    /** Leaves the splash once content, map and splash animation are all done. */
+    /** Leaves the splash once content, home data, map and splash animation are all done. */
     fun leaveSplashIfReady(): AppUiState =
-        if (screen == Screen.Splash && contentLoaded && world != null && splashAnimationDone) copy(screen = Screen.Map) else this
+        if (screen == Screen.Splash && contentLoaded && homeLoaded && world != null && splashAnimationDone) copy(screen = Screen.Map) else this
 
-    /** New state with [code] selected, or null when the country has no recipes (locked). */
+    /**
+     * New state with [code] selected, or null when the country is locked or has no recipes in the app
+     * (a country the payload lists without bundled content shows "Coming soon", decided 2026-12-06).
+     */
     fun selecting(code: CountryCode): AppUiState? {
         val country = country(code) ?: return null
-        if (country.dishes.isEmpty()) return null
+        if (country.dishes.isEmpty() || stateOf(code) == CountryState.Locked) return null
         return copy(selectedCountry = code)
     }
 
@@ -133,15 +155,17 @@ data class AppUiState(
     }
 
     val topBarStats: TopBarStats
-        get() = TopBarStats(
-            conquest = ProgressRules.conquestStats(countries, progress),
-            chefXp = progress.chefXp,
-            chefLevel = progress.chefLevel,
-        )
+        get() = home?.let { TopBarStats(conquest = it.conquest, chefXp = it.player.xp, chefLevel = it.player.level) }
+            ?: TopBarStats(
+                conquest = ProgressRules.conquestStats(countries, progress),
+                chefXp = progress.chefXp,
+                chefLevel = progress.chefLevel,
+            )
 }
 
 class AppViewModel(
-    private val repository: GameRepository = SampleGameRepository(),
+    private val repository: GameRepository,
+    private val homeRepository: HomeRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(AppUiState())
@@ -153,11 +177,21 @@ class AppViewModel(
             val progress = repository.progress()
             _state.update { it.copy(countries = countries, progress = progress, contentLoaded = true).leaveSplashIfReady() }
         }
+        refreshHome()
         viewModelScope.launch {
             val world = withContext(Dispatchers.Default) {
                 WorldMap.parse(Res.readBytes(WORLD_MAP_FILE).decodeToString())
             }
             _state.update { it.copy(world = world).leaveSplashIfReady() }
+        }
+    }
+
+    /** Loads the home payload; on failure (nothing cached) the map falls back to the game rules. */
+    fun refreshHome() {
+        viewModelScope.launch {
+            val loaded = homeRepository.load()
+            if (loaded is Loaded.Failed) println("Mikhuy: home not loaded (${loaded.error}); using the game rules")
+            _state.update { it.copy(home = loaded.valueOrNull ?: it.home, homeLoaded = true).leaveSplashIfReady() }
         }
     }
 

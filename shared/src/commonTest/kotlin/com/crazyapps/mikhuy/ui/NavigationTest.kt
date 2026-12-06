@@ -1,6 +1,11 @@
 package com.crazyapps.mikhuy.ui
 
+import com.crazyapps.mikhuy.game.ConquestStats
+import com.crazyapps.mikhuy.game.CountryState
 import com.crazyapps.mikhuy.model.Country
+import com.crazyapps.mikhuy.model.CountryProgress
+import com.crazyapps.mikhuy.model.Home
+import com.crazyapps.mikhuy.model.PlayerLevel
 import com.crazyapps.mikhuy.model.Difficulty
 import com.crazyapps.mikhuy.model.Dish
 import com.crazyapps.mikhuy.model.DishSteps
@@ -24,6 +29,7 @@ class NavigationTest {
         screen = Screen.Map,
         countries = listOf("PER", "MEX", "ITA", "CZE", "JPN").map(::country),
         contentLoaded = true,
+        homeLoaded = true,
         world = world,
         splashAnimationDone = true,
     )
@@ -33,6 +39,7 @@ class NavigationTest {
         val splash = onMap.copy(screen = Screen.Splash)
         assertEquals(Screen.Map, splash.leaveSplashIfReady().screen)
         assertEquals(Screen.Splash, splash.copy(contentLoaded = false).leaveSplashIfReady().screen)
+        assertEquals(Screen.Splash, splash.copy(homeLoaded = false).leaveSplashIfReady().screen)
         assertEquals(Screen.Splash, splash.copy(world = null).leaveSplashIfReady().screen)
         assertEquals(Screen.Splash, splash.copy(splashAnimationDone = false).leaveSplashIfReady().screen)
     }
@@ -79,6 +86,58 @@ class NavigationTest {
     fun countryStatesCoverOnlyCountriesWithRecipes() {
         val states = onMap.countryStates()
         assertEquals(setOf("PER", "MEX", "ITA", "CZE", "JPN"), states.keys)
+    }
+
+    // --- Home payload (GET /home) ---
+
+    private fun progress(code: String, state: CountryState, cooked: Int) = CountryProgress(code, state, cooked, 5)
+
+    /** PER conquered, MEX 3 of 5, FRA listed without bundled recipes; ITA, CZE and JPN missing (locked). */
+    private val withHome = onMap.copy(
+        home = Home(
+            player = PlayerLevel(xp = 95, level = 2),
+            conquest = ConquestStats(conquered = 1, total = 30),
+            countries = listOf(
+                progress("PER", CountryState.Conquered, 5),
+                progress("MEX", CountryState.InProgress, 3),
+                progress("FRA", CountryState.NotStarted, 0),
+            ).associateBy { it.code },
+        ),
+    )
+
+    @Test
+    fun thePayloadDecidesTheMapStates() {
+        val states = withHome.countryStates()
+        assertEquals(CountryState.Conquered, states["PER"])
+        assertEquals(CountryState.InProgress, states["MEX"])
+        assertEquals(CountryState.NotStarted, states["FRA"])
+        assertNull(states["ITA"], "missing from the payload: drawn locked")
+        assertEquals(CountryState.Locked, withHome.stateOf("ITA"))
+    }
+
+    @Test
+    fun withoutThePayloadTheRulesDecide() {
+        // onMap has no home and no progress: every country with recipes is not started.
+        assertEquals(CountryState.NotStarted, onMap.stateOf("PER"))
+        assertEquals(0, onMap.cookedCount(onMap.country("PER")!!))
+        assertEquals(ConquestStats(0, 5), onMap.topBarStats.conquest)
+    }
+
+    @Test
+    fun cookedCountsAndTopBarComeFromThePayload() {
+        assertEquals(3, withHome.cookedCount(withHome.country("MEX")!!))
+        assertEquals(0, withHome.cookedCount(withHome.country("ITA")!!))
+        val stats = withHome.topBarStats
+        assertEquals(ConquestStats(1, 30), stats.conquest)
+        assertEquals(95, stats.chefXp)
+        assertEquals(2, stats.chefLevel)
+    }
+
+    @Test
+    fun lockedOrContentlessCountriesShowComingSoon() {
+        assertNull(withHome.selecting("ITA"), "missing from the payload")
+        assertNull(withHome.selecting("FRA"), "in the payload, but no recipes in the app")
+        assertEquals("MEX", withHome.selecting("MEX")?.selectedCountry)
     }
 
     // --- Cooking mode ---

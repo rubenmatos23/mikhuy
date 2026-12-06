@@ -60,6 +60,8 @@ fun CookingScreen(
     dish: Dish,
     country: Country,
     progress: PlayerProgress,
+    /** Dishes of [country] that count. */
+    cooked: Int,
     steps: DishSteps,
     page: Int,
     servings: Int,
@@ -101,6 +103,7 @@ fun CookingScreen(
                     dish = dish,
                     country = country,
                     progress = progress,
+                    cooked = cooked,
                     steps = steps,
                     onBackToSteps = onPrevious,
                     onTakePhoto = onTakePhoto,

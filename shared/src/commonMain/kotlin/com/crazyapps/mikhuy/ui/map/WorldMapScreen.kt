@@ -57,7 +57,7 @@ fun WorldMapScreen(
     state: AppUiState,
     world: WorldMap,
     camera: MapCameraState,
-    /** Returns false when the country has no recipes (locked). */
+    /** Returns false when the country is locked or has no recipes in the app ("Coming soon"). */
     onSelectCountry: (CountryCode) -> Boolean,
     onCloseCountry: () -> Unit,
     onDishClick: (Dish) -> Unit,
@@ -65,9 +65,9 @@ fun WorldMapScreen(
 ) {
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
-    val states = remember(state.countries, state.progress) { state.countryStates() }
+    val states = remember(state.countries, state.progress, state.home) { state.countryStates() }
     val selected = state.country(state.selectedCountry)
-    val selectedCooked = selected?.let { ProgressRules.cookedCount(it, state.progress) } ?: 0
+    val selectedCooked = selected?.let(state::cookedCount) ?: 0
 
     // "Coming soon" hint for locked countries; the id restarts the timer on every tap.
     var hint by remember { mutableStateOf<String?>(null) }
@@ -162,6 +162,7 @@ fun WorldMapScreen(
                     CountryPanel(
                         country = country,
                         progress = state.progress,
+                        cooked = state.cookedCount(country),
                         onDishClick = onDishClick,
                         onClose = onCloseCountry,
                     )
