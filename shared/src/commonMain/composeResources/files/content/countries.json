@@ -1,3 +1,9 @@
 {
-  "countries": ["PER", "MEX", "ITA", "CZE", "JPN"]
+  "countries": [
+    { "code": "PER", "name": "Peru", "continent": "south-america" },
+    { "code": "MEX", "name": "Mexico", "continent": "north-america" },
+    { "code": "ITA", "name": "Italy", "continent": "europe" },
+    { "code": "CZE", "name": "Czech Republic", "continent": "europe" },
+    { "code": "JPN", "name": "Japan", "continent": "asia" }
+  ]
 }

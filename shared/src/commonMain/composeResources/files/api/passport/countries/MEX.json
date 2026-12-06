@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "code": "MEX",
+  "name": "Mexico",
+  "continent": "north-america",
+  "dishesCooked": 3,
+  "dishesTotal": 5,
+  "dishes": [
+    {
+      "dishId": "mex-tacos-al-pastor",
+      "name": "Tacos al pastor",
+      "status": "cooked",
+      "bestScore": 78,
+      "photoUrl": null,
+      "cookedAt": "2026-11-24"
+    },
+    {
+      "dishId": "mex-guacamole",
+      "name": "Guacamole",
+      "status": "cooked",
+      "bestScore": 85,
+      "photoUrl": null,
+      "cookedAt": "2026-11-26"
+    },
+    {
+      "dishId": "mex-chilaquiles",
+      "name": "Chilaquiles",
+      "status": "cooked",
+      "bestScore": 64,
+      "photoUrl": null,
+      "cookedAt": "2026-12-01"
+    },
+    {
+      "dishId": "mex-pozole-rojo",
+      "name": "Pozole rojo",
+      "status": "not_cooked",
+      "bestScore": null,
+      "photoUrl": null,
+      "cookedAt": null
+    },
+    {
+      "dishId": "mex-mole-poblano",
+      "name": "Mole poblano",
+      "status": "not_cooked",
+      "bestScore": null,
+      "photoUrl": null,
+      "cookedAt": null
+    }
+  ]
+}

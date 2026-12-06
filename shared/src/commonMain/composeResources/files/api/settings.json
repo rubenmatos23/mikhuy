@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "profile": {
+    "id": "u_0001",
+    "displayName": "[Player name]",
+    "email": "[player@email.com]",
+    "avatarUrl": null,
+    "signInProvider": "google",
+    "memberSince": "2026-11-09",
+    "homeCountry": null
+  },
+  "stats": {
+    "level": 2,
+    "xp": 95,
+    "dishesCooked": 15,
+    "averageScore": 80,
+    "bestScore": 91,
+    "countriesStarted": 5,
+    "streakWeeks": 3
+  },
+  "passport": {
+    "conquered": 1,
+    "total": 5,
+    "dishesCooked": 15
+  },
+  "preferences": {
+    "language": "en",
+    "units": "metric",
+    "defaultServings": 4,
+    "diet": [],
+    "cookingReminders": true
+  },
+  "account": {
+    "profileVisibility": "private",
+    "plan": "free"
+  }
+}

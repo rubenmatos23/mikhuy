@@ -1,6 +1,7 @@
 package com.crazyapps.mikhuy.data.content
 
 import com.crazyapps.mikhuy.model.Amount
+import com.crazyapps.mikhuy.model.ContinentId
 import com.crazyapps.mikhuy.model.Country
 import com.crazyapps.mikhuy.model.CountryCode
 import com.crazyapps.mikhuy.model.Difficulty
@@ -23,10 +24,11 @@ object ContentJson {
 
     private val json = Json { ignoreUnknownKeys = true }
 
-    fun parseIndex(text: String): List<CountryCode> =
+    fun parseIndex(text: String): List<CountryIndexEntryJson> =
         json.decodeFromString<CountryIndexJson>(text).countries
 
-    fun parseCountry(text: String): Country = json.decodeFromString<CountryJson>(text).toModel()
+    fun parseCountry(text: String, continent: ContinentId? = null): Country =
+        json.decodeFromString<CountryJson>(text).toModel(continent)
 
     /** Steps of [dish]; fails if the file is for another dish or names an unknown ingredient. */
     fun parseSteps(text: String, dish: Dish): DishSteps = json.decodeFromString<DishStepsJson>(text).toModel(dish)
@@ -37,7 +39,15 @@ object ContentJson {
 }
 
 @Serializable
-data class CountryIndexJson(val countries: List<CountryCode>)
+data class CountryIndexJson(val countries: List<CountryIndexEntryJson>)
+
+/** One country of `countries.json`. [continent] is a [ContinentId] id, e.g. "south-america". */
+@Serializable
+data class CountryIndexEntryJson(
+    val code: CountryCode,
+    val name: String,
+    val continent: String,
+)
 
 @Serializable
 data class CountryJson(
@@ -45,7 +55,7 @@ data class CountryJson(
     val name: String,
     val dishes: List<DishJson>,
 ) {
-    fun toModel() = Country(code, name, dishes.map { it.toModel(code) }).also { c ->
+    fun toModel(continent: ContinentId? = null) = Country(code, name, dishes.map { it.toModel(code) }, continent).also { c ->
         for (d in c.dishes) {
             val ids = d.ingredients.map { it.id }
             require(ids.size == ids.toSet().size) { "${d.id}: duplicate ingredient ids" }

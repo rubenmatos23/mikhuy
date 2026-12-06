@@ -97,4 +97,13 @@ class ProgressRulesTest {
         assertEquals(67, ConquestStats(2, 3).percent)
         assertEquals(100, ConquestStats(5, 5).percent)
     }
+
+    @Test
+    fun stateFromCounts() {
+        assertEquals(CountryState.Locked, ProgressRules.stateFromCounts(0, 0))
+        assertEquals(CountryState.NotStarted, ProgressRules.stateFromCounts(0, 5))
+        assertEquals(CountryState.InProgress, ProgressRules.stateFromCounts(1, 5))
+        assertEquals(CountryState.InProgress, ProgressRules.stateFromCounts(4, 5))
+        assertEquals(CountryState.Conquered, ProgressRules.stateFromCounts(5, 5))
+    }
 }

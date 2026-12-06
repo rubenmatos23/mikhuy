@@ -1,6 +1,7 @@
 package com.crazyapps.mikhuy.data.content
 
 import com.crazyapps.mikhuy.model.Amount
+import com.crazyapps.mikhuy.model.ContinentId
 import com.crazyapps.mikhuy.model.Difficulty
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -64,21 +65,37 @@ class ContentJsonTest {
         assertEquals(country, ContentJson.parseCountry(ContentJson.encodeCountry(country)))
     }
 
+    private fun index(name: String = "Testland", continent: String = "europe") =
+        """{"countries": [{"code": "TST", "name": "$name", "continent": "$continent"}]}"""
+
     @Test
     fun loaderReadsTheIndexThenEachCountryFolder() = runTest {
         val files = mapOf(
-            "countries.json" to """{"countries": ["TST"]}""",
+            "countries.json" to index(),
             "TST/recipes.json" to recipes(),
         )
         val read = mutableListOf<String>()
         val countries = ContentLoader { read += it; files.getValue(it) }.countries()
         assertEquals(listOf("TST"), countries.map { it.code })
+        assertEquals(ContinentId.Europe, countries.single().continent)
         assertEquals(listOf("countries.json", "TST/recipes.json"), read)
     }
 
     @Test
+    fun anUnknownContinentIdGivesNoContinent() = runTest {
+        val files = mapOf("countries.json" to index(continent = "atlantis"), "TST/recipes.json" to recipes())
+        assertNull(ContentLoader { files.getValue(it) }.countries().single().continent)
+    }
+
+    @Test
     fun loaderRejectsAFolderWhoseFileHasAnotherCode() = runTest {
-        val files = mapOf("countries.json" to """{"countries": ["TST"]}""", "TST/recipes.json" to recipes("XYZ"))
+        val files = mapOf("countries.json" to index(), "TST/recipes.json" to recipes("XYZ"))
+        assertFailsWith<IllegalStateException> { ContentLoader { files.getValue(it) }.countries() }
+    }
+
+    @Test
+    fun loaderRejectsAnIndexNameThatDiffersFromTheRecipes() = runTest {
+        val files = mapOf("countries.json" to index(name = "Otherland"), "TST/recipes.json" to recipes())
         assertFailsWith<IllegalStateException> { ContentLoader { files.getValue(it) }.countries() }
     }
 

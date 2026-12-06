@@ -52,13 +52,19 @@ object ProgressRules {
 
     /** [country] is null when the country has no recipes. */
     fun countryState(country: Country?, progress: PlayerProgress): CountryState {
-        if (country == null || country.dishes.isEmpty()) return CountryState.Locked
-        val cooked = cookedCount(country, progress)
-        return when {
-            cooked == 0 -> CountryState.NotStarted
-            cooked < country.dishes.size -> CountryState.InProgress
-            else -> CountryState.Conquered
-        }
+        if (country == null) return CountryState.Locked
+        return stateFromCounts(cookedCount(country, progress), country.dishes.size)
+    }
+
+    /**
+     * State from the number of dishes cooked out of [total]. Also the fallback when a payload
+     * gives a state this app version does not know (docs/architecture.md, section 1.4).
+     */
+    fun stateFromCounts(cooked: Int, total: Int): CountryState = when {
+        total <= 0 -> CountryState.Locked
+        cooked <= 0 -> CountryState.NotStarted
+        cooked < total -> CountryState.InProgress
+        else -> CountryState.Conquered
     }
 
     /** The denominator is the number of countries that have recipes. */

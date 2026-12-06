@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "code": "CZE",
+  "name": "Czech Republic",
+  "continent": "europe",
+  "dishesCooked": 4,
+  "dishesTotal": 5,
+  "dishes": [
+    {
+      "dishId": "cze-gulas",
+      "name": "Guláš",
+      "status": "cooked",
+      "bestScore": 81,
+      "photoUrl": null,
+      "cookedAt": "2026-11-15"
+    },
+    {
+      "dishId": "cze-veproknedlozelo",
+      "name": "Vepřo knedlo zelo",
+      "status": "cooked",
+      "bestScore": 74,
+      "photoUrl": null,
+      "cookedAt": "2026-11-23"
+    },
+    {
+      "dishId": "cze-smazeny-syr",
+      "name": "Smažený sýr",
+      "status": "cooked",
+      "bestScore": 90,
+      "photoUrl": null,
+      "cookedAt": "2026-11-28"
+    },
+    {
+      "dishId": "cze-bramboraky",
+      "name": "Bramboráky",
+      "status": "cooked",
+      "bestScore": 69,
+      "photoUrl": null,
+      "cookedAt": "2026-12-02"
+    },
+    {
+      "dishId": "cze-svickova",
+      "name": "Svíčková",
+      "status": "not_cooked",
+      "bestScore": null,
+      "photoUrl": null,
+      "cookedAt": null
+    }
+  ]
+}

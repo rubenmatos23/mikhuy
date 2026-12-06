@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "player": {
+    "xp": 95,
+    "level": 2
+  },
+  "progress": {
+    "conquered": 1,
+    "total": 5
+  },
+  "countries": [
+    {
+      "code": "PER",
+      "state": "conquered",
+      "dishesCooked": 5,
+      "dishesTotal": 5
+    },
+    {
+      "code": "MEX",
+      "state": "in_progress",
+      "dishesCooked": 3,
+      "dishesTotal": 5
+    },
+    {
+      "code": "ITA",
+      "state": "in_progress",
+      "dishesCooked": 2,
+      "dishesTotal": 5
+    },
+    {
+      "code": "CZE",
+      "state": "in_progress",
+      "dishesCooked": 4,
+      "dishesTotal": 5
+    },
+    {
+      "code": "JPN",
+      "state": "in_progress",
+      "dishesCooked": 1,
+      "dishesTotal": 5
+    }
+  ]
+}

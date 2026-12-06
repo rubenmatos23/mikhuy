@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "code": "JPN",
+  "name": "Japan",
+  "continent": "asia",
+  "dishesCooked": 1,
+  "dishesTotal": 5,
+  "dishes": [
+    {
+      "dishId": "jpn-miso-soup",
+      "name": "Miso soup",
+      "status": "cooked",
+      "bestScore": 87,
+      "photoUrl": null,
+      "cookedAt": "2026-12-04"
+    },
+    {
+      "dishId": "jpn-maki",
+      "name": "Maki sushi",
+      "status": "not_cooked",
+      "bestScore": null,
+      "photoUrl": null,
+      "cookedAt": null
+    },
+    {
+      "dishId": "jpn-shoyu-ramen",
+      "name": "Shoyu ramen",
+      "status": "not_cooked",
+      "bestScore": null,
+      "photoUrl": null,
+      "cookedAt": null
+    },
+    {
+      "dishId": "jpn-tonkatsu",
+      "name": "Tonkatsu",
+      "status": "not_cooked",
+      "bestScore": null,
+      "photoUrl": null,
+      "cookedAt": null
+    },
+    {
+      "dishId": "jpn-okonomiyaki",
+      "name": "Okonomiyaki",
+      "status": "not_cooked",
+      "bestScore": null,
+      "photoUrl": null,
+      "cookedAt": null
+    }
+  ]
+}

@@ -9,6 +9,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import com.crazyapps.mikhuy.config.AppConfig
+import com.crazyapps.mikhuy.config.DataMode
+import com.crazyapps.mikhuy.config.androidPlatform
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -20,8 +23,14 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         hideSystemBars()
 
+        val config = AppConfig(
+            dataMode = DataMode.parse(BuildConfig.DATA_MODE),
+            apiBaseUrl = BuildConfig.API_BASE_URL,
+            userAgent = "Mikhuy/${BuildConfig.VERSION_NAME} (Android)",
+        )
+        val platform = androidPlatform(applicationContext, config)
         setContent {
-            App()
+            App(platform)
         }
     }
 

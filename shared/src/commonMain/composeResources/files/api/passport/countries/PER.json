@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "code": "PER",
+  "name": "Peru",
+  "continent": "south-america",
+  "dishesCooked": 5,
+  "dishesTotal": 5,
+  "dishes": [
+    {
+      "dishId": "per-ceviche",
+      "name": "Ceviche",
+      "status": "cooked",
+      "bestScore": 91,
+      "photoUrl": null,
+      "cookedAt": "2026-11-10"
+    },
+    {
+      "dishId": "per-lomo-saltado",
+      "name": "Lomo saltado",
+      "status": "cooked",
+      "bestScore": 84,
+      "photoUrl": null,
+      "cookedAt": "2026-11-12"
+    },
+    {
+      "dishId": "per-aji-de-gallina",
+      "name": "Ají de gallina",
+      "status": "cooked",
+      "bestScore": 72,
+      "photoUrl": null,
+      "cookedAt": "2026-11-16"
+    },
+    {
+      "dishId": "per-causa-limena",
+      "name": "Causa limeña",
+      "status": "cooked",
+      "bestScore": 88,
+      "photoUrl": null,
+      "cookedAt": "2026-11-19"
+    },
+    {
+      "dishId": "per-papa-huancaina",
+      "name": "Papa a la huancaína",
+      "status": "cooked",
+      "bestScore": 79,
+      "photoUrl": null,
+      "cookedAt": "2026-11-21"
+    }
+  ]
+}

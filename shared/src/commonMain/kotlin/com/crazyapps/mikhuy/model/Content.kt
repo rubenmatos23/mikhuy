@@ -16,6 +16,8 @@ data class Country(
     val code: CountryCode,
     val name: String,
     val dishes: List<Dish>,
+    /** From `countries.json`; null when the id is unknown to this app version. */
+    val continent: ContinentId? = null,
 )
 
 data class Dish(

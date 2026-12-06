@@ -43,3 +43,16 @@ node tools/map/build-world-map.mjs path/to/ne_110m_admin_0_countries.geojson
 
 Fredoka and Nunito (SIL Open Font License, see `licenses/`) are bundled in
 `shared/src/commonMain/composeResources/font`.
+
+### Player data: local or remote
+
+Player data (home, settings, passport, scores) comes from one repository per endpoint of `docs/api`
+(see `docs/architecture.md`). By default the app reads the sample JSON in
+`shared/src/commonMain/composeResources/files/api`. To use a backend instead:
+
+- Android: in `local.properties` (not committed), set `mikhuy.dataMode=remote` and
+  `mikhuy.apiBaseUrl=https://…/v1`, then rebuild.
+- iOS: add the `Info.plist` keys `MikhuyDataMode` (`remote`) and `MikhuyApiBaseUrl`.
+
+Remote mode without a base URL falls back to the local samples. The example files in `docs/api` are the
+contract's golden files: `ContractTest` parses them (embedded at build time by `:shared:generateContractFixtures`).

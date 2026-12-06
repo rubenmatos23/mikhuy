@@ -31,8 +31,8 @@ object SampleProgress {
             // Japan: 1 of 5
             "jpn-miso-soup" to 87,
         ),
-        // Stub values from the mockups; XP rules are not defined yet.
-        chefXp = 1240,
-        chefLevel = 4,
+        // Stub values, the same as the local home.json; XP rules are not defined yet.
+        chefXp = 95,
+        chefLevel = 2,
     )
 }

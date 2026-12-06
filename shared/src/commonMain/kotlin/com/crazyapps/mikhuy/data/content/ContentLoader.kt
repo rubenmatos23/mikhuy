@@ -1,5 +1,6 @@
 package com.crazyapps.mikhuy.data.content
 
+import com.crazyapps.mikhuy.model.ContinentId
 import com.crazyapps.mikhuy.model.Country
 import com.crazyapps.mikhuy.model.Dish
 import com.crazyapps.mikhuy.model.DishSteps
@@ -15,9 +16,11 @@ import kotlinx.coroutines.withContext
  */
 class ContentLoader(private val read: suspend (path: String) -> String) {
 
-    suspend fun countries(): List<Country> = ContentJson.parseIndex(read(INDEX_FILE)).map { code ->
-        val country = ContentJson.parseCountry(read("$code/$RECIPES_FILE"))
+    suspend fun countries(): List<Country> = ContentJson.parseIndex(read(INDEX_FILE)).map { entry ->
+        val code = entry.code
+        val country = ContentJson.parseCountry(read("$code/$RECIPES_FILE"), ContinentId.fromId(entry.continent))
         check(country.code == code) { "$code/$RECIPES_FILE has code ${country.code}" }
+        check(country.name == entry.name) { "$INDEX_FILE names $code \"${entry.name}\", $code/$RECIPES_FILE \"${country.name}\"" }
         country
     }
 

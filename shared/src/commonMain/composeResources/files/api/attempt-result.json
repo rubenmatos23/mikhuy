@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "attemptId": "att_0042",
+  "dishId": "mex-pozole-rojo",
+  "score": 42,
+  "counts": false,
+  "breakdown": {
+    "resemblance": 45,
+    "presentation": 38,
+    "doneness": 44
+  },
+  "compliment": "The broth has a lovely deep red colour.",
+  "tip": "Show the whole bowl in daylight and add the toppings: they are part of the dish.",
+  "photoUrl": null,
+  "streakWeeks": 3,
+  "manualReview": {
+    "canRequest": true,
+    "pending": null
+  }
+}
