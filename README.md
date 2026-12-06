@@ -56,3 +56,32 @@ Player data (home, settings, passport, scores) comes from one repository per end
 
 Remote mode without a base URL falls back to the local samples. The example files in `docs/api` are the
 contract's golden files: `ContractTest` parses them (embedded at build time by `:shared:generateContractFixtures`).
+
+### Firebase App Distribution (Android)
+
+`.github/workflows/deployment.yml` builds the Android app and sends it to testers with fastlane
+(`fastlane/Fastfile`, lane `deploy_firebase`). Start it from GitHub: **Actions → Deploy to Firebase → Run workflow**,
+with a version name (e.g. `0.3.0`), the build type and optional release notes. The version code is the
+workflow run number, so every build installs over the previous one.
+
+- `debug` (default) keeps the debug tools, such as the sample score after "Take photo"; `release` does not.
+- Both are signed with the same upload key from the secrets below. Local builds are unchanged: without
+  `keystore.properties` they use the usual debug key. A phone with a local debug build must uninstall it before
+  installing a tester build (different keys).
+- The workflow runs the shared tests before building.
+
+One-time setup in the repository settings (**Settings → Secrets and variables → Actions**):
+
+| Name | Kind | Value |
+| --- | --- | --- |
+| `KEYSTORE_BASE64` | secret | The upload keystore, base64 (`base64 -w0 mikhuy-upload.jks`) |
+| `KEYSTORE_PASSWORD` | secret | Keystore password |
+| `KEY_ALIAS` | secret | Key alias |
+| `KEY_PASSWORD` | secret | Key password |
+| `FIREBASE_SERVICE_ACCOUNT` | secret | Service account JSON key, base64. The account needs the **Firebase App Distribution Admin** role |
+| `FIREBASE_APP_ID` | secret | Firebase Android app id of `com.crazyapps.mikhuy` (Project settings → Your apps), e.g. `1:123…:android:abc…` |
+| `FIREBASE_TESTER_GROUPS` | variable | Comma-separated tester group aliases from App Distribution → Testers & Groups |
+
+The app does not use any Firebase SDK, so no `google-services.json` is needed. Keystores, `keystore.properties`
+and the service account file are git-ignored; keep the keystore safe, because builds signed with a new key do
+not install over old ones.

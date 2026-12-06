@@ -26,6 +26,15 @@ val localProperties = Properties().apply {
 }
 fun localProperty(name: String, default: String): String = localProperties.getProperty(name) ?: default
 
+/**
+ * Signing key for builds sent to testers. keystore.properties (not committed) is written by
+ * .github/workflows/deployment.yml from GitHub secrets. Without it, builds use the usual local
+ * debug key, so local development is unchanged.
+ */
+val keystoreProperties: Properties? = rootProject.file("keystore.properties").takeIf { it.isFile }?.let { file ->
+    Properties().apply { file.reader().use { load(it) } }
+}
+
 android {
     namespace = "com.crazyapps.mikhuy"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
@@ -34,8 +43,9 @@ android {
         applicationId = "com.crazyapps.mikhuy"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 1
-        versionName = "1.0"
+        // Set by the Firebase deployment (-Pmikhuy.versionCode / -Pmikhuy.versionName).
+        versionCode = (findProperty("mikhuy.versionCode") as String?)?.toInt() ?: 1
+        versionName = findProperty("mikhuy.versionName") as String? ?: "1.0"
 
         // "local" (bundled sample JSON, the default) or "remote" (mikhuy.apiBaseUrl).
         buildConfigField("String", "DATA_MODE", "\"${localProperty("mikhuy.dataMode", "local")}\"")
@@ -46,8 +56,24 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+    signingConfigs {
+        if (keystoreProperties != null) {
+            create("upload") {
+                storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
     buildTypes {
+        // One stable key for every tester build, debug or release, so new builds install over old ones.
+        val upload = signingConfigs.findByName("upload")
+        debug {
+            if (upload != null) signingConfig = upload
+        }
         release {
+            if (upload != null) signingConfig = upload
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
