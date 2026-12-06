@@ -1,0 +1,37 @@
+# Firebase App Distribution for the Android app. Run by .github/workflows/deployment.yml.
+# Docs: https://docs.fastlane.tools, https://firebase.google.com/docs/app-distribution/android/distribute-fastlane
+#
+# Everything secret or project-specific comes from the environment (GitHub secrets and variables),
+# never from this file:
+#   FIREBASE_APP_ID           Firebase Android app id, e.g. 1:123456789:android:abc123
+#   FIREBASE_TESTER_GROUPS    comma-separated tester group aliases in App Distribution
+#   FIREBASE_SERVICE_ACCOUNT_FILE  path to the decoded service account JSON
+
+default_platform(:android)
+
+platform :android do
+  desc "Build the Android app and upload it to Firebase App Distribution"
+  lane :deploy_firebase do |options|
+    build_type = (options[:build_type] || "debug").downcase
+    UI.user_error!("build_type must be debug or release") unless %w[debug release].include?(build_type)
+
+    gradle(
+      task: ":androidApp:assemble#{build_type.capitalize}",
+      properties: {
+        "mikhuy.versionName" => options[:version] || "1.0",
+        "mikhuy.versionCode" => options[:version_code] || "1",
+      },
+      gradle_path: "./gradlew",
+      project_dir: "./"
+    )
+
+    firebase_app_distribution(
+      app: ENV.fetch("FIREBASE_APP_ID"),
+      groups: ENV["FIREBASE_TESTER_GROUPS"],
+      release_notes: options[:release_notes] || "Build #{options[:version]} (#{build_type})",
+      service_credentials_file: ENV.fetch("FIREBASE_SERVICE_ACCOUNT_FILE"),
+      android_artifact_type: "APK",
+      android_artifact_path: "androidApp/build/outputs/apk/#{build_type}/androidApp-#{build_type}.apk"
+    )
+  end
+end
