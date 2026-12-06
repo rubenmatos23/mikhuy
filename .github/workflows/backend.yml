@@ -1,0 +1,74 @@
+name: Backend
+
+on:
+  pull_request:
+    paths: ["backend/**", "docs/api/**"]
+  push:
+    branches: [main]
+    paths: ["backend/**", "docs/api/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: mikhuy
+          POSTGRES_PASSWORD: mikhuy
+          POSTGRES_DB: mikhuy
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U mikhuy"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DJANGO_SECRET_KEY: ci-only-not-a-secret
+      DJANGO_DEBUG: "True"
+      DATABASE_URL: postgres://mikhuy:mikhuy@localhost:5432/mikhuy
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        run: pip install "uv==0.13.*"
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Lint
+        run: uv run ruff check .
+
+      - name: Format
+        run: uv run ruff format --check .
+
+      - name: Migrations are up to date
+        run: uv run manage.py makemigrations --check --dry-run
+
+      - name: Production settings
+        env:
+          DJANGO_SECRET_KEY: dummy-for-ci-0123456789-abcdefghijklmnopqrstuvwxyz-ABCDEFGHIJ
+          DJANGO_DEBUG: "False"
+          DJANGO_ALLOWED_HOSTS: api.example.com
+          CSRF_TRUSTED_ORIGINS: https://api.example.com
+        run: uv run manage.py check --deploy --fail-level WARNING
+
+      - name: API schema
+        run: uv run manage.py spectacular --validate --fail-on-warn --file /tmp/schema.yml
+
+      - name: Tests
+        run: uv run pytest
