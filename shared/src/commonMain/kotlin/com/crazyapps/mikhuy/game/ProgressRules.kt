@@ -47,6 +47,9 @@ object ProgressRules {
     fun cookedScore(dish: Dish, progress: PlayerProgress): Int? =
         progress.bestScores[dish.id]?.takeIf(::isPassing)
 
+    /** Best score of any attempt at [dish], including one below the passing score; null if never attempted. */
+    fun bestScore(dish: Dish, progress: PlayerProgress): Int? = progress.bestScores[dish.id]
+
     fun cookedCount(country: Country, progress: PlayerProgress): Int =
         country.dishes.count { isCooked(it, progress) }
 

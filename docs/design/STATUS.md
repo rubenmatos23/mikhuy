@@ -13,7 +13,7 @@ How to use this file:
 | World map | Main.dc.html | v1 | Implemented 2026-11-22 | Natural Earth 1:110m (public domain), Natural Earth projection, built by tools/map/build-world-map.mjs. Antarctica left out. Pinch verified only via unit tests so far |
 | Country selected, in progress | CountrySelected.dc.html | v1 | Implemented 2026-11-22 | Map pans if the selected country would be hidden by the panel. Tapping the sea does nothing; × or system Back closes |
 | Country selected, conquered | CountryConquered.dc.html | v1 | Implemented 2026-11-22 | |
-| Dish detail | DishDetail.dc.html | v3 | Implemented 2026-12-06 | v3: no stats top bar, no bottom bar; the dish header is the 60 dp top bar (shared `ScreenHeader`). Earlier notes: "Upload image" and "Start cooking" are stubs. Servings 1–12, metric only. Cooked dish status reads "best score N" (not designed yet). Flags are simplified drawings for the 5 sample countries |
+| Dish detail | DishDetail.dc.html, DishDetailCooked.dc.html | v3.1 | Implemented 2026-12-06 | v3.1: dish status pill bottom-left instead of the country dots: saffron "You haven't cooked this dish yet", or teal "Already prepared · highest score N" for any attempt, also below 50 (`ProgressRules.bestScore`). The best score still comes from the sample progress, not from a payload. v3: no stats top bar, no bottom bar; the dish header is the 60 dp top bar (shared `ScreenHeader`). Earlier notes: "Upload image" is a stub. Servings 1–12, metric only. Flags are simplified drawings for the 5 sample countries |
 | "Coming soon" hint for locked countries | README.md | v1 | Implemented 2026-11-22 | Not designed in detail; see README "World map" |
 | Cooking mode shell (header, progress bar, keep screen awake) | README.md | v2 | Implemented 2026-11-29 | Opened by "Start cooking" on dish detail; hides top and bottom bars. No timers. System Back goes to the previous page (prep → dish detail); not designed, same as the on-screen Back. Servings chosen on dish detail carry into cooking and are kept on exit. iOS keep-awake (`idleTimerDisabled`) not yet built or tested on a Mac |
 | Cooking: prep checklist | CookPrep.dc.html | v2 | Implemented 2026-11-29 | Instruction box bottom-left; "Let's cook" pulses 1.0–1.2× until tapped once. Ticks are kept only while cooking that dish |
@@ -30,6 +30,7 @@ How to use this file:
 
 ## Change log
 
+- **v3.1 · 2026-12-06** — Dish detail: country dots replaced by a dish status pill (not cooked / already prepared with highest score).
 - **v3 · 2026-12-06** — Dish detail without top and bottom bars; settings; passport (continents, countries, cooked dishes); per-screen JSON contracts in docs/api (home, settings, passport); INTERNET permission.
 - **v2 · 2026-11-29** — Cooking mode: prep checklist, one step per screen, finish and photo. Screen stays awake; no timers.
 - **v1 · 2026-11-13** — First handoff: splash, world map, country selected (in progress and conquered), dish detail.

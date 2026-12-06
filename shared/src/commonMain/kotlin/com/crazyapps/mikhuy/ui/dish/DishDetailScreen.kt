@@ -31,7 +31,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.crazyapps.mikhuy.game.ProgressRules
 import com.crazyapps.mikhuy.game.Servings
@@ -43,20 +45,17 @@ import com.crazyapps.mikhuy.ui.common.MikhuyIconButton
 import com.crazyapps.mikhuy.ui.common.MikhuyIcons
 import com.crazyapps.mikhuy.ui.common.PhotoPlaceholder
 import com.crazyapps.mikhuy.ui.common.PrimaryButton
-import com.crazyapps.mikhuy.ui.common.ProgressDots
 import com.crazyapps.mikhuy.ui.common.ScreenHeader
 import com.crazyapps.mikhuy.ui.common.formatDuration
 import com.crazyapps.mikhuy.ui.theme.MikhuyColors
 import com.crazyapps.mikhuy.ui.theme.MikhuyTheme
 
-/** DishDetail.dc.html (v3): full screen, no stats top bar and no bottom bar; the dish header is the top bar. */
+/** DishDetail.dc.html and DishDetailCooked.dc.html (v3.1): full screen, no stats top bar and no bottom bar; the dish header is the top bar. */
 @Composable
 fun DishDetailScreen(
     dish: Dish,
     country: Country,
     progress: PlayerProgress,
-    /** Dishes of [country] that count. */
-    cooked: Int,
     servings: Int,
     onServingsChange: (Int) -> Unit,
     onBack: () -> Unit,
@@ -121,22 +120,49 @@ fun DishDetailScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            val score = ProgressRules.cookedScore(dish, progress)
-            Row(
-                Modifier.weight(1f),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                ProgressDots(cooked, total = country.dishes.size)
-                Text(
-                    "${country.name} $cooked of ${country.dishes.size} · " +
-                        (score?.let { "best score $it" } ?: "this dish not cooked yet"),
-                    style = text.label,
-                    color = MikhuyColors.textMuted,
-                )
+            Box(Modifier.weight(1f)) {
+                DishStatusPill(ProgressRules.bestScore(dish, progress))
             }
             UploadImageButton(onUploadImage)
             PrimaryButton("Start cooking", onStartCooking, leadingIcon = MikhuyIcons.Play)
+        }
+    }
+}
+
+/**
+ * v3.1 dish status, bottom-left: saffron "not cooked yet", or teal "Already prepared · highest score N"
+ * once the dish has any attempt, including one below the passing score.
+ */
+@Composable
+private fun DishStatusPill(bestScore: Int?) {
+    val color = if (bestScore == null) MikhuyColors.saffron else MikhuyColors.teal
+    val shape = RoundedCornerShape(12.dp)
+    Row(
+        Modifier
+            .clip(shape)
+            .background(color.copy(alpha = 0.12f))
+            .border(1.5.dp, color, shape)
+            .padding(start = 10.dp, top = 7.dp, end = 14.dp, bottom = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Icon(
+            if (bestScore == null) MikhuyIcons.StatusStar else MikhuyIcons.StatusCheck,
+            contentDescription = null,
+            tint = color,
+            modifier = Modifier.size(18.dp),
+        )
+        if (bestScore == null) {
+            Text("You haven't cooked this dish yet", style = MikhuyTheme.text.dishStatus, color = color)
+        } else {
+            Text(
+                buildAnnotatedString {
+                    append("Already prepared · highest score ")
+                    withStyle(MikhuyTheme.text.dishStatusScore.toSpanStyle()) { append(bestScore.toString()) }
+                },
+                style = MikhuyTheme.text.dishStatus,
+                color = color,
+            )
         }
     }
 }

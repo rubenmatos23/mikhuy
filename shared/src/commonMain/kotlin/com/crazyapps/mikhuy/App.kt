@@ -146,7 +146,6 @@ private fun DishDetailContent(screen: Screen.DishDetail, state: AppUiState, view
         dish = dish,
         country = country,
         progress = state.progress,
-        cooked = state.cookedCount(country),
         servings = state.servings,
         onServingsChange = viewModel::setServings,
         onBack = viewModel::back,

@@ -68,6 +68,11 @@ object MikhuyIcons {
 
     val Star: ImageVector = strokeIcon("Star", 2f, "M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z")
 
+    // Dish status pill on dish detail (v3.1)
+    val StatusStar: ImageVector = strokeIcon("StatusStar", 2f, "M12 3l2.4 5.2 5.6.6-4.2 3.9 1.2 5.6L12 15.6 7 18.3l1.2-5.6L4 8.8l5.6-.6z")
+
+    val StatusCheck: ImageVector = strokeIcon("StatusCheck", 2.6f, "M5 12.5l4.5 4.5L19 7.5")
+
     val Landscape: ImageVector = strokeIcon(
         "Landscape", 2f,
         "M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z",

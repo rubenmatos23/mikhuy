@@ -39,6 +39,14 @@ class ProgressRulesTest {
     }
 
     @Test
+    fun bestScoreIncludesAttemptsBelowPassing() {
+        val progress = progressWith("d1" to 42, "d2" to 81)
+        assertEquals(42, ProgressRules.bestScore(country.dishes[0], progress))
+        assertEquals(81, ProgressRules.bestScore(country.dishes[1], progress))
+        assertNull(ProgressRules.bestScore(country.dishes[2], progress))
+    }
+
+    @Test
     fun countryWithoutRecipesIsLocked() {
         assertEquals(CountryState.Locked, ProgressRules.countryState(null, PlayerProgress()))
         assertEquals(

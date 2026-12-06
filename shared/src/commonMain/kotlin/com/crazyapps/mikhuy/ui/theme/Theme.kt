@@ -45,6 +45,7 @@ class MikhuyTextStyles(fredoka: FontFamily, nunito: FontFamily) {
     val profileName = TextStyle(fontFamily = fredoka, fontWeight = FontWeight.Bold, fontSize = 18.sp)
     val avatarInitials = TextStyle(fontFamily = fredoka, fontWeight = FontWeight.Bold, fontSize = 20.sp)
     val streak = TextStyle(fontFamily = fredoka, fontWeight = FontWeight.Bold, fontSize = 21.sp)
+    val dishStatusScore = TextStyle(fontFamily = fredoka, fontWeight = FontWeight.Bold, fontSize = 16.sp)
     val statTile = TextStyle(fontFamily = fredoka, fontWeight = FontWeight.Bold, fontSize = 20.sp)
     val dialogTitle = TextStyle(fontFamily = fredoka, fontWeight = FontWeight.Bold, fontSize = 22.sp, lineHeight = 1.15.em)
     val continentTitle = TextStyle(fontFamily = fredoka, fontWeight = FontWeight.Bold, fontSize = 20.sp)
@@ -68,6 +69,7 @@ class MikhuyTextStyles(fredoka: FontFamily, nunito: FontFamily) {
     val statusLine = TextStyle(fontFamily = nunito, fontWeight = FontWeight.Bold, fontSize = 13.sp)
     val cardDishName = TextStyle(fontFamily = nunito, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, lineHeight = 1.25.em)
     val settingsValue = TextStyle(fontFamily = nunito, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+    val dishStatus = TextStyle(fontFamily = nunito, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
     val label = TextStyle(fontFamily = nunito, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
     val labelSmall = TextStyle(fontFamily = nunito, fontWeight = FontWeight.SemiBold, fontSize = 11.sp)
     // Cooking mode
