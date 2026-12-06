@@ -34,3 +34,12 @@ DerivedData/
 Thumbs.db
 node_modules/
 .claude/settings.local.json
+
+# Release signing and Firebase deployment secrets (written by .github/workflows/deployment.yml)
+keystore.properties
+fastlane/*.json
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/README.md
+fastlane/test_output
+vendor/bundle/
