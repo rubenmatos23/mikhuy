@@ -21,7 +21,8 @@ Each `*.dc.html` file is one screen, drawn at **844 × 390 px** (a phone held in
 | `Main.dc.html` | 2 · World map (home) |
 | `CountrySelected.dc.html` | 3 · Country selected, in progress (Mexico, 3 of 5) |
 | `CountryConquered.dc.html` | 4 · Country selected, conquered (Peru, 5 of 5) |
-| `DishDetail.dc.html` | 5 · Dish detail (Pozole rojo) |
+| `DishDetail.dc.html` | 5 · Dish detail (Pozole rojo), not cooked yet |
+| `DishDetailCooked.dc.html` | 5b · Dish detail, already cooked (v3) |
 | `CookPrep.dc.html` | 6 · Cooking mode: prep checklist (v2) |
 | `CookStep.dc.html` | 7 · Cooking mode: one step (v2) |
 | `CookFinish.dc.html` | 8 · Cooking mode: finish and photo (v2) |
@@ -108,6 +109,9 @@ Opened by "Start cooking" on the dish detail screen. Flow: prep checklist → st
 ### Dish detail: full screen
 - No stats top bar and no bottom bar any more. The dish header (back, name and details, flag) is the top bar: 60 dp, surface `#1E1738`, bottom border `#2C2350`. The content moves up and gains the freed height.
 - The top and bottom bars now appear only on the map screens.
+- **Dish status replaces the country dots** bottom-left (the dots showed the country's progress, not the dish's). Two states, as a pill with a 1.5 dp border, tinted background and icon:
+    - Not cooked: saffron `#FFB627`, star icon, "You haven't cooked this dish yet" (`DishDetail.dc.html`).
+    - Cooked (any attempt, including one below 50): teal `#2EC4B6`, check icon, "Already prepared · highest score 81" with the player's best score (`DishDetailCooked.dc.html`).
 
 ### Home data from JSON
 - The world map and its top bar read `home.json` (future `GET /home`): XP, level, conquered / total, and the state of every country that has recipes. A map country missing from the list is locked. Contract and example: `../api/README.md`, `../api/home.json`.

@@ -99,6 +99,13 @@
       "w": 844,
       "x": 3696,
       "y": 1600
+    },
+    "DishDetailCooked.dc.html": {
+      "h": 390,
+      "title": "5b · Dish detail, already cooked",
+      "w": 844,
+      "x": 4620,
+      "y": 0
     }
   },
   "createdOnFiles": {
@@ -131,7 +138,8 @@
     "n18",
     "n19",
     "n20",
-    "n21"
+    "n21",
+    "n22"
   ],
   "notes": {
     "n1": {
@@ -232,7 +240,7 @@
     },
     "title": {
       "kind": "title1",
-      "maxW": 4540,
+      "maxW": 5464,
       "text": "Mikhuy · main screen, landscape phone",
       "w": 240,
       "x": 0,
@@ -309,6 +317,14 @@
       "x": 3696,
       "y": 2070,
       "text": "Only one manual review can be pending per player. While one is waiting for its verdict, the review button is disabled and a line says which review is still in progress. The verdict screen and notification are not designed yet."
+    },
+    "n22": {
+      "fill": "orange",
+      "size": 24,
+      "w": 400,
+      "x": 4620,
+      "y": 470,
+      "text": "Dish status, bottom-left of dish detail (replaces the country dots): not cooked = saffron pill with a star, \"You haven't cooked this dish yet\" (screen 5); cooked = teal pill with a check, \"Already prepared · highest score 81\" (this screen). A dish tried below 50 also counts as prepared and shows its highest score."
     }
   },
   "order": [
@@ -317,6 +333,7 @@
     "CountrySelected.dc.html",
     "CountryConquered.dc.html",
     "DishDetail.dc.html",
+    "DishDetailCooked.dc.html",
     "CookPrep.dc.html",
     "CookStep.dc.html",
     "CookFinish.dc.html",
