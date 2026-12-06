@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mikhuy passport countries of Europe</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#FFB627}a:hover{color:#FFD27A}
+</style>
+</helmet>
+<div style="width: 844px; height: 390px; box-sizing: border-box; display: flex; flex-direction: column; background: #17112B; color: #F6F1FF; font-family: Nunito, system-ui, sans-serif; overflow: hidden">
+  <header style="height: 60px; flex-shrink: 0; box-sizing: border-box; padding: 0 16px 0 6px; display: flex; align-items: center; gap: 6px; border-bottom: 1px solid #2C2350; background: #1E1738">
+    <button aria-label="Back to settings" style="width: 44px; height: 44px; flex-shrink: 0; border: 0; border-radius: 22px; background: transparent; color: #F6F1FF; display: flex; align-items: center; justify-content: center; cursor: pointer">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+    </button>
+    <div style="display: flex; flex-direction: column; gap: 1px; flex-grow: 1">
+      <h1 style="margin: 0; font-family: Fredoka, sans-serif; font-weight: 700; font-size: 24px; line-height: 1.1">Passport</h1>
+      <span style="font-size: 12px; font-weight: 600; color: #B4A9D6">1 of 30 countries conquered · 15 dishes cooked</span>
+    </div>
+  </header>
+  <div style="flex-grow: 1; min-height: 0; display: flex">
+    <nav aria-label="Continents" style="width: 196px; flex-shrink: 0; box-sizing: border-box; padding: 8px 8px; display: flex; flex-direction: column; gap: 3px; border-right: 1px solid #2C2350; background: #1E1738">
+      <sc-for list="{{continents}}" as="c" hint-placeholder-count="6">
+        <button style="display: flex; flex-direction: column; justify-content: center; gap: 5px; min-height: 46px; box-sizing: border-box; padding: 4px 10px 4px 12px; border: {{c.border}}; border-radius: 12px; background: {{c.bg}}; color: #F6F1FF; font-family: Fredoka, sans-serif; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer">
+          <span style="display: flex; align-items: center; gap: 8px; width: 100%">
+            <span style="flex-grow: 1">{{c.name}}</span>
+            <span style="font-family: Nunito, sans-serif; font-size: 12px; font-weight: 800; color: {{c.countColor}}">{{c.count}}</span>
+          </span>
+          <span style="display: block; width: 100%; height: 4px; border-radius: 2px; background: #2C2350; overflow: hidden"><span style="display: block; height: 100%; width: {{c.pct}}; background: #FFB627"></span></span>
+        </button>
+      </sc-for>
+    </nav>
+    <main style="flex-grow: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px 16px; overflow-y: auto">
+      <div style="display: flex; align-items: baseline; gap: 10px">
+        <h2 style="margin: 0; font-family: Fredoka, sans-serif; font-size: 20px; font-weight: 700">Europe</h2>
+        <span style="font-size: 13px; font-weight: 700; color: #B4A9D6">0 of 8 conquered · 6 dishes cooked</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+        <sc-for list="{{countries}}" as="k" hint-placeholder-count="8">
+          <button style="display: flex; align-items: center; gap: 12px; min-height: 54px; box-sizing: border-box; padding: 0 12px; border: 1px solid #2C2350; border-radius: 14px; background: #221A3D; color: #F6F1FF; font-family: inherit; text-align: left; cursor: pointer">
+            <span role="img" aria-label="{{k.flagLabel}}" style="position: relative; width: 33px; height: 22px; flex-shrink: 0; box-sizing: border-box; border-radius: 4px; overflow: hidden; border: 1px solid #3A3063; display: flex; flex-direction: {{k.dir}}">
+              <sc-for list="{{k.stripes}}" as="s" hint-placeholder-count="3">
+                <span style="flex: {{s.w}} 1 0; background: {{s.c}}"></span>
+              </sc-for>
+              <sc-if value="{{k.tri}}" hint-placeholder-val="{{ false }}">
+                <span style="position: absolute; left: 0; top: 0; width: 50%; height: 100%; background: #11457E; clip-path: polygon(0 0, 100% 50%, 0 100%)"></span>
+              </sc-if>
+            </span>
+            <span style="display: flex; flex-direction: column; gap: 3px; flex-grow: 1; min-width: 0">
+              <span style="font-size: 14px; font-weight: 800">{{k.name}}</span>
+              <span style="display: flex; align-items: center; gap: 8px">
+                <span aria-hidden="true" style="display: flex; gap: 3px">
+                  <sc-for list="{{k.dots}}" as="d" hint-placeholder-count="5">
+                    <span style="width: 8px; height: 8px; box-sizing: border-box; border-radius: 4px; background: {{d.bg}}; border: {{d.border}}"></span>
+                  </sc-for>
+                </span>
+                <span style="font-size: 12px; font-weight: 700; color: {{k.statusColor}}">{{k.status}}</span>
+              </span>
+            </span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#7B6FB5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+          </button>
+        </sc-for>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":844,"height":390}}'>
+class Component extends DCLogic {
+renderVals() {
+const cont = (name, conquered, total, selected) => ({
+name, count: conquered + '/' + total, pct: (conquered / total * 100) + '%',
+border: selected ? '2px solid #FF4F79' : '2px solid transparent',
+bg: selected ? 'rgba(255, 79, 121, 0.14)' : 'transparent',
+countColor: selected ? '#FF4F79' : '#B4A9D6'
+});
+const stripes = list => list.map(([c, w]) => ({ c, w: w || 1 }));
+const dots = n => [0, 1, 2, 3, 4].map(i => i < n
+? { bg: '#FFB627', border: '0 solid transparent' }
+: { bg: 'transparent', border: '1.5px solid #7B6FB5' });
+const k = (name, dir, s, cooked, tri) => ({
+name, dir, stripes: stripes(s), tri: !!tri,
+flagLabel: 'Flag of ' + name,
+dots: dots(cooked),
+status: cooked === 0 ? 'Not started' : cooked + ' of 5 cooked',
+statusColor: cooked === 0 ? '#B4A9D6' : '#2EC4B6'
+});
+return {
+continents: [
+cont('South America', 1, 5, false),
+cont('North America', 0, 4, false),
+cont('Europe', 0, 8, true),
+cont('Asia', 0, 7, false),
+cont('Africa', 0, 4, false),
+cont('Oceania', 0, 2, false)
+],
+countries: [
+k('Czech Republic', 'column', [['#FFFFFF'], ['#D7141A']], 4, true),
+k('Italy', 'row', [['#009246'], ['#FFFFFF'], ['#CE2B37']], 2),
+k('Austria', 'column', [['#C8102E'], ['#FFFFFF'], ['#C8102E']], 0),
+k('France', 'row', [['#002654'], ['#FFFFFF'], ['#CE1126']], 0),
+k('Germany', 'column', [['#000000'], ['#DD0000'], ['#FFCE00']], 0),
+k('Netherlands', 'column', [['#AE1C28'], ['#FFFFFF'], ['#21468B']], 0),
+k('Poland', 'column', [['#FFFFFF'], ['#DC143C']], 0),
+k('Spain', 'column', [['#AA151B', 1], ['#F1BF00', 2], ['#AA151B', 1]], 0)
+]
+};
+}
+}
+</script>
+</body>
+</html>

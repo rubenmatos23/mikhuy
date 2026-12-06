@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mikhuy passport continents</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#FFB627}a:hover{color:#FFD27A}
+</style>
+</helmet>
+<div style="width: 844px; height: 390px; box-sizing: border-box; display: flex; flex-direction: column; background: #17112B; color: #F6F1FF; font-family: Nunito, system-ui, sans-serif; overflow: hidden">
+  <header style="height: 60px; flex-shrink: 0; box-sizing: border-box; padding: 0 16px 0 6px; display: flex; align-items: center; gap: 6px; border-bottom: 1px solid #2C2350; background: #1E1738">
+    <button aria-label="Back to settings" style="width: 44px; height: 44px; flex-shrink: 0; border: 0; border-radius: 22px; background: transparent; color: #F6F1FF; display: flex; align-items: center; justify-content: center; cursor: pointer">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg>
+    </button>
+    <div style="display: flex; flex-direction: column; gap: 1px; flex-grow: 1">
+      <h1 style="margin: 0; font-family: Fredoka, sans-serif; font-weight: 700; font-size: 24px; line-height: 1.1">Passport</h1>
+      <span style="font-size: 12px; font-weight: 600; color: #B4A9D6">1 of 30 countries conquered · 15 dishes cooked</span>
+    </div>
+  </header>
+  <main style="flex-grow: 1; min-height: 0; padding: 14px 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 12px">
+    <sc-for list="{{continents}}" as="c" hint-placeholder-count="6">
+      <button aria-label="{{c.aria}}" style="display: flex; flex-direction: column; justify-content: space-between; gap: 8px; box-sizing: border-box; padding: 12px 14px; border: 1px solid #2C2350; border-radius: 16px; background: #221A3D; color: #F6F1FF; font-family: inherit; text-align: left; cursor: pointer">
+        <span style="display: flex; align-items: center; gap: 8px; width: 100%">
+          <span style="flex-grow: 1; font-family: Fredoka, sans-serif; font-size: 19px; font-weight: 700">{{c.name}}</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7B6FB5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+        </span>
+        <span style="display: flex; flex-direction: column; gap: 6px; width: 100%">
+          <span style="font-size: 13px; font-weight: 800">{{c.conquered}}</span>
+          <span style="display: block; height: 8px; border-radius: 4px; background: #2C2350; overflow: hidden"><span style="display: block; height: 100%; width: {{c.pct}}; background: #FFB627"></span></span>
+          <span style="font-size: 12px; font-weight: 700; color: {{c.dishColor}}">{{c.dishes}}</span>
+        </span>
+      </button>
+    </sc-for>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":844,"height":390}}'>
+class Component extends DCLogic {
+renderVals() {
+const c = (name, conquered, total, dishes) => ({
+name,
+conquered: conquered + ' / ' + total + ' conquered',
+pct: Math.max(conquered / total * 100, 0) + '%',
+dishes: dishes === 0 ? 'No dishes cooked yet' : dishes + ' dishes cooked',
+dishColor: dishes === 0 ? '#B4A9D6' : '#2EC4B6',
+aria: name + ', ' + conquered + ' of ' + total + ' countries conquered'
+});
+return {
+continents: [
+c('South America', 1, 5, 5),
+c('North America', 0, 4, 3),
+c('Europe', 0, 8, 6),
+c('Asia', 0, 7, 1),
+c('Africa', 0, 4, 0),
+c('Oceania', 0, 2, 0)
+]
+};
+}
+}
+</script>
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 Source of truth: the "Mikhuy — Main Screen" design canvas in Claude (claude.ai). This folder is a snapshot of it for implementation. Product rules live in `../mvp-spec.md`.
 
-Design snapshot: **v2** (2026-11-29): v1 screens plus cooking mode. Implementation progress per screen is tracked in `STATUS.md`.
+Design snapshot: **v3** (2026-12-06): v2 plus dish detail without bars, settings, passport, and data from per-screen JSON (see `../api/README.md`). Implementation progress per screen is tracked in `STATUS.md`.
 
 ## How to read the mockups
 
@@ -25,6 +25,12 @@ Each `*.dc.html` file is one screen, drawn at **844 × 390 px** (a phone held in
 | `CookPrep.dc.html` | 6 · Cooking mode: prep checklist (v2) |
 | `CookStep.dc.html` | 7 · Cooking mode: one step (v2) |
 | `CookFinish.dc.html` | 8 · Cooking mode: finish and photo (v2) |
+| `ScoreLow.dc.html` | 8b · Score below 50: popup (v3) |
+| `ScoreLowPending.dc.html` | 8c · Score below 50: popup with a review already pending (v3) |
+| `Settings.dc.html` | 9 · Settings (v3) |
+| `Passport.dc.html` | 10 · Passport: continents — **not used**, kept for reference only (do not build) |
+| `PassportContinent.dc.html` | 11 · Passport (v3): continent rail and countries |
+| `PassportCountry.dc.html` | 12 · Passport: cooked dishes of a country (v3) |
 | `canvas.json` | Layout of the canvas and the designer notes |
 
 ## Global rules
@@ -97,9 +103,47 @@ Opened by "Start cooking" on the dish detail screen. Flow: prep checklist → st
 - **Finish** (`CookFinish.dc.html`): "Your <dish> is ready!", a line asking the player to serve it and take a photo, the country's 5 progress dots with the next one outlined in magenta ("A score of 50+ makes Mexico 4 of 5"), and a "Tips for a better score" card. Bottom bar: "Back to steps" and "Take photo" (saffron, camera icon). "Take photo" opens the in-app camera; until the camera and AI scoring exist it is a stub.
 - **Content:** steps come from `content/{country}/steps/{dishId}.json` (tools; per step: text, ingredient ids, optional tip, image, video). Recipe ingredients need stable `id`s so a step can reference them.
 
+## v3 changes
+
+### Dish detail: full screen
+- No stats top bar and no bottom bar any more. The dish header (back, name and details, flag) is the top bar: 60 dp, surface `#1E1738`, bottom border `#2C2350`. The content moves up and gains the freed height.
+- The top and bottom bars now appear only on the map screens.
+
+### Home data from JSON
+- The world map and its top bar read `home.json` (future `GET /home`): XP, level, conquered / total, and the state of every country that has recipes. A map country missing from the list is locked. Contract and example: `../api/README.md`, `../api/home.json`.
+- The top bar keeps both stats, now from this payload: "Conquered x / y · %" and "Chef XP" with the level badge.
+
+### Network
+- Android manifest gets the `INTERNET` permission. iOS needs none (HTTPS only).
+- Each endpoint sits behind a repository with a local JSON source (default for now) and a remote source (configurable base URL), as described in `../api/README.md`.
+
+### Score below 50: popup (`ScoreLow.dc.html`, `ScoreLowPending.dc.html`)
+- Shown after the AI scores the photo, when the score is below 50: a modal dialog (580 dp wide, `#221A3D`, radius 22) over the dimmed screen (`rgba(10, 6, 24, 0.72)`).
+- Content: the player's photo with the score in a magenta ring; title "So close! This one doesn't count yet"; text with the score, the 50 needed for the country, and that the attempt **still counts for the weekly streak** and the dish can be cooked again anytime; the AI tip in a teal box ("Tip for next time").
+- Buttons: "Request manual review" (outlined teal) and "OK" (saffron). OK closes the popup and returns to dish detail. "Request manual review" sends this attempt to a person on the team (normal scoring is done by AI); afterwards the popup confirms "Review requested" (simple confirmation, not designed).
+- **One pending review per player.** While a review waits for its verdict, the button is disabled (grey outline `#3A3063`, text `#7B6FB5`, lock icon) and the line on the left says which review is in progress and since when (`ScoreLowPending.dc.html`).
+- A score of 50 or more does not show this popup (the success screen is not designed yet).
+- Data: the scoring result, see `../api/README.md` (`POST /attempts`, `attempt-result.json`) and `POST /attempts/{attemptId}/review`.
+
+### Settings (`Settings.dc.html`)
+- Opened by the settings button in the map's top bar. Full screen like dish detail: 60 dp header with back and "Settings"; no stats bar, no bottom bar.
+- Left column: **profile card** (avatar or initials on magenta, display name, email, "Signed in with Google/Apple" chip, member since; this line wraps when needed). At the **right end of the profile card**, vertically centred: the **weekly cooking streak**, a saffron flame (24 dp) with a magenta core and the number of weeks (Fredoka 21 sp, saffron) in a saffron-tinted pill; hidden when the streak is 0. Placeholder values until login exists. Then **4 stat tiles**: chef level, XP, dishes cooked, average score. Then the **Passport card** (saffron border): "x / y countries conquered", progress bar, "n countries started · n dishes cooked" and the "Open passport" button, which opens the Passport screen (11).
+- Right column, scrolling: sections **Preferences** (language, units, default servings, diet, cooking reminders switch), **Account** (profile visibility, export my data, sign out, delete account in magenta), **About** (app version, privacy policy, terms of use, send feedback). Rows 44 dp with value and chevron. Rows that need a screen not designed yet (language picker, export, delete confirmation…) are stubs.
+- Data: `settings.json` (future `GET /settings`).
+
+### Passport
+- **Flow:** Settings → Passport (11) → cooked dishes of a country (12). Back from 12 returns to 11 with the same continent selected; Back from 11 returns to Settings. The separate continents screen (`Passport.dc.html`, 10) is **not used**: the rail on screen 11 already lists the continents.
+- **Passport** (`PassportContinent.dc.html`): header "Passport" with "x of y countries conquered · n dishes cooked", Back to settings. A 196 dp continent rail on the left (Antarctica left out): each item shows the continent name, "conquered / total" and a 4 dp saffron progress bar; the selected one has a magenta border and tint and its count in magenta. It **opens on the last continent the player looked at** (remembered on the device; the first time, South America). The mockup shows it after tapping Europe. On the right: the selected continent's title with its totals and its countries in two columns: flag, name, 5 progress dots, status ("4 of 5 cooked" in teal or "Not started"). Countries with progress first, then A–Z. Tap a country → its dishes.
+- **Cooked dishes of a country** (`PassportCountry.dc.html`): header with back, flag, country name, "Continent · x of 5 cooked · n to conquer" and the 5 dots. Five dish cards in a row, cooked first: the player's photo (placeholder until the camera exists), name, "✓ Score n" in teal, "Cooked <date>". A dish tried below 50: photo dimmed, "Tried · 42, below 50" in magenta, "Last try <date>". A dish not cooked: dashed card, pot icon, "Not cooked yet", "Tap to cook it" (opens its dish detail). Tapping a photo opens it full screen (not designed yet).
+- Flags are drawn by the app from the country code (simple stripe flags for now).
+- Data: `passport.json` (continents with their countries) and `passport-country-{code}.json` (future `GET /passport/countries/{code}`).
+
 ## Open decisions (do not guess; leave as stubs)
 
 - "Upload image": in-app camera only, or gallery allowed for this button? Until decided, the button does nothing.
 - Top bar stat: Conquered %, Chef XP, or both. Show both for now.
 - Settings / account screen: not designed yet.
 - Camera screen and the score result screen: not designed yet.
+- Full-screen photo view, language picker, export and delete-account flows: not designed yet.
+- XP and level rules: not defined; the numbers come from the payloads.
+- Success screen (score 50+), the "Review requested" confirmation, and how the player learns the review verdict (notification, badge, screen): not designed yet.

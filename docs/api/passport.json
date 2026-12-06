@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "summary": {
+    "conquered": 1,
+    "total": 30,
+    "dishesCooked": 15
+  },
+  "continents": [
+    {
+      "id": "south-america",
+      "name": "South America",
+      "conquered": 1,
+      "total": 5,
+      "dishesCooked": 5,
+      "countries": [
+        { "code": "PER", "name": "Peru", "state": "conquered", "dishesCooked": 5, "dishesTotal": 5 }
+      ]
+    },
+    {
+      "id": "north-america",
+      "name": "North America",
+      "conquered": 0,
+      "total": 4,
+      "dishesCooked": 3,
+      "countries": [
+        { "code": "MEX", "name": "Mexico", "state": "in_progress", "dishesCooked": 3, "dishesTotal": 5 }
+      ]
+    },
+    {
+      "id": "europe",
+      "name": "Europe",
+      "conquered": 0,
+      "total": 8,
+      "dishesCooked": 6,
+      "countries": [
+        { "code": "CZE", "name": "Czech Republic", "state": "in_progress", "dishesCooked": 4, "dishesTotal": 5 },
+        { "code": "ITA", "name": "Italy", "state": "in_progress", "dishesCooked": 2, "dishesTotal": 5 },
+        { "code": "FRA", "name": "France", "state": "not_started", "dishesCooked": 0, "dishesTotal": 5 }
+      ]
+    },
+    {
+      "id": "asia",
+      "name": "Asia",
+      "conquered": 0,
+      "total": 7,
+      "dishesCooked": 1,
+      "countries": [
+        { "code": "JPN", "name": "Japan", "state": "in_progress", "dishesCooked": 1, "dishesTotal": 5 }
+      ]
+    },
+    { "id": "africa", "name": "Africa", "conquered": 0, "total": 4, "dishesCooked": 0, "countries": [] },
+    { "id": "oceania", "name": "Oceania", "conquered": 0, "total": 2, "dishesCooked": 0, "countries": [] }
+  ]
+}

@@ -1,1 +1,332 @@
-{"v":3,"createdOnFiles":{"v":1,"at":"2026-11-09T10:50:00Z"},"title":"Mikhuy — Main Screen","launch":{"view":"canvas"},"pages":[],"boards":{"Splash.dc.html":{"x":0,"y":0,"w":844,"h":390,"title":"1 · Splash"},"Main.dc.html":{"x":924,"y":0,"w":844,"h":390,"title":"2 · World map"},"CountrySelected.dc.html":{"x":1848,"y":0,"w":844,"h":390,"title":"3 · Country selected, in progress"},"CountryConquered.dc.html":{"x":2772,"y":0,"w":844,"h":390,"title":"4 · Country selected, conquered"},"DishDetail.dc.html":{"x":3696,"y":0,"w":844,"h":390,"title":"5 · Dish detail"},"CookPrep.dc.html":{"x":0,"y":1600,"w":844,"h":390,"title":"6 · Cooking: prep checklist"},"CookStep.dc.html":{"x":924,"y":1600,"w":844,"h":390,"title":"7 · Cooking: step"},"CookFinish.dc.html":{"x":1848,"y":1600,"w":844,"h":390,"title":"8 · Cooking: finish and photo"}},"order":["Splash.dc.html","Main.dc.html","CountrySelected.dc.html","CountryConquered.dc.html","DishDetail.dc.html","CookPrep.dc.html","CookStep.dc.html","CookFinish.dc.html"],"notes":{"title":{"x":0,"y":-260,"text":"Mikhuy · main screen, landscape phone","kind":"title1","maxW":4540},"n1":{"x":0,"y":470,"w":400,"text":"Always landscape. Frames are 844×390 (a typical phone held sideways). The splash image is a placeholder.","size":"m","fill":"gray"},"n2":{"x":924,"y":470,"w":400,"text":"Country states: locked (no recipes) = dim indigo; not started = no fill, outline only; 1–4 dishes cooked = teal; all 5 cooked = saffron gold, conquered. The map shapes are simplified placeholders, not a real map.","size":"m","fill":"orange"},"n3":{"x":1364,"y":470,"w":400,"text":"Top bar shows both candidate stats (countries conquered as % and chef XP) so we can pick one. Bottom bar is empty, reserved for Rivalry and Challenges later.","size":"m","fill":"blue"},"n4":{"x":1848,"y":470,"w":400,"text":"Tapping a country shrinks the map to the left, outlines the country in magenta with its 5 progress dots, and slides in its dishes from the right. Tapping a dish opens the dish detail screen.","size":"m","fill":"green"},"n6":{"x":2772,"y":470,"w":400,"text":"A conquered country selected: magenta outline, all 5 dots filled, every dish shows its best score. The player can still cook any dish again to beat their score.","size":"m","fill":"green"},"n7":{"x":3696,"y":470,"w":400,"text":"Dish detail: a full screen, no map and no dish panel; only the top and bottom bars stay. Back returns to the map with the country still selected. About and History scroll on the left, ingredients on the right. Recipe text is sample content.","size":"m","fill":"purple"},"n8":{"x":4136,"y":470,"w":400,"text":"Open point: the spec says photos come only from the in-app camera (anti-cheating). \"Upload image\" here needs a decision: open the in-app camera directly (skip cook mode), or allow the gallery for this button only.","size":"m","fill":"red"},"n9":{"x":0,"y":800,"w":400,"text":"Palette, Andean Fiesta: background #17112B (night indigo), surfaces #1E1738 / #221A3D, text #F6F1FF, muted #B4A9D6; saffron #FFB627 for rewards and the main action, magenta #FF4F79 for selection, teal #2EC4B6 for progress. Fonts: Fredoka (titles, buttons), Nunito (body).","size":"m","fill":"pink"},"title3":{"x":0,"y":1360,"text":"Cooking mode · opened by \"Start cooking\"","kind":"title1","maxW":2692},"n11":{"x":0,"y":2070,"w":400,"text":"Cooking mode hides the stats bar and the bottom bar: a slim header with exit (×), dish name, a segmented progress bar (prep + every step) and the flag. The screen stays awake the whole time. No timers in the MVP.","size":"m","fill":"teal"},"n14":{"x":444,"y":2070,"w":400,"text":"\"Let's cook\" pulses to invite the tap: it scales between 1.0 and 1.2 times its size and back, in a smooth loop (about 1.2 s per cycle, ease-in-out, scaling from its centre). The instruction box \"Tick what you have ready before you start\" sits on the left of the bottom bar.","size":"m","fill":"orange"},"n12":{"x":924,"y":2070,"w":400,"text":"One step per screen: photo (a short looping clip later) and the step text on the left; only the ingredients this step uses on the right, with amounts scaled to the chosen servings. Optional chef's tip. Big Back and Next buttons in the bottom corners, one per thumb; swiping also works.","size":"m","fill":"teal"},"n13":{"x":1848,"y":2070,"w":400,"text":"After the last step: plate the dish and take the photo with the in-app camera, which then goes to the AI score. Photo tips help the score. \"Back to steps\" lets the player check something first.","size":"m","fill":"teal"}},"designSystems":[]}
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "CookFinish.dc.html": {
+      "h": 390,
+      "title": "8 · Cooking: finish and photo",
+      "w": 844,
+      "x": 1848,
+      "y": 1600
+    },
+    "CookPrep.dc.html": {
+      "h": 390,
+      "title": "6 · Cooking: prep checklist",
+      "w": 844,
+      "x": 0,
+      "y": 1600
+    },
+    "CookStep.dc.html": {
+      "h": 390,
+      "title": "7 · Cooking: step",
+      "w": 844,
+      "x": 924,
+      "y": 1600
+    },
+    "CountryConquered.dc.html": {
+      "h": 390,
+      "title": "4 · Country selected, conquered",
+      "w": 844,
+      "x": 2772,
+      "y": 0
+    },
+    "CountrySelected.dc.html": {
+      "h": 390,
+      "title": "3 · Country selected, in progress",
+      "w": 844,
+      "x": 1848,
+      "y": 0
+    },
+    "DishDetail.dc.html": {
+      "h": 390,
+      "title": "5 · Dish detail",
+      "w": 844,
+      "x": 3696,
+      "y": 0
+    },
+    "Main.dc.html": {
+      "h": 390,
+      "title": "2 · World map",
+      "w": 844,
+      "x": 924,
+      "y": 0
+    },
+    "Splash.dc.html": {
+      "h": 390,
+      "title": "1 · Splash",
+      "w": 844,
+      "x": 0,
+      "y": 0
+    },
+    "Settings.dc.html": {
+      "h": 390,
+      "title": "9 · Settings",
+      "w": 844,
+      "x": 0,
+      "y": 3140
+    },
+    "Passport.dc.html": {
+      "h": 390,
+      "title": "10 · Passport: continents · NOT USED, kept for reference",
+      "w": 844,
+      "x": 924,
+      "y": 3140
+    },
+    "PassportContinent.dc.html": {
+      "h": 390,
+      "title": "11 · Passport (from settings, opens on the last continent looked at)",
+      "w": 844,
+      "x": 1848,
+      "y": 3140
+    },
+    "PassportCountry.dc.html": {
+      "h": 390,
+      "title": "12 · Passport: cooked dishes of a country",
+      "w": 844,
+      "x": 2772,
+      "y": 3140
+    },
+    "ScoreLow.dc.html": {
+      "h": 390,
+      "title": "8b · Score below 50: popup",
+      "w": 844,
+      "x": 2772,
+      "y": 1600
+    },
+    "ScoreLowPending.dc.html": {
+      "h": 390,
+      "title": "8c · Score below 50: review already pending",
+      "w": 844,
+      "x": 3696,
+      "y": 1600
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-11-09T10:50:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "title",
+    "n1",
+    "n2",
+    "n3",
+    "n4",
+    "n6",
+    "n7",
+    "n8",
+    "n9",
+    "title3",
+    "n11",
+    "n14",
+    "n12",
+    "n13",
+    "title4",
+    "n15",
+    "n16",
+    "n17",
+    "n18",
+    "n19",
+    "n20",
+    "n21"
+  ],
+  "notes": {
+    "n1": {
+      "fill": "gray",
+      "size": 24,
+      "text": "Always landscape. Frames are 844×390 (a typical phone held sideways). The splash image is a placeholder.",
+      "w": 400,
+      "x": 0,
+      "y": 470
+    },
+    "n11": {
+      "fill": "teal",
+      "size": 24,
+      "text": "Cooking mode hides the stats bar and the bottom bar: a slim header with exit (×), dish name, a segmented progress bar (prep + every step) and the flag. The screen stays awake the whole time. No timers in the MVP.",
+      "w": 400,
+      "x": 0,
+      "y": 2070
+    },
+    "n12": {
+      "fill": "teal",
+      "size": 24,
+      "text": "One step per screen: photo (a short looping clip later) and the step text on the left; only the ingredients this step uses on the right, with amounts scaled to the chosen servings. Optional chef's tip. Big Back and Next buttons in the bottom corners, one per thumb; swiping also works.",
+      "w": 400,
+      "x": 924,
+      "y": 2070
+    },
+    "n13": {
+      "fill": "teal",
+      "size": 24,
+      "text": "After the last step: plate the dish and take the photo with the in-app camera, which then goes to the AI score. Photo tips help the score. \"Back to steps\" lets the player check something first.",
+      "w": 400,
+      "x": 1848,
+      "y": 2070
+    },
+    "n14": {
+      "fill": "orange",
+      "size": 24,
+      "text": "\"Let's cook\" pulses to invite the tap: it scales between 1.0 and 1.2 times its size and back, in a smooth loop (about 1.2 s per cycle, ease-in-out, scaling from its centre). The instruction box \"Tick what you have ready before you start\" sits on the left of the bottom bar.",
+      "w": 400,
+      "x": 444,
+      "y": 2070
+    },
+    "n2": {
+      "fill": "orange",
+      "size": 24,
+      "text": "Country states: locked (no recipes) = dim indigo; not started = no fill, outline only; 1–4 dishes cooked = teal; all 5 cooked = saffron gold, conquered. The map shapes are simplified placeholders, not a real map.",
+      "w": 400,
+      "x": 924,
+      "y": 470
+    },
+    "n3": {
+      "fill": "blue",
+      "size": 24,
+      "text": "Top bar shows both candidate stats (countries conquered as % and chef XP) so we can pick one. Bottom bar is empty, reserved for Rivalry and Challenges later.",
+      "w": 400,
+      "x": 1364,
+      "y": 470
+    },
+    "n4": {
+      "fill": "green",
+      "size": 24,
+      "text": "Tapping a country shrinks the map to the left, outlines the country in magenta with its 5 progress dots, and slides in its dishes from the right. Tapping a dish opens the dish detail screen.",
+      "w": 400,
+      "x": 1848,
+      "y": 470
+    },
+    "n6": {
+      "fill": "green",
+      "size": 24,
+      "text": "A conquered country selected: magenta outline, all 5 dots filled, every dish shows its best score. The player can still cook any dish again to beat their score.",
+      "w": 400,
+      "x": 2772,
+      "y": 470
+    },
+    "n7": {
+      "fill": "purple",
+      "size": 24,
+      "text": "Dish detail: a full screen, no map, no dish panel and (since v3) no stats top bar and no bottom bar; the dish header (back, name, flag) is the top bar. Back returns to the map with the country still selected. About and History scroll on the left, ingredients on the right. Recipe text is sample content.",
+      "w": 400,
+      "x": 3696,
+      "y": 470
+    },
+    "n8": {
+      "fill": "red",
+      "size": 24,
+      "text": "Open point: the spec says photos come only from the in-app camera (anti-cheating). \"Upload image\" here needs a decision: open the in-app camera directly (skip cook mode), or allow the gallery for this button only.",
+      "w": 400,
+      "x": 4136,
+      "y": 470
+    },
+    "n9": {
+      "fill": "pink",
+      "size": 24,
+      "text": "Palette, Andean Fiesta: background #17112B (night indigo), surfaces #1E1738 / #221A3D, text #F6F1FF, muted #B4A9D6; saffron #FFB627 for rewards and the main action, magenta #FF4F79 for selection, teal #2EC4B6 for progress. Fonts: Fredoka (titles, buttons), Nunito (body).",
+      "w": 400,
+      "x": 0,
+      "y": 800
+    },
+    "title": {
+      "kind": "title1",
+      "maxW": 4540,
+      "text": "Mikhuy · main screen, landscape phone",
+      "w": 240,
+      "x": 0,
+      "y": -260
+    },
+    "title3": {
+      "kind": "title1",
+      "maxW": 4540,
+      "text": "Cooking mode · opened by \"Start cooking\"",
+      "w": 240,
+      "x": 0,
+      "y": 1360
+    },
+    "title4": {
+      "kind": "title1",
+      "maxW": 3616,
+      "text": "Settings & passport · opened by the settings button (v3)",
+      "w": 240,
+      "x": 0,
+      "y": 2900
+    },
+    "n15": {
+      "fill": "blue",
+      "size": 24,
+      "text": "Settings: full screen like dish detail (no stats bar, no bottom bar). Left: profile from the Google/Apple sign-in (placeholder until login exists) with the weekly cooking streak (flame + weeks) next to the name, stats, and the Passport card that opens screen 11. Right: preferences, account and about, scrolling. All of it comes from the settings endpoint.",
+      "w": 400,
+      "x": 0,
+      "y": 3610
+    },
+    "n16": {
+      "fill": "green",
+      "size": 24,
+      "text": "Not used (v3 flow change): screen 11 already lists the continents, so this extra step was dropped. Settings opens screen 11 directly. Kept on the canvas for reference only.",
+      "w": 400,
+      "x": 924,
+      "y": 3610
+    },
+    "n17": {
+      "fill": "green",
+      "size": 24,
+      "text": "Passport: opened by \"Open passport\" in settings; Back returns to settings. Opens on the last continent the player looked at (South America the first time); shown here after tapping Europe. Left: continent rail with conquered count and a saffron progress bar (selected = magenta). Right: the countries in two columns: flag, name, 5 progress dots and status; countries with progress first, then A–Z. Tapping a country opens its dishes (screen 12).",
+      "w": 400,
+      "x": 1848,
+      "y": 3610
+    },
+    "n18": {
+      "fill": "green",
+      "size": 24,
+      "text": "Cooked dishes of a country (Back returns to screen 11 with the same continent selected): one card per dish with the player's own photo, best score and date. A dish tried below 50 shows its photo dimmed with \"Tried · 42\". A dish not cooked yet shows \"Not cooked yet\" and opens its dish detail when tapped. Tapping a photo opens it full screen (not designed yet).",
+      "w": 400,
+      "x": 2772,
+      "y": 3610
+    },
+    "n19": {
+      "fill": "purple",
+      "size": 24,
+      "text": "Data (v3): the home map, settings and passport each get their own JSON, shaped like the future API endpoints; local files until the backend exists. See docs/api/README.md in the project.",
+      "w": 400,
+      "x": 3696,
+      "y": 3140
+    },
+    "n20": {
+      "fill": "orange",
+      "size": 24,
+      "w": 400,
+      "x": 2772,
+      "y": 2070,
+      "text": "After the AI scores the photo: below 50 this popup appears over the screen. The attempt still counts for the weekly streak. \"OK\" closes it and returns to dish detail. \"Request manual review\" sends this photo to a person on the team (the usual scoring is done by AI); the popup then confirms it was sent."
+    },
+    "n21": {
+      "fill": "red",
+      "size": 24,
+      "w": 400,
+      "x": 3696,
+      "y": 2070,
+      "text": "Only one manual review can be pending per player. While one is waiting for its verdict, the review button is disabled and a line says which review is still in progress. The verdict screen and notification are not designed yet."
+    }
+  },
+  "order": [
+    "Splash.dc.html",
+    "Main.dc.html",
+    "CountrySelected.dc.html",
+    "CountryConquered.dc.html",
+    "DishDetail.dc.html",
+    "CookPrep.dc.html",
+    "CookStep.dc.html",
+    "CookFinish.dc.html",
+    "Settings.dc.html",
+    "Passport.dc.html",
+    "PassportContinent.dc.html",
+    "PassportCountry.dc.html",
+    "ScoreLow.dc.html",
+    "ScoreLowPending.dc.html"
+  ],
+  "pages": [],
+  "title": "Mikhuy — Main Screen"
+}
