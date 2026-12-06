@@ -1,0 +1,83 @@
+name: Deploy to Firebase
+
+# Builds the Android app and sends it to testers through Firebase App Distribution.
+# Setup (secrets and variables): README.md, "Firebase App Distribution".
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: App version (versionName), e.g. 0.3.0
+        required: true
+        type: string
+      build_type:
+        description: debug keeps the debug tools (sample score); release does not
+        required: true
+        type: choice
+        default: debug
+        options:
+          - debug
+          - release
+      release_notes:
+        description: Release notes for testers
+        required: false
+        type: string
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Ruby and fastlane
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.2'
+          bundler-cache: true
+
+      - name: Decode keystore
+        run: |
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > mikhuy-upload.jks
+          {
+            echo "storeFile=mikhuy-upload.jks"
+            echo "storePassword=${{ secrets.KEYSTORE_PASSWORD }}"
+            echo "keyAlias=${{ secrets.KEY_ALIAS }}"
+            echo "keyPassword=${{ secrets.KEY_PASSWORD }}"
+          } > keystore.properties
+
+      - name: Decode Firebase service account
+        run: echo "${{ secrets.FIREBASE_SERVICE_ACCOUNT }}" | base64 --decode > fastlane/firebase-service-account.json
+
+      - name: Run tests
+        run: ./gradlew :shared:testAndroidHostTest
+
+      - name: Build and upload to Firebase
+        env:
+          FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
+          FIREBASE_TESTER_GROUPS: ${{ vars.FIREBASE_TESTER_GROUPS }}
+          FIREBASE_SERVICE_ACCOUNT_FILE: fastlane/firebase-service-account.json
+          VERSION: ${{ inputs.version }}
+          BUILD_TYPE: ${{ inputs.build_type }}
+          RELEASE_NOTES: ${{ inputs.release_notes }}
+          VERSION_CODE: ${{ github.run_number }}
+        run: >
+          bundle exec fastlane deploy_firebase
+          version:"$VERSION"
+          version_code:"$VERSION_CODE"
+          build_type:"$BUILD_TYPE"
+          release_notes:"${RELEASE_NOTES:-Build $VERSION ($BUILD_TYPE) from GitHub Actions}"
+
+      - name: Remove secrets from the runner
+        if: always()
+        run: rm -f mikhuy-upload.jks keystore.properties fastlane/firebase-service-account.json
