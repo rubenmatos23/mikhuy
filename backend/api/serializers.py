@@ -1,0 +1,198 @@
+"""The payloads of docs/api, field by field. Responses and the OpenAPI schema both use these."""
+
+from django.conf import settings
+from rest_framework import serializers
+
+from accounts.models import Player, Preferences, SocialIdentity
+from content.models import Dish
+
+COUNTRY_STATES = ["not_started", "in_progress", "conquered"]
+DISH_STATUSES = ["cooked", "tried", "not_cooked"]
+PHOTO_EXTENSIONS = {"JPEG": ".jpg", "PNG": ".png", "WEBP": ".webp"}
+
+
+class Payload(serializers.Serializer):
+    version = serializers.IntegerField(default=1)
+
+
+# GET /home
+
+
+class HomePlayerSerializer(serializers.Serializer):
+    xp = serializers.IntegerField()
+    level = serializers.IntegerField()
+
+
+class ProgressSerializer(serializers.Serializer):
+    conquered = serializers.IntegerField()
+    total = serializers.IntegerField()
+
+
+class HomeCountrySerializer(serializers.Serializer):
+    code = serializers.CharField()
+    state = serializers.ChoiceField(COUNTRY_STATES)
+    dishesCooked = serializers.IntegerField()
+    dishesTotal = serializers.IntegerField()
+
+
+class HomeSerializer(Payload):
+    player = HomePlayerSerializer()
+    progress = ProgressSerializer()
+    countries = HomeCountrySerializer(many=True)
+
+
+# GET /settings
+
+
+class ProfileSerializer(serializers.Serializer):
+    id = serializers.CharField()
+    displayName = serializers.CharField()
+    email = serializers.CharField(allow_null=True)
+    avatarUrl = serializers.CharField(allow_null=True)
+    signInProvider = serializers.ChoiceField(SocialIdentity.Provider.choices, allow_null=True)
+    memberSince = serializers.DateField()
+    homeCountry = serializers.CharField(allow_null=True)
+
+
+class StatsSerializer(serializers.Serializer):
+    level = serializers.IntegerField()
+    xp = serializers.IntegerField()
+    dishesCooked = serializers.IntegerField()
+    averageScore = serializers.IntegerField(allow_null=True)
+    bestScore = serializers.IntegerField(allow_null=True)
+    countriesStarted = serializers.IntegerField()
+    streakWeeks = serializers.IntegerField()
+
+
+class PassportSummarySerializer(ProgressSerializer):
+    dishesCooked = serializers.IntegerField()
+
+
+class PreferencesSerializer(serializers.Serializer):
+    language = serializers.CharField()
+    units = serializers.ChoiceField(Preferences.Units.choices)
+    defaultServings = serializers.IntegerField()
+    diet = serializers.ListField(child=serializers.CharField())
+    cookingReminders = serializers.BooleanField()
+
+
+class AccountSerializer(serializers.Serializer):
+    profileVisibility = serializers.ChoiceField(Player.Visibility.choices)
+    plan = serializers.ChoiceField(Player.Plan.choices)
+
+
+class SettingsSerializer(Payload):
+    profile = ProfileSerializer()
+    stats = StatsSerializer()
+    passport = PassportSummarySerializer()
+    preferences = PreferencesSerializer()
+    account = AccountSerializer()
+
+
+# GET /passport
+
+
+class PassportListCountrySerializer(serializers.Serializer):
+    code = serializers.CharField()
+    name = serializers.CharField()
+    state = serializers.ChoiceField(COUNTRY_STATES)
+    dishesCooked = serializers.IntegerField()
+    dishesTotal = serializers.IntegerField()
+
+
+class ContinentSerializer(serializers.Serializer):
+    id = serializers.CharField()
+    name = serializers.CharField()
+    conquered = serializers.IntegerField()
+    total = serializers.IntegerField()
+    dishesCooked = serializers.IntegerField()
+    countries = PassportListCountrySerializer(many=True)
+
+
+class PassportSerializer(Payload):
+    summary = PassportSummarySerializer()
+    continents = ContinentSerializer(many=True)
+
+
+# GET /passport/countries/{code}
+
+
+class PassportDishSerializer(serializers.Serializer):
+    dishId = serializers.CharField()
+    name = serializers.CharField()
+    status = serializers.ChoiceField(DISH_STATUSES)
+    bestScore = serializers.IntegerField(allow_null=True)
+    photoUrl = serializers.CharField(allow_null=True)
+    cookedAt = serializers.DateField(allow_null=True)
+
+
+class PassportCountrySerializer(Payload):
+    code = serializers.CharField()
+    name = serializers.CharField()
+    continent = serializers.CharField()
+    dishesCooked = serializers.IntegerField()
+    dishesTotal = serializers.IntegerField()
+    dishes = PassportDishSerializer(many=True)
+
+
+# POST /attempts
+
+
+class AttemptRequestSerializer(serializers.Serializer):
+    dishId = serializers.PrimaryKeyRelatedField(
+        queryset=Dish.objects.filter(published=True, country__published=True),
+    )
+    photo = serializers.ImageField(help_text="JPEG, PNG or WebP, at most 10 MB.")
+
+    def validate_photo(self, photo):
+        if photo.size > settings.MAX_PHOTO_BYTES:
+            raise serializers.ValidationError("The photo is too large.")
+        extension = PHOTO_EXTENSIONS.get(photo.image.format)
+        if extension is None:
+            raise serializers.ValidationError("Send a JPEG, PNG or WebP photo.")
+        photo.name = f"photo{extension}"  # What the file is, not what the client called it.
+        return photo
+
+
+class BreakdownSerializer(serializers.Serializer):
+    resemblance = serializers.IntegerField()
+    presentation = serializers.IntegerField()
+    doneness = serializers.IntegerField()
+
+
+class PendingReviewSerializer(serializers.Serializer):
+    reviewId = serializers.CharField()
+    attemptId = serializers.CharField()
+    dishId = serializers.CharField()
+    dishName = serializers.CharField()
+    requestedAt = serializers.DateField()
+
+
+class ManualReviewStateSerializer(serializers.Serializer):
+    canRequest = serializers.BooleanField()
+    pending = PendingReviewSerializer(allow_null=True)
+
+
+class AttemptResultSerializer(Payload):
+    attemptId = serializers.CharField()
+    dishId = serializers.CharField()
+    score = serializers.IntegerField()
+    counts = serializers.BooleanField()
+    breakdown = BreakdownSerializer()
+    compliment = serializers.CharField()
+    tip = serializers.CharField()
+    photoUrl = serializers.CharField(allow_null=True)
+    streakWeeks = serializers.IntegerField()
+    manualReview = ManualReviewStateSerializer()
+
+
+# POST /attempts/{attemptId}/review
+
+
+class ReviewRequestedSerializer(Payload):
+    reviewId = serializers.CharField()
+    status = serializers.ChoiceField(["pending"])
+
+
+class ErrorSerializer(serializers.Serializer):
+    detail = serializers.CharField()

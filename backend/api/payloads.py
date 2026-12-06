@@ -1,0 +1,156 @@
+"""Build the data of each payload. `api.serializers` turns it into JSON."""
+
+from accounts.models import Preferences
+from content.models import Continent
+from game.models import ManualReview
+from game.progress import country_progress, dish_status, score_stats, streak_weeks, totals
+
+DISH_ORDER = ["cooked", "tried", "not_cooked"]
+
+# The player's own photo comes with the private bucket and its signed URLs
+# (docs/architecture.md 2.5).
+PHOTO_URL = None
+
+
+def home(player):
+    countries = country_progress(player)
+    summary = totals(countries)
+    return {
+        "version": 1,
+        "player": {"xp": player.xp, "level": player.level},
+        "progress": {"conquered": summary.conquered, "total": summary.total},
+        "countries": [_country(country) for country in countries],
+    }
+
+
+def settings(player):
+    countries = country_progress(player)
+    summary = totals(countries)
+    average, best = score_stats(player, countries)
+    identity = player.identities.order_by("pk").first()
+    preferences = Preferences.objects.filter(player=player).first() or Preferences()
+    return {
+        "version": 1,
+        "profile": {
+            "id": player.public_id,
+            "displayName": player.display_name,
+            "email": player.email or None,
+            "avatarUrl": player.avatar_url or None,
+            "signInProvider": identity.provider if identity else None,
+            "memberSince": player.local_date(player.date_joined),
+            "homeCountry": player.home_country_id,
+        },
+        "stats": {
+            "level": player.level,
+            "xp": player.xp,
+            "dishesCooked": summary.dishes_cooked,
+            "averageScore": average,
+            "bestScore": best,
+            "countriesStarted": sum(c.dishes_cooked > 0 for c in countries),
+            "streakWeeks": streak_weeks(player),
+        },
+        "passport": _summary(summary),
+        "preferences": {
+            "language": preferences.language,
+            "units": preferences.units,
+            "defaultServings": preferences.default_servings,
+            "diet": preferences.diet,
+            "cookingReminders": preferences.cooking_reminders,
+        },
+        "account": {"profileVisibility": player.profile_visibility, "plan": player.plan},
+    }
+
+
+def passport(player):
+    countries = country_progress(player)
+    continents = []
+    for continent in Continent.objects.all():
+        members = [c for c in countries if c.continent_id == continent.pk]
+        continents.append(
+            {
+                "id": continent.pk,
+                "name": continent.name,
+                **_summary(totals(members)),
+                "countries": [{"name": c.name, **_country(c)} for c in members],
+            }
+        )
+    return {"version": 1, "summary": _summary(totals(countries)), "continents": continents}
+
+
+def passport_country(player, country):
+    progress = {row.dish_id: row for row in player.dish_progress.filter(dish__country=country)}
+    dishes = []
+    for dish in country.dishes.filter(published=True).order_by("order", "pk"):
+        row = progress.get(dish.pk)
+        dishes.append(
+            {
+                "dishId": dish.pk,
+                "name": dish.name,
+                "status": dish_status(row),
+                "bestScore": row.best_score if row else None,
+                "photoUrl": PHOTO_URL,
+                "cookedAt": row.cooked_at if row else None,
+            }
+        )
+    dishes.sort(key=lambda dish: DISH_ORDER.index(dish["status"]))  # Stable: recipe order stays.
+    return {
+        "version": 1,
+        "code": country.pk,
+        "name": country.name,
+        "continent": country.continent_id,
+        "dishesCooked": sum(dish["status"] == "cooked" for dish in dishes),
+        "dishesTotal": len(dishes),
+        "dishes": dishes,
+    }
+
+
+def attempt_result(player, attempt):
+    review = (
+        ManualReview.objects.filter(player=player, status=ManualReview.Status.PENDING)
+        .select_related("attempt__dish")
+        .first()
+    )
+    return {
+        "version": 1,
+        "attemptId": attempt.public_id,
+        "dishId": attempt.dish_id,
+        "score": attempt.final_score,
+        "counts": attempt.counts,
+        "breakdown": attempt.breakdown,
+        "compliment": attempt.compliment,
+        "tip": attempt.tip,
+        "photoUrl": PHOTO_URL,
+        "streakWeeks": streak_weeks(player),
+        "manualReview": {
+            "canRequest": review is None,
+            "pending": review
+            and {
+                "reviewId": review.public_id,
+                "attemptId": review.attempt.public_id,
+                "dishId": review.attempt.dish_id,
+                "dishName": review.attempt.dish.name,
+                "requestedAt": player.local_date(review.requested_at),
+            },
+        },
+    }
+
+
+def review_requested(review):
+    return {"version": 1, "reviewId": review.public_id, "status": review.status}
+
+
+def _country(country):
+    return {
+        "code": country.code,
+        "state": country.state,
+        "dishesCooked": country.dishes_cooked,
+        "dishesTotal": country.dishes_total,
+    }
+
+
+def _summary(summary):
+    return {
+        "conquered": summary.conquered,
+        "total": summary.total,
+        "dishesCooked": summary.dishes_cooked,
+    }
