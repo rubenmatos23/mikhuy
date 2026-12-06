@@ -1,0 +1,38 @@
+# Local development only.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: mikhuy
+      POSTGRES_PASSWORD: mikhuy
+      POSTGRES_DB: mikhuy
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mikhuy"]
+      interval: 2s
+      retries: 30
+
+  web:
+    build: .
+    user: root # Can write media/ into the mounted folder.
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    env_file:
+      - .env.example
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgres://mikhuy:mikhuy@db:5432/mikhuy
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - .:/app
+      - ../shared:/shared:ro # For import_content.
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db:

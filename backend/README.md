@@ -1,0 +1,65 @@
+# Mikhuy backend
+
+Django 5.2, Django REST Framework and PostgreSQL 16. Plan: `docs/architecture.md`, section 2. Contract: `docs/api`.
+
+## Run it locally
+
+With Docker, from `backend/`:
+
+```sh
+docker compose up --build
+docker compose exec web python manage.py seed_demo
+```
+
+Without Docker for the web service (needs [uv](https://docs.astral.sh/uv/) and a PostgreSQL 16):
+
+```sh
+cp .env.example .env
+docker compose up -d db        # or point DATABASE_URL in .env at your own PostgreSQL
+uv sync
+uv run manage.py migrate
+uv run manage.py seed_demo
+uv run manage.py runserver
+```
+
+- **Demo data:** `seed_demo` imports the recipes if needed, creates the player of `docs/api` and prints its API token. Run it again to reset that player. France gets placeholder dishes, because it has no recipes yet.
+- **Recipes only:** `manage.py import_content`. Running it again overwrites recipe text with the app's files, and keeps `published` flags and images.
+- **Admin:** `manage.py createsuperuser`, then http://localhost:8000/admin/. Manual reviews are under Game.
+- **Swagger:** http://localhost:8000/api/docs/ . Press Authorize and enter `Token <the printed token>`. ReDoc is at `/api/redoc/`, the schema at `/api/schema/`.
+- **Token for another player:** `manage.py drf_create_token <username>`.
+
+```sh
+curl -H "Authorization: Token <token>" -H "X-Time-Zone: America/Lima" http://localhost:8000/api/v1/home
+curl -H "Authorization: Token <token>" -F dishId=mex-pozole-rojo -F photo=@dish.jpg http://localhost:8000/api/v1/attempts
+```
+
+## Tests and checks
+
+They need the PostgreSQL of `DATABASE_URL`, and `DJANGO_DEBUG=True` as in `.env.example`.
+
+```sh
+uv run pytest
+uv run ruff check . && uv run ruff format --check .
+uv run manage.py spectacular --validate --fail-on-warn --file schema.tmp.yml
+```
+
+`tests/contract` compares every endpoint with the files in `docs/api`. After changing one of those files, update `api/serializers.py`, `api/payloads.py` and `api/examples.py`.
+
+## Where things are
+
+| Folder | What |
+| --- | --- |
+| `accounts` | Player (the user model), identities, preferences, public ids |
+| `content` | Countries, dishes and recipes, `import_content` |
+| `game` | Attempts, progress, reviews, streak, scoring. All changes go through `services.py` |
+| `api` | Endpoints: `serializers.py` is the JSON shape, `payloads.py` fills it |
+
+A country is in the app when it is published and has exactly 5 published dishes (the "in the app" column in the admin).
+
+## Deploying
+
+Build `Dockerfile` with `backend/` as the context, set the variables of `.env.example` with real values and `DJANGO_DEBUG=False`, and run `python manage.py migrate` on each release.
+
+- `DJANGO_ALLOWED_HOSTS` must include the host name that the platform's health check sends to `/healthz`.
+- The image has no recipe files. Run `import_content` from a checkout with `DATABASE_URL` pointing at the target database.
+- Photos are saved on the local disk, which most platforms erase on each deploy. Set up the S3 bucket before real players upload photos.
