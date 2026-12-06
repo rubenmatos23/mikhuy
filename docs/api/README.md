@@ -37,7 +37,7 @@ Everything the home screen needs in one call: the top-bar numbers and how each c
 
 - `profile`: from the Google / Apple sign-in. Until login exists, a placeholder profile. `avatarUrl` may be `null`: show initials.
 - `stats`: the four tiles (level, XP, dishes cooked, average score) plus `bestScore`, `countriesStarted` and `streakWeeks`.
-- `streakWeeks`: consecutive calendar weeks (Monday–Sunday) with at least one dish cooked, counting the current week once it has one. The backend computes it; the flame next to the name is hidden at 0.
+- `streakWeeks`: consecutive calendar weeks (**Sunday–Saturday**, in the player's time zone) with at least one dish cooked, counting the current week once it has one. The backend computes it; the flame next to the name is hidden at 0. The time zone comes from the `X-Time-Zone` header (see Network).
 - `passport`: the summary on the Passport card.
 - `preferences`: language, units, default servings, diet filters, cooking reminders. Changing one will later be `PATCH /settings/preferences` with only the changed fields; for now the app keeps changes locally.
 - `account`: profile visibility and plan (`free` for the MVP; ready for premium later).
@@ -85,4 +85,5 @@ Continent ids: `africa`, `asia`, `europe`, `north-america`, `oceania`, `south-am
 
 - Android: add `<uses-permission android:name="android.permission.INTERNET" />` to `androidApp/src/main/AndroidManifest.xml`.
 - iOS needs no permission; the backend must use HTTPS (App Transport Security).
+- Every request carries the device's IANA time zone in a header, `X-Time-Zone: America/Lima`. The backend stores it on the player and dates each attempt in that zone (for the weekly streak).
 - Each endpoint sits behind one repository interface with two sources: local JSON (default for now) and remote (a configurable base URL). A failed remote call falls back to the last cached copy.
