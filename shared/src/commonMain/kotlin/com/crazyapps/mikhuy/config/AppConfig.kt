@@ -24,6 +24,8 @@ data class AppConfig(
     val userAgent: String = "Mikhuy",
     /** Shown in Settings → About. */
     val appVersion: String = "",
+    /** Debug builds: developer entries such as a sample score from "Take photo". */
+    val debugTools: Boolean = false,
 ) {
     /** Remote without a base URL cannot work: it falls back to local data. */
     val effectiveDataMode: DataMode

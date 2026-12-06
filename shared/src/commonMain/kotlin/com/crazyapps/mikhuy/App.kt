@@ -33,6 +33,7 @@ import com.crazyapps.mikhuy.ui.passport.PassportCountryScreen
 import com.crazyapps.mikhuy.ui.passport.PassportScreen
 import com.crazyapps.mikhuy.ui.passport.PassportViewModel
 import com.crazyapps.mikhuy.ui.passport.fallbackName
+import com.crazyapps.mikhuy.ui.score.ScoreLowDialog
 import com.crazyapps.mikhuy.ui.settings.SettingsScreen
 import com.crazyapps.mikhuy.ui.settings.SettingsViewModel
 import com.crazyapps.mikhuy.ui.splash.SplashScreen
@@ -42,7 +43,16 @@ import com.crazyapps.mikhuy.ui.theme.MikhuyTheme
 fun App(platform: AppPlatform) {
     MikhuyTheme {
         val container = remember(platform) { AppContainer(platform) }
-        val viewModel = viewModel { AppViewModel(container.game, container.home, container.deviceStore) }
+        val viewModel = viewModel {
+            AppViewModel(
+                repository = container.game,
+                homeRepository = container.home,
+                deviceStore = container.deviceStore,
+                attempts = container.attempts,
+                reviews = container.review,
+                sampleScoring = container.config.debugTools && container.localSimulation != null,
+            )
+        }
         val state by viewModel.state.collectAsStateWithLifecycle()
         // Hoisted so zoom and pan survive opening the dish detail.
         val camera = rememberMapCameraState()
@@ -95,20 +105,33 @@ private fun CookingContent(state: AppUiState, viewModel: AppViewModel) {
         Background()
         return
     }
-    CookingScreen(
-        dish = dish,
-        country = country,
-        progress = state.progress,
-        cooked = state.cookedCount(country),
-        steps = steps,
-        page = cooking.page,
-        servings = state.servings,
-        pulseLetsCook = !state.leftPrep,
-        onExit = viewModel::exitCooking,
-        onNext = viewModel::cookNext,
-        onPrevious = viewModel::cookPrevious,
-        onTakePhoto = viewModel::onTakePhoto,
-    )
+    Box(Modifier.fillMaxSize()) {
+        CookingScreen(
+            dish = dish,
+            country = country,
+            progress = state.progress,
+            cooked = state.cookedCount(country),
+            steps = steps,
+            page = cooking.page,
+            servings = state.servings,
+            pulseLetsCook = !state.leftPrep,
+            onExit = viewModel::exitCooking,
+            onNext = viewModel::cookNext,
+            onPrevious = viewModel::cookPrevious,
+            onTakePhoto = viewModel::onTakePhoto,
+        )
+        val result = state.scoreResult
+        if (state.showsLowScore && result != null) {
+            ScoreLowDialog(
+                result = result,
+                dishName = dish.name,
+                countryName = country.name,
+                review = state.reviewRequest,
+                onRequestReview = viewModel::requestReview,
+                onOk = viewModel::closeScore,
+            )
+        }
+    }
 }
 
 @Composable

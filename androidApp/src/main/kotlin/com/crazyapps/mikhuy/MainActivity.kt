@@ -28,6 +28,7 @@ class MainActivity : ComponentActivity() {
             apiBaseUrl = BuildConfig.API_BASE_URL,
             userAgent = "Mikhuy/${BuildConfig.VERSION_NAME} (Android)",
             appVersion = BuildConfig.VERSION_NAME,
+            debugTools = BuildConfig.DEBUG,
         )
         val platform = androidPlatform(applicationContext, config)
         setContent {

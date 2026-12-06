@@ -5,11 +5,14 @@ import androidx.lifecycle.viewModelScope
 import com.crazyapps.mikhuy.data.GameRepository
 import com.crazyapps.mikhuy.data.Loaded
 import com.crazyapps.mikhuy.data.device.DeviceStore
+import com.crazyapps.mikhuy.data.repo.AttemptsRepository
 import com.crazyapps.mikhuy.data.repo.HomeRepository
+import com.crazyapps.mikhuy.data.repo.ReviewRepository
 import com.crazyapps.mikhuy.game.CountryState
 import com.crazyapps.mikhuy.game.ProgressRules
 import com.crazyapps.mikhuy.game.Servings
 import com.crazyapps.mikhuy.map.WorldMap
+import com.crazyapps.mikhuy.model.AttemptResult
 import com.crazyapps.mikhuy.model.ContinentId
 import com.crazyapps.mikhuy.model.Country
 import com.crazyapps.mikhuy.model.CountryCode
@@ -18,6 +21,7 @@ import com.crazyapps.mikhuy.model.DishId
 import com.crazyapps.mikhuy.model.DishSteps
 import com.crazyapps.mikhuy.model.Home
 import com.crazyapps.mikhuy.model.PlayerProgress
+import com.crazyapps.mikhuy.model.ReviewOutcome
 import com.crazyapps.mikhuy.ui.shell.TopBarStats
 import com.crazyapps.mikhuy.resources.Res
 import kotlinx.coroutines.Dispatchers
@@ -46,6 +50,19 @@ sealed interface Screen {
     data class Cooking(val dishId: DishId, val page: Int) : Screen
 }
 
+/** "Request manual review" in the score popup. */
+sealed interface ReviewRequestState {
+    data object Idle : ReviewRequestState
+    data object Sending : ReviewRequestState
+
+    /** Sent; the confirmation is not designed yet (a short line). */
+    data object Requested : ReviewRequestState
+
+    /** HTTP 409: another review is already pending. */
+    data object AlreadyPending : ReviewRequestState
+    data object Failed : ReviewRequestState
+}
+
 data class AppUiState(
     val screen: Screen = Screen.Splash,
     val countries: List<Country> = emptyList(),
@@ -64,6 +81,9 @@ data class AppUiState(
     val servings: Int = Servings.MIN,
     /** Steps of the dish being cooked; set while [screen] is [Screen.Cooking]. */
     val cookingSteps: DishSteps? = null,
+    /** Result of the last photo scored while cooking; the popup shows while it does not count. */
+    val scoreResult: AttemptResult? = null,
+    val reviewRequest: ReviewRequestState = ReviewRequestState.Idle,
     /** Where Back from dish detail goes; null means the map. Set when a dish is opened from the passport. */
     val dishReturn: Screen? = null,
     /** True once "Let's cook" was tapped, so its pulse does not start again on the prep page. */
@@ -172,6 +192,30 @@ data class AppUiState(
         return copy(screen = Screen.DishDetail(cooking.dishId), cookingSteps = null, leftPrep = false)
     }
 
+    // --- Score below 50 (ScoreLow / ScoreLowPending) ---
+
+    /** The popup shows over the finish page while the last result does not count. */
+    val showsLowScore: Boolean get() = scoreResult?.counts == false && screen is Screen.Cooking
+
+    /**
+     * A scored attempt of the dish being cooked. A dish that counts shows nothing yet (the success
+     * screen is not designed).
+     */
+    fun showingScore(result: AttemptResult): AppUiState {
+        val cooking = screen as? Screen.Cooking ?: return this
+        if (result.dishId != cooking.dishId || result.counts) return this
+        return copy(scoreResult = result, reviewRequest = ReviewRequestState.Idle)
+    }
+
+    fun withReviewRequest(request: ReviewRequestState): AppUiState =
+        if (showsLowScore) copy(reviewRequest = request) else this
+
+    /** OK (or Back): closes the popup and returns to dish detail. */
+    fun closingScore(): AppUiState {
+        if (scoreResult == null) return this
+        return copy(scoreResult = null, reviewRequest = ReviewRequestState.Idle).exitingCooking()
+    }
+
     /** True when the app handles Back itself; false means the system should (leave the app). */
     fun canGoBack(): Boolean = when (screen) {
         is Screen.Cooking -> true
@@ -188,7 +232,7 @@ data class AppUiState(
      * selected (or the passport country it was opened from); map with a selection → full map;
      * settings → map; passport → settings; passport country → passport on the same continent.
      */
-    fun back(): AppUiState = when (val s = screen) {
+    fun back(): AppUiState = if (showsLowScore) closingScore() else when (val s = screen) {
         is Screen.Cooking -> if (s.page == 0) exitingCooking() else cookPrevious()
         is Screen.DishDetail -> copy(screen = dishReturn ?: Screen.Map, dishReturn = null)
         Screen.Settings -> copy(screen = Screen.Map)
@@ -211,6 +255,13 @@ class AppViewModel(
     private val repository: GameRepository,
     private val homeRepository: HomeRepository,
     private val deviceStore: DeviceStore,
+    private val attempts: AttemptsRepository,
+    private val reviews: ReviewRepository,
+    /**
+     * Debug builds with local data: "Take photo" scores a sample attempt, since the camera and the AI
+     * do not exist yet. Otherwise it stays a stub.
+     */
+    private val sampleScoring: Boolean = false,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(AppUiState())
@@ -305,8 +356,38 @@ class AppViewModel(
 
     fun exitCooking() = _state.update { it.exitingCooking() }
 
-    /** Stub: the in-app camera and AI scoring are not built yet (camera screen not designed). */
-    fun onTakePhoto() = Unit
+    /**
+     * The in-app camera and AI scoring are not built yet (camera screen not designed): a stub, except
+     * in debug builds with local data, where it submits a sample attempt (no photo) for the dish.
+     */
+    fun onTakePhoto() {
+        if (!sampleScoring) return
+        val cooking = _state.value.screen as? Screen.Cooking ?: return
+        viewModelScope.launch {
+            when (val result = attempts.submit(cooking.dishId, ByteArray(0))) {
+                is Loaded.Failed -> println("Mikhuy: scoring failed (${result.error})")
+                else -> _state.update { it.showingScore(result.valueOrNull!!) }
+            }
+            // Every attempt can change the map, the streak and the stats.
+            refreshHome()
+        }
+    }
+
+    fun requestReview() {
+        val result = _state.value.scoreResult ?: return
+        if (!result.manualReview.canRequest || _state.value.reviewRequest != ReviewRequestState.Idle) return
+        _state.update { it.withReviewRequest(ReviewRequestState.Sending) }
+        viewModelScope.launch {
+            val next = when (val outcome = reviews.request(result.attemptId).valueOrNull) {
+                is ReviewOutcome.Requested -> ReviewRequestState.Requested
+                ReviewOutcome.AlreadyPending -> ReviewRequestState.AlreadyPending
+                null -> ReviewRequestState.Failed
+            }
+            _state.update { it.withReviewRequest(next) }
+        }
+    }
+
+    fun closeScore() = _state.update { it.closingScore() }
 
     private companion object {
         const val WORLD_MAP_FILE = "files/world_110m.txt"

@@ -77,6 +77,13 @@ object MikhuyIcons {
     // Settings and passport (v3)
     val ChevronRight: ImageVector = strokeIcon("ChevronRight", 2.4f, "M9 6l6 6-6 6")
 
+    // Score popup (v3)
+    val Person: ImageVector = strokeIcon("Person", 2.2f, circle(12f, 8f, 4f), "M4 21c0-4 3.6-6 8-6s8 2 8 6")
+
+    val Lock: ImageVector = strokeIcon("Lock", 2.2f, "M7 11h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2z", "M8 11V8a4 4 0 0 1 8 0v3")
+
+    val Clock: ImageVector = strokeIcon("Clock", 2.2f, circle(12f, 12f, 9f), "M12 7v5l3 2")
+
     /** Dish not cooked yet (passport). */
     val Pot: ImageVector = strokeIcon("Pot", 1.6f, "M4 11h16v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z", "M2 11h20M9 7c0-1.5 1-2 1-3M14 7c0-1.5 1-2 1-3")
 

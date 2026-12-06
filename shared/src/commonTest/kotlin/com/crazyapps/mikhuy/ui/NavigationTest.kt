@@ -2,7 +2,11 @@ package com.crazyapps.mikhuy.ui
 
 import com.crazyapps.mikhuy.game.ConquestStats
 import com.crazyapps.mikhuy.game.CountryState
+import com.crazyapps.mikhuy.model.AttemptResult
 import com.crazyapps.mikhuy.model.ContinentId
+import com.crazyapps.mikhuy.model.ManualReviewState
+import com.crazyapps.mikhuy.model.PendingReview
+import com.crazyapps.mikhuy.model.ScoreBreakdown
 import com.crazyapps.mikhuy.model.Country
 import com.crazyapps.mikhuy.model.CountryProgress
 import com.crazyapps.mikhuy.model.Home
@@ -103,6 +107,46 @@ class NavigationTest {
         // Only from the map: dish detail has no settings button.
         val detail = selected.openingDish("mex-1")
         assertEquals(detail, detail.openingSettings())
+    }
+
+    // --- Score below 50 ---
+
+    private fun result(dishId: String, score: Int, pending: PendingReview? = null) = AttemptResult(
+        attemptId = "att_1", dishId = dishId, score = score, counts = score >= 50,
+        breakdown = ScoreBreakdown(score, score, score), compliment = "", tip = "Tip", photoUrl = null, streakWeeks = 1,
+        manualReview = ManualReviewState(canRequest = pending == null, pending = pending),
+    )
+
+    private val onFinish get() = onDetail.startingCooking(mexSteps).let { s -> (1..4).fold(s) { acc, _ -> acc.cookNext() } }
+
+    @Test
+    fun aScoreBelowFiftyShowsThePopupOverTheFinishPage() {
+        val shown = onFinish.showingScore(result("mex-4", 42))
+        assertTrue(shown.showsLowScore)
+        assertEquals(ReviewRequestState.Idle, shown.reviewRequest)
+        // 50 or more counts: no popup (the success screen is not designed).
+        assertFalse(onFinish.showingScore(result("mex-4", 50)).showsLowScore)
+        // Only for the dish being cooked.
+        assertFalse(onFinish.showingScore(result("per-1", 42)).showsLowScore)
+        assertEquals(onMap, onMap.showingScore(result("mex-4", 42)))
+    }
+
+    @Test
+    fun okOrBackClosesThePopupAndReturnsToDishDetail() {
+        val shown = onFinish.showingScore(result("mex-4", 42)).withReviewRequest(ReviewRequestState.Requested)
+        for (closed in listOf(shown.closingScore(), shown.back())) {
+            assertEquals(Screen.DishDetail("mex-4"), closed.screen)
+            assertNull(closed.scoreResult)
+            assertEquals(ReviewRequestState.Idle, closed.reviewRequest)
+            assertEquals("MEX", closed.selectedCountry)
+        }
+    }
+
+    @Test
+    fun reviewStateChangesOnlyWhileThePopupShows() {
+        assertEquals(onFinish, onFinish.withReviewRequest(ReviewRequestState.Sending))
+        val shown = onFinish.showingScore(result("mex-4", 42))
+        assertEquals(ReviewRequestState.AlreadyPending, shown.withReviewRequest(ReviewRequestState.AlreadyPending).reviewRequest)
     }
 
     // --- Passport ---
