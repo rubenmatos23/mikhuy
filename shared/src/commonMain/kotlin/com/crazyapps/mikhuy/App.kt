@@ -28,6 +28,11 @@ import com.crazyapps.mikhuy.ui.map.MapCameraState
 import com.crazyapps.mikhuy.ui.map.WorldMapScreen
 import com.crazyapps.mikhuy.ui.map.rememberMapCameraState
 import com.crazyapps.mikhuy.ui.shell.AppShell
+import com.crazyapps.mikhuy.ui.passport.LoadState
+import com.crazyapps.mikhuy.ui.passport.PassportCountryScreen
+import com.crazyapps.mikhuy.ui.passport.PassportScreen
+import com.crazyapps.mikhuy.ui.passport.PassportViewModel
+import com.crazyapps.mikhuy.ui.passport.fallbackName
 import com.crazyapps.mikhuy.ui.settings.SettingsScreen
 import com.crazyapps.mikhuy.ui.settings.SettingsViewModel
 import com.crazyapps.mikhuy.ui.splash.SplashScreen
@@ -37,7 +42,7 @@ import com.crazyapps.mikhuy.ui.theme.MikhuyTheme
 fun App(platform: AppPlatform) {
     MikhuyTheme {
         val container = remember(platform) { AppContainer(platform) }
-        val viewModel = viewModel { AppViewModel(container.game, container.home) }
+        val viewModel = viewModel { AppViewModel(container.game, container.home, container.deviceStore) }
         val state by viewModel.state.collectAsStateWithLifecycle()
         // Hoisted so zoom and pan survive opening the dish detail.
         val camera = rememberMapCameraState()
@@ -72,6 +77,8 @@ private fun MainContent(state: AppUiState, viewModel: AppViewModel, camera: MapC
             is Screen.Cooking -> CookingContent(state, viewModel)
             is Screen.DishDetail -> DishDetailContent(screen, state, viewModel)
             Screen.Settings -> SettingsContent(container, viewModel)
+            is Screen.Passport -> PassportContent(screen, container, viewModel)
+            is Screen.PassportCountry -> PassportCountryContent(screen, container, viewModel)
             else -> MapContent(state, viewModel, camera, world)
         }
     }
@@ -120,6 +127,7 @@ private fun DishDetailContent(screen: Screen.DishDetail, state: AppUiState, view
         servings = state.servings,
         onServingsChange = viewModel::setServings,
         onBack = viewModel::back,
+        backLabel = if (state.dishReturn != null) "Back to passport" else "Back to map",
         onUploadImage = viewModel::onUploadImage,
         onStartCooking = viewModel::startCooking,
         modifier = Modifier.background(MikhuyColors.background),
@@ -139,6 +147,43 @@ private fun SettingsContent(container: AppContainer, appViewModel: AppViewModel)
         onRetry = settings::load,
         onOpenPassport = appViewModel::openPassport,
         onCookingRemindersChange = settings::setCookingReminders,
+    )
+}
+
+@Composable
+private fun passportViewModel(container: AppContainer): PassportViewModel =
+    viewModel { PassportViewModel(container.passport, container.passportCountry) }
+
+@Composable
+private fun PassportContent(screen: Screen.Passport, container: AppContainer, appViewModel: AppViewModel) {
+    val passport = passportViewModel(container)
+    LaunchedEffect(Unit) { passport.loadPassport() }
+    val state by passport.passport.collectAsStateWithLifecycle()
+    PassportScreen(
+        state = state,
+        continent = screen.continent,
+        onBack = appViewModel::back,
+        onRetry = passport::loadPassport,
+        onChooseContinent = appViewModel::chooseContinent,
+        onOpenCountry = appViewModel::openPassportCountry,
+    )
+}
+
+@Composable
+private fun PassportCountryContent(screen: Screen.PassportCountry, container: AppContainer, appViewModel: AppViewModel) {
+    val passport = passportViewModel(container)
+    LaunchedEffect(screen.code) { passport.loadCountry(screen.code) }
+    val countries by passport.countries.collectAsStateWithLifecycle()
+    val summary by passport.passport.collectAsStateWithLifecycle()
+    val continentName = (summary as? LoadState.Ready)?.value?.continent(screen.continent)?.name
+        ?: screen.continent.fallbackName()
+    PassportCountryScreen(
+        code = screen.code,
+        continentName = continentName,
+        state = countries[screen.code] ?: LoadState.Loading,
+        onBack = appViewModel::back,
+        onRetry = { passport.loadCountry(screen.code) },
+        onCookDish = appViewModel::openDishFromPassport,
     )
 }
 

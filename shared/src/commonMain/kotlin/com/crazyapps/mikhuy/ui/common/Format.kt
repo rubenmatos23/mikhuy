@@ -33,6 +33,9 @@ fun formatMonthYear(date: LocalDate): String = "${MONTHS[date.month.ordinal]} ${
 /** 2026-11-14 → "14 Nov 2026". */
 fun formatDate(date: LocalDate): String = "${date.day} ${MONTHS[date.month.ordinal]} ${date.year}"
 
+/** 2026-11-14 → "14 Nov" (passport cards). */
+fun formatDayMonth(date: LocalDate): String = "${date.day} ${MONTHS[date.month.ordinal]}"
+
 /** Language code of the settings payload → its name; unknown codes are shown as they are. */
 fun languageName(code: String): String = when (code.lowercase()) {
     "en" -> "English"

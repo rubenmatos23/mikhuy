@@ -4,11 +4,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.crazyapps.mikhuy.data.GameRepository
 import com.crazyapps.mikhuy.data.Loaded
+import com.crazyapps.mikhuy.data.device.DeviceStore
 import com.crazyapps.mikhuy.data.repo.HomeRepository
 import com.crazyapps.mikhuy.game.CountryState
 import com.crazyapps.mikhuy.game.ProgressRules
 import com.crazyapps.mikhuy.game.Servings
 import com.crazyapps.mikhuy.map.WorldMap
+import com.crazyapps.mikhuy.model.ContinentId
 import com.crazyapps.mikhuy.model.Country
 import com.crazyapps.mikhuy.model.CountryCode
 import com.crazyapps.mikhuy.model.Dish
@@ -34,6 +36,12 @@ sealed interface Screen {
     /** Settings (v3), opened by the settings button on the map. */
     data object Settings : Screen
 
+    /** Passport (v3): continent rail and the countries of [continent]. Opened from Settings. */
+    data class Passport(val continent: ContinentId) : Screen
+
+    /** Cooked dishes of one country; Back returns to the passport on [continent]. */
+    data class PassportCountry(val code: CountryCode, val continent: ContinentId) : Screen
+
     /** Cooking mode, full screen. [page]: 0 = prep checklist, 1..N = step N, N + 1 = finish. */
     data class Cooking(val dishId: DishId, val page: Int) : Screen
 }
@@ -56,6 +64,8 @@ data class AppUiState(
     val servings: Int = Servings.MIN,
     /** Steps of the dish being cooked; set while [screen] is [Screen.Cooking]. */
     val cookingSteps: DishSteps? = null,
+    /** Where Back from dish detail goes; null means the map. Set when a dish is opened from the passport. */
+    val dishReturn: Screen? = null,
     /** True once "Let's cook" was tapped, so its pulse does not start again on the prep page. */
     val leftPrep: Boolean = false,
 ) {
@@ -101,7 +111,28 @@ data class AppUiState(
     /** Opens a dish of the selected country; the selection is kept for Back. */
     fun openingDish(id: DishId): AppUiState {
         val dish = dish(id) ?: return this
-        return copy(screen = Screen.DishDetail(id), selectedCountry = dish.countryCode, servings = dish.servings)
+        return copy(screen = Screen.DishDetail(id), selectedCountry = dish.countryCode, servings = dish.servings, dishReturn = null)
+    }
+
+    // --- Passport ---
+
+    /** "Open passport" in Settings, on the continent remembered on the device. */
+    fun openingPassport(continent: ContinentId): AppUiState =
+        if (screen == Screen.Settings) copy(screen = Screen.Passport(continent)) else this
+
+    fun choosingContinent(continent: ContinentId): AppUiState =
+        if (screen is Screen.Passport) copy(screen = Screen.Passport(continent)) else this
+
+    fun openingPassportCountry(code: CountryCode): AppUiState {
+        val passport = screen as? Screen.Passport ?: return this
+        return copy(screen = Screen.PassportCountry(code, passport.continent))
+    }
+
+    /** "Tap to cook it" on a dish not cooked yet: its dish detail; Back returns to this country. */
+    fun openingDishFromPassport(id: DishId): AppUiState {
+        val from = screen as? Screen.PassportCountry ?: return this
+        val opened = openingDish(id)
+        return if (opened.screen is Screen.DishDetail) opened.copy(dishReturn = from) else this
     }
 
     /** The settings button is only on the map (the stats top bar). */
@@ -146,18 +177,23 @@ data class AppUiState(
         is Screen.Cooking -> true
         is Screen.DishDetail -> true
         Screen.Settings -> true
+        is Screen.Passport -> true
+        is Screen.PassportCountry -> true
         Screen.Map -> selectedCountry != null
         Screen.Splash -> false
     }
 
     /**
      * Cooking → previous page, prep → dish detail; dish detail → map with the same country
-     * selected; map with a selection → full map.
+     * selected (or the passport country it was opened from); map with a selection → full map;
+     * settings → map; passport → settings; passport country → passport on the same continent.
      */
     fun back(): AppUiState = when (val s = screen) {
         is Screen.Cooking -> if (s.page == 0) exitingCooking() else cookPrevious()
-        is Screen.DishDetail -> copy(screen = Screen.Map)
+        is Screen.DishDetail -> copy(screen = dishReturn ?: Screen.Map, dishReturn = null)
         Screen.Settings -> copy(screen = Screen.Map)
+        is Screen.Passport -> copy(screen = Screen.Settings)
+        is Screen.PassportCountry -> copy(screen = Screen.Passport(s.continent))
         Screen.Map -> copy(selectedCountry = null)
         Screen.Splash -> this
     }
@@ -174,6 +210,7 @@ data class AppUiState(
 class AppViewModel(
     private val repository: GameRepository,
     private val homeRepository: HomeRepository,
+    private val deviceStore: DeviceStore,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(AppUiState())
@@ -224,8 +261,17 @@ class AppViewModel(
 
     fun onSettingsClick() = _state.update { it.openingSettings() }
 
-    /** Stub until the passport screen exists (next milestone). */
-    fun openPassport() = Unit
+    fun openPassport() = _state.update { it.openingPassport(deviceStore.lastContinent) }
+
+    /** Selects a continent in the rail and remembers it on the device. */
+    fun chooseContinent(continent: ContinentId) {
+        deviceStore.lastContinent = continent
+        _state.update { it.choosingContinent(continent) }
+    }
+
+    fun openPassportCountry(code: CountryCode) = _state.update { it.openingPassportCountry(code) }
+
+    fun openDishFromPassport(id: DishId) = _state.update { it.openingDishFromPassport(id) }
 
     /** Stub: open decision (in-app camera only, or gallery allowed?). Does nothing until decided. */
     fun onUploadImage() = Unit

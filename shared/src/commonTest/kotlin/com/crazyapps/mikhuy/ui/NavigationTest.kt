@@ -2,6 +2,7 @@ package com.crazyapps.mikhuy.ui
 
 import com.crazyapps.mikhuy.game.ConquestStats
 import com.crazyapps.mikhuy.game.CountryState
+import com.crazyapps.mikhuy.model.ContinentId
 import com.crazyapps.mikhuy.model.Country
 import com.crazyapps.mikhuy.model.CountryProgress
 import com.crazyapps.mikhuy.model.Home
@@ -102,6 +103,40 @@ class NavigationTest {
         // Only from the map: dish detail has no settings button.
         val detail = selected.openingDish("mex-1")
         assertEquals(detail, detail.openingSettings())
+    }
+
+    // --- Passport ---
+
+    private val onPassport = onMap.openingSettings().openingPassport(ContinentId.SouthAmerica)
+
+    @Test
+    fun passportOpensFromSettingsOnTheGivenContinent() {
+        assertEquals(Screen.Passport(ContinentId.SouthAmerica), onPassport.screen)
+        assertEquals(onMap, onMap.openingPassport(ContinentId.Europe), "only from settings")
+        assertEquals(Screen.Settings, onPassport.back().screen)
+    }
+
+    @Test
+    fun backFromACountryKeepsTheContinent() {
+        val country = onPassport.choosingContinent(ContinentId.Europe).openingPassportCountry("ITA")
+        assertEquals(Screen.PassportCountry("ITA", ContinentId.Europe), country.screen)
+        assertTrue(country.canGoBack())
+        assertEquals(Screen.Passport(ContinentId.Europe), country.back().screen)
+    }
+
+    @Test
+    fun aDishOpenedFromThePassportReturnsToItsCountry() {
+        val country = onPassport.choosingContinent(ContinentId.Europe).openingPassportCountry("ITA")
+        val detail = country.openingDishFromPassport("ita-4")
+        assertEquals(Screen.DishDetail("ita-4"), detail.screen)
+        // Through cooking mode and back out, Back still returns to the passport country.
+        val afterCooking = detail.startingCooking(DishSteps("ita-4", emptyList(), "", List(1) { Step("s") })).exitingCooking()
+        val back = afterCooking.back()
+        assertEquals(Screen.PassportCountry("ITA", ContinentId.Europe), back.screen)
+        assertNull(back.dishReturn)
+        // Opened from the map, Back goes to the map.
+        assertEquals(Screen.Map, back.back().back().back().openingDish("ita-4").back().screen)
+        assertEquals(country, country.openingDishFromPassport("nope"))
     }
 
     // --- Home payload (GET /home) ---

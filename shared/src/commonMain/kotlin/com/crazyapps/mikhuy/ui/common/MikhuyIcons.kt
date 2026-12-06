@@ -77,6 +77,9 @@ object MikhuyIcons {
     // Settings and passport (v3)
     val ChevronRight: ImageVector = strokeIcon("ChevronRight", 2.4f, "M9 6l6 6-6 6")
 
+    /** Dish not cooked yet (passport). */
+    val Pot: ImageVector = strokeIcon("Pot", 1.6f, "M4 11h16v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z", "M2 11h20M9 7c0-1.5 1-2 1-3M14 7c0-1.5 1-2 1-3")
+
     /** Weekly cooking streak: saffron flame with a magenta core. Two colours: draw with Image, not Icon. */
     val Flame: ImageVector = ImageVector.Builder("Flame", 24.dp, 24.dp, 24f, 24f)
         .addPath(

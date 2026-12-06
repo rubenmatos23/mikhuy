@@ -60,6 +60,7 @@ fun DishDetailScreen(
     servings: Int,
     onServingsChange: (Int) -> Unit,
     onBack: () -> Unit,
+    backLabel: String = "Back to map",
     onUploadImage: () -> Unit,
     onStartCooking: () -> Unit,
     modifier: Modifier = Modifier,
@@ -68,7 +69,7 @@ fun DishDetailScreen(
 
     Column(modifier.fillMaxSize()) {
         // Header (60 dp top bar): back, name, meta line, flag
-        ScreenHeader(onBack = onBack, backLabel = "Back to map", modifier = Modifier.padding(bottom = 12.dp)) {
+        ScreenHeader(onBack = onBack, backLabel = backLabel, modifier = Modifier.padding(bottom = 12.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                 Text(dish.name, style = text.screenTitle, color = MikhuyColors.textPrimary)
                 Text(

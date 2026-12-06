@@ -46,6 +46,8 @@ class MikhuyTextStyles(fredoka: FontFamily, nunito: FontFamily) {
     val avatarInitials = TextStyle(fontFamily = fredoka, fontWeight = FontWeight.Bold, fontSize = 20.sp)
     val streak = TextStyle(fontFamily = fredoka, fontWeight = FontWeight.Bold, fontSize = 21.sp)
     val statTile = TextStyle(fontFamily = fredoka, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+    val continentTitle = TextStyle(fontFamily = fredoka, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+    val cardStatus = TextStyle(fontFamily = fredoka, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
     val settingsSection = TextStyle(fontFamily = fredoka, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
     val cookButtonSecondary = TextStyle(fontFamily = fredoka, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
 
@@ -60,6 +62,8 @@ class MikhuyTextStyles(fredoka: FontFamily, nunito: FontFamily) {
     val chip = TextStyle(fontFamily = nunito, fontWeight = FontWeight.Bold, fontSize = 11.sp)
     val statLabel = TextStyle(fontFamily = nunito, fontWeight = FontWeight.Bold, fontSize = 11.sp)
     val settingsRow = TextStyle(fontFamily = nunito, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+    val statusLine = TextStyle(fontFamily = nunito, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+    val cardDishName = TextStyle(fontFamily = nunito, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, lineHeight = 1.25.em)
     val settingsValue = TextStyle(fontFamily = nunito, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
     val label = TextStyle(fontFamily = nunito, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
     val labelSmall = TextStyle(fontFamily = nunito, fontWeight = FontWeight.SemiBold, fontSize = 11.sp)

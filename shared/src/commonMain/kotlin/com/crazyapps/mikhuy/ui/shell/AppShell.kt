@@ -29,6 +29,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.crazyapps.mikhuy.game.ConquestStats
 import com.crazyapps.mikhuy.ui.common.MikhuyIconButton
@@ -114,8 +115,8 @@ private fun TopBar(stats: TopBarStats, onSettingsClick: () -> Unit) {
 }
 
 @Composable
-fun ProgressBar(fraction: Float, modifier: Modifier = Modifier) {
-    Box(modifier.clip(RoundedCornerShape(4.dp)).background(MikhuyColors.border)) {
+fun ProgressBar(fraction: Float, modifier: Modifier = Modifier, cornerRadius: Dp = 4.dp) {
+    Box(modifier.clip(RoundedCornerShape(cornerRadius)).background(MikhuyColors.border)) {
         Box(
             Modifier
                 .fillMaxHeight()
