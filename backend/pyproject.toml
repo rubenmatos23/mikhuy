@@ -1,0 +1,40 @@
+[project]
+name = "mikhuy-backend"
+version = "0.1.0"
+description = "Mikhuy backend: Django, DRF and PostgreSQL"
+requires-python = "==3.12.*"
+dependencies = [
+    "boto3",
+    "django>=5.2,<5.3",
+    "django-environ",
+    "django-storages[s3]",
+    "djangorestframework",
+    "drf-spectacular",
+    "drf-spectacular-sidecar",
+    "gunicorn",
+    "pillow", # ImageField: checks that uploads really are images
+    "psycopg[binary]",
+    "sentry-sdk",
+    "tzdata", # X-Time-Zone must not depend on the zones of the host image
+    "whitenoise",
+]
+
+[dependency-groups]
+dev = ["factory-boy", "pytest", "pytest-django", "ruff"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "mikhuy.settings"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "DJ"]
+
+[tool.ruff.lint.per-file-ignores]
+"*/migrations/*" = ["E501"]
