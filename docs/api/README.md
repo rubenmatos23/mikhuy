@@ -1,4 +1,4 @@
-# Mikhuy — data contracts (v3)
+# Mikhuy — data contracts (v4)
 
 Each screen that shows player data gets its own JSON, shaped exactly like the future API endpoint. Until the backend exists, the app reads the same JSON from local files. The example files in this folder are the contract: the app must parse them as they are.
 
@@ -10,6 +10,9 @@ Each screen that shows player data gets its own JSON, shaped exactly like the fu
 | `GET /passport/countries/{code}` | `passport-country-ITA.json` | Passport: cooked dishes of one country |
 | `POST /attempts` | `attempt-result.json` (response) | After "Take photo": the AI score and the popup below 50 |
 | `POST /attempts/{attemptId}/review` | — | "Request manual review" |
+| `POST /auth/google`, `POST /auth/apple` | `auth-session.json` (response) | Login: sign in (see `AUTH.md`) |
+| `POST /auth/refresh` | `auth-session.json` (response) | Silent token renewal (see `AUTH.md`) |
+| `POST /auth/logout` | — | Settings → Sign out (see `AUTH.md`) |
 
 Existing content files stay as they are: `content/countries.json`, `content/{country}/recipes.json` and `content/{country}/steps/{dishId}.json` (later `GET /countries`, `GET /countries/{code}/dishes`, `GET /dishes/{dishId}/steps`).
 
@@ -19,6 +22,7 @@ Existing content files stay as they are: `content/countries.json`, `content/{cou
 - Country codes are ISO 3166-1 alpha-3 (`PER`, `ITA`), the same codes as the map data and the content folders.
 - Dates are ISO 8601 (`"2026-11-14"`, or with time `"2026-11-14T19:32:00Z"`).
 - Missing optional values are `null`, not absent.
+- Every endpoint except `/auth/*` requires `Authorization: Bearer <accessToken>` and answers `401` when the token is missing or expired. Sign-in, token renewal and sign-out are described in `AUTH.md`.
 - The example files list only a few countries to stay short; the real payloads list every country that has recipes, so `countries[]` matches `total`.
 - Scores are integers 0–100. A dish **counts** at 50 or more.
 - The app keeps the game rules in the shared module (country state from dishes cooked, conquered count). They stay as a fallback and for tests, but when a payload states a value (for example a country's `state`), the payload wins.

@@ -106,6 +106,20 @@
       "w": 844,
       "x": 4620,
       "y": 0
+    },
+    "Login.dc.html": {
+      "h": 390,
+      "title": "13 · Login (first time / signed out)",
+      "w": 844,
+      "x": 0,
+      "y": 4640
+    },
+    "LoginExpired.dc.html": {
+      "h": 390,
+      "title": "13b · Login after the session expired",
+      "w": 844,
+      "x": 924,
+      "y": 4640
     }
   },
   "createdOnFiles": {
@@ -139,7 +153,11 @@
     "n19",
     "n20",
     "n21",
-    "n22"
+    "n22",
+    "title5",
+    "n23",
+    "n24",
+    "n25"
   ],
   "notes": {
     "n1": {
@@ -325,6 +343,38 @@
       "x": 4620,
       "y": 470,
       "text": "Dish status, bottom-left of dish detail (replaces the country dots): not cooked = saffron pill with a star, \"You haven't cooked this dish yet\" (screen 5); cooked = teal pill with a check, \"Already prepared · highest score 81\" (this screen). A dish tried below 50 also counts as prepared and shows its highest score."
+    },
+    "title5": {
+      "kind": "title1",
+      "maxW": 2692,
+      "text": "Login & session (v4)",
+      "w": 240,
+      "x": 0,
+      "y": 4400
+    },
+    "n23": {
+      "fill": "blue",
+      "size": 24,
+      "w": 400,
+      "x": 0,
+      "y": 5110,
+      "text": "Login: full screen, no bars. Left: logo, tagline and three reasons to sign in. Right: a card with \"Continue with Google\" and \"Sign in with Apple\" (white buttons for a dark background; the logos come from Google's and Apple's official kits), and the terms line. While signing in, the tapped button shows a spinner and both are disabled. If sign-in fails, a short message appears above the buttons."
+    },
+    "n24": {
+      "fill": "red",
+      "size": 24,
+      "w": 400,
+      "x": 924,
+      "y": 5110,
+      "text": "Session expired: the same screen with \"Welcome back\" and a magenta notice that the session ended and progress is safe. The provider used last time is marked \"Last used\". After signing in, the player returns to the world map (cooking in progress is kept on the device)."
+    },
+    "n25": {
+      "fill": "purple",
+      "size": 24,
+      "w": 400,
+      "x": 1848,
+      "y": 4640,
+      "text": "Session rules: the app keeps a short access token (about 1 hour) and a longer refresh token (about 30 days). Every API call sends the access token; when it expires, the app silently gets a new one with the refresh token. Only when the refresh token has also expired or was revoked does the player see screen 13b. Sign out (settings) also goes to screen 13. See docs/api/README.md, Authentication."
     }
   },
   "order": [
@@ -342,7 +392,9 @@
     "PassportContinent.dc.html",
     "PassportCountry.dc.html",
     "ScoreLow.dc.html",
-    "ScoreLowPending.dc.html"
+    "ScoreLowPending.dc.html",
+    "Login.dc.html",
+    "LoginExpired.dc.html"
   ],
   "pages": [],
   "title": "Mikhuy — Main Screen"

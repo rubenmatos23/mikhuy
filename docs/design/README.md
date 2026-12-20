@@ -26,6 +26,8 @@ Each `*.dc.html` file is one screen, drawn at **844 × 390 px** (a phone held in
 | `CookPrep.dc.html` | 6 · Cooking mode: prep checklist (v2) |
 | `CookStep.dc.html` | 7 · Cooking mode: one step (v2) |
 | `CookFinish.dc.html` | 8 · Cooking mode: finish and photo (v2) |
+| `Login.dc.html` | 13 · Login: first time or signed out (v4) |
+| `LoginExpired.dc.html` | 13b · Login after the session expired (v4) |
 | `ScoreLow.dc.html` | 8b · Score below 50: popup (v3) |
 | `ScoreLowPending.dc.html` | 8c · Score below 50: popup with a review already pending (v3) |
 | `Settings.dc.html` | 9 · Settings (v3) |
@@ -142,6 +144,26 @@ Opened by "Start cooking" on the dish detail screen. Flow: prep checklist → st
 - Flags are drawn by the app from the country code (simple stripe flags for now).
 - Data: `passport.json` (continents with their countries) and `passport-country-{code}.json` (future `GET /passport/countries/{code}`).
 
+## v4 changes: login and session
+
+Contract and token rules: `../api/AUTH.md`.
+
+### Login (`Login.dc.html`)
+- Full screen, no bars, same palette. Left: the logo (Fredoka 56 sp, saffron), the tagline, the saffron / magenta / teal stripe and three reasons with teal icons. Right: a 360 dp card (`#221A3D`, radius 22) with "Sign in to start cooking", one line of explanation, then **"Continue with Google"** and **"Sign in with Apple"** (48 dp, pill shaped, white buttons for a dark background), and the line "By continuing you agree to the Terms of use and confirm you've read the Privacy policy" with saffron links. (Wording on purpose: players agree to the terms, but a privacy policy is information under GDPR, not something they accept.)
+- The dashed circles in the mockup are placeholders: use the **official logos and button guidelines** from Google's and Apple's sign-in kits, not redrawn logos. Button texts must stay as the providers allow ("Continue with Google", "Sign in with Apple").
+- Both buttons on Android and iOS, so a player keeps the same account when switching phones. On Android, Apple sign-in uses Apple's web flow.
+- While signing in: the tapped button shows a spinner, both buttons are disabled. Player cancels the provider dialog: nothing happens. Error: a short magenta line above the buttons, "Sign-in didn't work. Please try again."
+
+### Login after the session expired (`LoginExpired.dc.html`)
+- Same screen; the card title becomes "Welcome back!" and a magenta notice says "Your session has expired. Sign in again to keep cooking: your progress is safe."
+- The provider used last time gets a teal **"Last used"** tag (remembered on the device).
+
+### Where the login fits in the flow
+- **Splash** → no stored session → Login; a stored session → world map.
+- A call that comes back with an expired session after one silent refresh → Login after session expired → after sign-in, the world map.
+- **Settings → Sign out** → Login (first-time version).
+- Offline is never treated as signed out.
+
 ## Open decisions (do not guess; leave as stubs)
 
 - "Upload image": in-app camera only, or gallery allowed for this button? Until decided, the button does nothing.
@@ -150,4 +172,6 @@ Opened by "Start cooking" on the dish detail screen. Flow: prep checklist → st
 - Camera screen and the score result screen: not designed yet.
 - Full-screen photo view, language picker, export and delete-account flows: not designed yet.
 - XP and level rules: not defined; the numbers come from the payloads.
+- Onboarding for a new player (`isNewPlayer`), email sign-in, and linking a second provider to the same account: not designed yet.
+- Terms of use and Privacy policy texts: not written yet. Both links (login screen, Settings → About) open placeholder URLs until they exist. The privacy policy must name the AI scoring provider and mention staff manual reviews.
 - Success screen (score 50+), the "Review requested" confirmation, and how the player learns the review verdict (notification, badge, screen): not designed yet.
