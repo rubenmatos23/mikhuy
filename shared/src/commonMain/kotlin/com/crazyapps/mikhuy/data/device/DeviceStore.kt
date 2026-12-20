@@ -3,6 +3,7 @@ package com.crazyapps.mikhuy.data.device
 import com.crazyapps.mikhuy.data.api.ApiJson
 import com.crazyapps.mikhuy.data.api.dto.PendingReviewDto
 import com.crazyapps.mikhuy.model.ContinentId
+import com.crazyapps.mikhuy.model.SignInProvider
 import com.russhwolf.settings.Settings
 
 /**
@@ -15,6 +16,13 @@ class DeviceStore(private val settings: Settings) {
     var lastContinent: ContinentId
         get() = settings.getStringOrNull(LAST_CONTINENT)?.let(ContinentId::fromId) ?: ContinentId.SouthAmerica
         set(value) = settings.putString(LAST_CONTINENT, value.id)
+
+    /** For the "Last used" tag on the login screen; kept after signing out. Null before the first sign-in. */
+    var lastSignInProvider: SignInProvider?
+        get() = settings.getStringOrNull(LAST_PROVIDER)?.let { id -> SignInProvider.entries.firstOrNull { it.name.lowercase() == id } }
+        set(value) {
+            if (value == null) settings.remove(LAST_PROVIDER) else settings.putString(LAST_PROVIDER, value.name.lowercase())
+        }
 
     /**
      * "Cooking reminders" as changed on this device; null when never changed. Kept locally until
@@ -55,6 +63,7 @@ class DeviceStore(private val settings: Settings) {
 
     private companion object {
         const val LAST_CONTINENT = "passport.lastContinent"
+        const val LAST_PROVIDER = "auth.lastProvider"
         const val COOKING_REMINDERS = "prefs.pending.cookingReminders"
         const val LOCAL_PENDING_REVIEW = "local.pendingReview"
         const val DEBUG_API_TOKEN = "debug.apiToken"

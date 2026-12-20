@@ -1,5 +1,6 @@
 package com.crazyapps.mikhuy.config
 
+import com.crazyapps.mikhuy.data.auth.KeychainSecureStore
 import com.russhwolf.settings.NSUserDefaultsSettings
 import kotlin.experimental.ExperimentalNativeApi
 import kotlin.native.Platform
@@ -21,6 +22,13 @@ fun iosPlatform(): AppPlatform {
     val version = info("CFBundleShortVersionString") ?: "0"
     val caches = NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, true).firstOrNull() as? String ?: ""
     val apiToken = info("MikhuyApiToken").orEmpty().trim()
+    val defaults = NSUserDefaults.standardUserDefaults
+    val secureStore = KeychainSecureStore()
+    // The Keychain outlives an uninstall: a new installation starts signed out.
+    if (!defaults.boolForKey(INSTALLED)) {
+        secureStore.write(null)
+        defaults.setBool(true, INSTALLED)
+    }
     return AppPlatform(
         config = AppConfig(
             dataMode = DataMode.parse(info("MikhuyDataMode")),
@@ -30,7 +38,10 @@ fun iosPlatform(): AppPlatform {
             appVersion = version,
             debugTools = Platform.isDebugBinary,
         ),
-        settings = NSUserDefaultsSettings(NSUserDefaults.standardUserDefaults),
+        settings = NSUserDefaultsSettings(defaults),
         cacheDir = "$caches/api",
+        secureStore = secureStore,
     )
 }
+
+private const val INSTALLED = "auth.installed"

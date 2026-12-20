@@ -51,10 +51,14 @@ android {
         versionName = findProperty("mikhuy.versionName") as String? ?: "1.0"
 
         // "local" (bundled sample JSON) or "remote" (mikhuy.apiBaseUrl). Unset: remote when an
-        // API token is configured (debug), otherwise local (DataMode.resolve).
+        // API token is configured (debug) or players can sign in (base URL and Google client ID),
+        // otherwise local (DataMode.resolve).
         buildConfigField("String", "DATA_MODE", "\"${localProperty("mikhuy.dataMode", "")}\"")
         buildConfigField("String", "API_BASE_URL", "\"${localProperty("mikhuy.apiBaseUrl", "")}\"")
         buildConfigField("String", "API_TOKEN", "\"\"")
+        // Public, not a secret: gradle.properties, or local.properties to try another one.
+        val googleWebClientId = localProperty("mikhuy.googleWebClientId", findProperty("mikhuy.googleWebClientId") as String? ?: "")
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"${googleWebClientId.trim()}\"")
     }
     packaging {
         resources {

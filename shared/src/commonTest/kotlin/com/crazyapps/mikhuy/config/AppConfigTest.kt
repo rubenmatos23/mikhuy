@@ -1,7 +1,7 @@
 package com.crazyapps.mikhuy.config
 
-import com.crazyapps.mikhuy.data.api.NoAuthTokens
 import com.crazyapps.mikhuy.data.api.StaticAuthTokens
+import com.crazyapps.mikhuy.data.auth.FakeSecureStore
 import com.crazyapps.mikhuy.di.AppContainer
 import com.russhwolf.settings.MapSettings
 import kotlin.test.Test
@@ -28,6 +28,16 @@ class AppConfigTest {
     }
 
     @Test
+    fun signInNeedsAClientIdAndABackend() {
+        val url = "https://api.example.test/v1/"
+        assertEquals(true, AppConfig(apiBaseUrl = url, googleWebClientId = "id").canSignIn)
+        assertFalse(AppConfig(apiBaseUrl = url).canSignIn)
+        assertFalse(AppConfig(googleWebClientId = "id").canSignIn, "release builds have no URL yet")
+        assertEquals(DataMode.Remote, DataMode.resolve(null, apiToken = "", canSignIn = true))
+        assertEquals(DataMode.Local, DataMode.resolve(DataMode.Local, apiToken = "", canSignIn = true))
+    }
+
+    @Test
     fun theTokenIsNotPrinted() {
         val text = AppConfig(apiToken = "secret-token").toString()
         assertFalse("secret-token" in text, text)
@@ -38,6 +48,7 @@ class AppConfigTest {
             AppConfig(DataMode.Remote, apiBaseUrl = "https://api.example.test/v1/", apiToken = token),
             MapSettings(),
             cacheDir = "unused",
+            secureStore = FakeSecureStore(),
         ),
     )
 
@@ -50,7 +61,9 @@ class AppConfigTest {
     }
 
     @Test
-    fun withoutATokenTheContainerSendsNone() {
-        assertSame(NoAuthTokens, container("").authTokens)
+    fun withoutATokenTheContainerUsesTheSession() = runTest {
+        val container = container("")
+        assertSame<Any?>(container.auth, container.authTokens)
+        assertNull(container.authTokens.current())
     }
 }

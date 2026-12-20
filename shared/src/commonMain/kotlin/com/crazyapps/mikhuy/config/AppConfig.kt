@@ -1,5 +1,6 @@
 package com.crazyapps.mikhuy.config
 
+import com.crazyapps.mikhuy.data.auth.SecureStore
 import com.russhwolf.settings.Settings
 
 /** Where player data comes from (docs/architecture.md, section 1.5). */
@@ -21,10 +22,10 @@ enum class DataMode {
 
         /**
          * The mode an app shell asked for. When none is set, an API token (from the build or pasted
-         * in Settings) means the developer wants the backend ([Remote]); otherwise [Local].
+         * in Settings) or a way to sign in ([canSignIn]) means [Remote]; otherwise [Local].
          */
-        fun resolve(setting: DataMode?, apiToken: String): DataMode =
-            setting ?: if (apiToken.isNotBlank()) Remote else Local
+        fun resolve(setting: DataMode?, apiToken: String, canSignIn: Boolean = false): DataMode =
+            setting ?: if (apiToken.isNotBlank() || canSignIn) Remote else Local
     }
 }
 
@@ -36,15 +37,23 @@ data class AppConfig(
     /**
      * Debug builds only: a fixed backend API token (Android: local.properties `mikhuy.apiToken`;
      * iOS: Info.plist `MikhuyApiToken` from the gitignored Secrets.xcconfig). Empty means no token.
-     * Replaced by Google / Apple sign-in later.
+     * When set, it is used instead of a signed-in session and the login screen never shows.
      */
     val apiToken: String = "",
+    /**
+     * The backend's Google client ID (type "Web application"), the audience of the ID token. Public,
+     * not a secret. Empty: no Google sign-in in this build.
+     */
+    val googleWebClientId: String = "",
     val userAgent: String = "Mikhuy",
     /** Shown in Settings → About. */
     val appVersion: String = "",
     /** Debug builds: developer entries such as a sample score from "Take photo". */
     val debugTools: Boolean = false,
 ) {
+    /** This build can sign players in to a backend. */
+    val canSignIn: Boolean get() = googleWebClientId.isNotBlank() && apiBaseUrl.isNotBlank()
+
     /** Keeps the token out of logs. */
     override fun toString(): String =
         "AppConfig(dataMode=$dataMode, apiBaseUrl=$apiBaseUrl, apiToken=${if (apiToken.isBlank()) "none" else "set"}, " +
@@ -58,4 +67,6 @@ class AppPlatform(
     val settings: Settings,
     /** Folder for the API cache; the system may clear it. */
     val cacheDir: String,
+    /** Encrypted storage for the session (Android Keystore, iOS Keychain). */
+    val secureStore: SecureStore,
 )

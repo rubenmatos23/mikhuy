@@ -53,6 +53,9 @@ class MikhuyTextStyles(fredoka: FontFamily, nunito: FontFamily) {
     val settingsSection = TextStyle(fontFamily = fredoka, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
     val cookButtonSecondary = TextStyle(fontFamily = fredoka, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
 
+    // Login (v4)
+    val loginLogo = TextStyle(fontFamily = fredoka, fontWeight = FontWeight.Bold, fontSize = 56.sp, lineHeight = 56.sp, letterSpacing = 0.5.sp)
+
     // Nunito: everything else
     val tagline = TextStyle(fontFamily = nunito, fontWeight = FontWeight.Bold, fontSize = 18.sp)
     val body = TextStyle(fontFamily = nunito, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, lineHeight = 1.45.em)
@@ -81,6 +84,9 @@ class MikhuyTextStyles(fredoka: FontFamily, nunito: FontFamily) {
     val stepIngredient = TextStyle(fontFamily = nunito, fontWeight = FontWeight.Bold, fontSize = 14.sp)
     val stepAmount = TextStyle(fontFamily = nunito, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
     val finishBody = TextStyle(fontFamily = nunito, fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 1.45.em)
+    val loginReason = TextStyle(fontFamily = nunito, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+    val loginNotice = TextStyle(fontFamily = nunito, fontWeight = FontWeight.Bold, fontSize = 13.sp, lineHeight = 1.4.em)
+    val loginTerms = TextStyle(fontFamily = nunito, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, lineHeight = 1.45.em)
     val finishDots = TextStyle(fontFamily = nunito, fontWeight = FontWeight.Bold, fontSize = 13.sp)
 }
 

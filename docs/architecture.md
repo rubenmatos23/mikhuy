@@ -120,23 +120,30 @@ In `Local` mode the POSTs are simulated by `LocalAttemptsSource` / `LocalReviewS
 **Base URL:** `AppConfig(dataMode, apiBaseUrl)` is created by each app shell and passed into the shared `App()`.
 - Android: `BuildConfig.API_BASE_URL`, `BuildConfig.DATA_MODE` and `BuildConfig.API_TOKEN`, read from `local.properties` (`mikhuy.apiBaseUrl`, `mikhuy.dataMode`, `mikhuy.apiToken`). Debug builds default the base URL to staging (`https://mikhuy-staging.onrender.com/api/v1/`); the token exists in debug builds only.
 - iOS: keys `MikhuyApiBaseUrl`, `MikhuyDataMode` and `MikhuyApiToken` in `Info.plist`, filled from `iosApp/Configuration/Config.xcconfig` for the Debug configuration only. The token goes in `Secrets.xcconfig` (gitignored; copy `Secrets.example.xcconfig`).
-- No data mode set: `Remote` when a token is configured, otherwise `Local` (`DataMode.resolve`). Builds without a token (release, CI tester builds) stay on local data.
+- Google client ID: `mikhuy.googleWebClientId` in `gradle.properties` (public, committed) or `local.properties`. It is the backend's client ID of type "Web application".
+- No data mode set: `Remote` when a token is configured or players can sign in (a base URL and a Google client ID), otherwise `Local` (`DataMode.resolve`). Release builds have no base URL yet and stay on local data.
 - `Remote` with an empty base URL stays `Remote`: a warning is logged and every request fails.
 - Debug builds: Settings → Developer stores a pasted token on the device (`debug.apiToken`), which wins over the build's token. Saving or clearing it deletes the API cache and starts the app again with a new `AppContainer`. Release builds neither show nor read it.
 - A leading `Token ` or `Bearer ` in a configured or pasted token is removed (`normalizeApiToken`).
-- Debug builds log under `MikhuyHttp` whether a token is set; the log shows `Authorization: Bearer ****<last 4>`.
+- Debug builds log under `MikhuyHttp` whether a token is set; the log shows `Authorization: Bearer ****<last 4>`, and tokens in JSON bodies are masked the same way.
 
-### 1.7 Where the login token goes (later)
+### 1.7 Session and tokens
+
+Contract: `docs/api/AUTH.md`. `AuthRepository` (`data/auth`) owns the session and implements the only interface that requests know:
 
 ```kotlin
-interface AuthTokens {                                  // NoAuthTokens, or StaticAuthTokens(debug token)
+interface AuthTokens {                                  // AuthRepository, StaticAuthTokens (debug token), NoAuthTokens
     suspend fun current(): BearerTokens?
-    suspend fun refresh(): BearerTokens?                // null → signed out
+    suspend fun refresh(rejected: BearerTokens?): BearerTokens?   // null → signed out; throws → not now
 }
 ```
 
-`HttpClientFactory` installs Ktor's `Auth { bearer { sendWithoutRequest { true }; loadTokens { tokens.current() }; refreshTokens { tokens.refresh() } } }`, so the token goes on every request this client makes. Use the client for the API only, never for photos or other hosts.
-Until sign-in exists, debug builds can set a fixed backend token (1.6): `AppContainer` then uses `StaticAuthTokens`, whose refresh returns null. The backend accepts `Authorization: Bearer <token>` as well as `Token <token>`, so the app's header stays the same when JWT sign-in replaces these tokens. That is the only place requests learn about the token: repositories and sources do not change when login arrives. Tokens will be stored in platform secure storage (Android Keystore-backed storage, iOS Keychain) behind `expect`/`actual`. A 401 after a failed refresh becomes `DataError.Unauthorized`, which the app will route to sign-in (not designed).
+- `HttpClientFactory` installs Ktor's `Auth { bearer { … } }` with `sendWithoutRequest { true }` and `cacheTokens = false`, so signing in or out counts from the next request on. Use this client for the API only, never for photos or other hosts. `tokens = null` gives the client of `AuthApi`, without bearer auth: a 401 from `/auth/*` never starts a refresh.
+- **Refresh:** one at a time; a call whose token was already replaced just retries with the new one. It cannot be cancelled, because a refresh token works once: a screen that closes must not lose the new one.
+- **End of the session:** only a 401 from `/auth/refresh`. The tokens and the API cache are deleted, and `sessionExpired` opens the login screen. Every other failure (offline, 429, 5xx) is thrown and handled like any failed call, so cached data stays visible.
+- **Storage:** `SecureStore`. Android: AES-GCM with an Android Keystore key (`KeystoreSecureStore`; `EncryptedSharedPreferences` is deprecated), in a file excluded from backups. iOS: Keychain, this device only, cleared on the first start of a new installation.
+- **Google ID token:** `rememberGoogleSignIn` (`expect`/`actual`). Android: Credential Manager. iOS: a stub until the Google Sign-In SDK is added.
+- **Debug API token** (1.6): when set, `AppContainer.auth` is null, `StaticAuthTokens` is used and the login never shows. A stored session is kept for when the token is cleared.
 
 ### 1.8 Dependency injection
 
@@ -164,6 +171,7 @@ class AppContainer(config: AppConfig, platform: PlatformServices) {
 | `passport.lastContinent` | continent id | Default `south-america` |
 | `prefs.pending.*` | local preference changes | Until `PATCH /settings/preferences` exists; overlaid on the settings payload |
 | `local.pendingReview` | review id, attempt id, dish, date | `Local` mode simulation only |
+| `auth.lastProvider` | `google` or `apple` | "Last used" tag; kept after signing out. The tokens are not here (1.7) |
 | `debug.*` | debug switches | Debug builds only |
 
 Device state is never sent to the backend and never cached as an API response. The API cache (1.5) is separate and can be wiped without losing it.
@@ -179,6 +187,7 @@ shared/src/commonMain/kotlin/com/crazyapps/mikhuy/
     source/   JsonSource, LocalJsonSource, RemoteJsonSource, JsonCache, Local*Source (POST simulations)
     repo/     one repository + mapper per endpoint
     device/   DeviceStore
+    auth/     AuthRepository, AuthApi, SecureStore, GoogleSignIn
     content/  (existing) recipe content
   model/      domain models
   game/       rules (unchanged)
@@ -364,7 +373,7 @@ Not guessed; listed for a decision.
 1. **Retake response** (not food / wrong dish): missing from `attempt-result.json` (2.7). Will come with a design update.
 2. **AI model/provider** for scoring (spec: technical design).
 3. **Hosting provider** (2.8 recommends a PaaS in an EU region).
-4. **Sign-in contract** (`POST /auth/google`, `/auth/apple`): to be added to `docs/api` when login is designed.
+4. **Apple sign-in on Android** needs a callback endpoint that Apple posts to; not in `docs/api/AUTH.md` yet.
 5. Already open in the design README and kept as stubs: XP/level rules, success screen, "Review requested" confirmation, how the review verdict reaches the player, offline/error states.
 
 ### Decided 2026-12-06

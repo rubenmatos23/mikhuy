@@ -57,6 +57,39 @@ class NavigationTest {
     }
 
     @Test
+    fun withoutASessionTheSplashOpensTheLogin() {
+        val splash = onMap.copy(screen = Screen.Splash, session = SessionState.SignedOut, homeLoaded = false)
+        assertEquals(Screen.Login, splash.leaveSplashIfReady().screen)
+        assertEquals(Screen.Splash, splash.copy(splashAnimationDone = false).leaveSplashIfReady().screen)
+        assertEquals(Screen.Splash, splash.copy(world = null).leaveSplashIfReady().screen)
+    }
+
+    @Test
+    fun anEndedSessionOpensTheLoginFromAnyScreenWithoutThePlayersData() {
+        for (screen in listOf(Screen.Map, Screen.Settings, Screen.DishDetail("mex-1"), Screen.Cooking("mex-1", 1))) {
+            val ended = onMap.copy(screen = screen, selectedCountry = "MEX").endingSession(SessionState.Expired)
+            assertEquals(Screen.Login, ended.screen)
+            assertEquals(SessionState.Expired, ended.session)
+            assertNull(ended.home)
+            assertNull(ended.selectedCountry)
+            assertFalse(ended.canGoBack(), "Back leaves the app")
+            assertEquals(ended, ended.back())
+        }
+        val splash = onMap.copy(screen = Screen.Splash, splashAnimationDone = false).endingSession(SessionState.Expired)
+        assertEquals(Screen.Splash, splash.screen)
+        assertEquals(Screen.Login, splash.copy(splashAnimationDone = true).leaveSplashIfReady().screen)
+    }
+
+    @Test
+    fun signingInOpensTheMapUnlessTheSessionEndedAgain() {
+        val login = onMap.endingSession(SessionState.Expired).copy(signIn = SignInStatus.InProgress)
+        assertEquals(Screen.Login, login.enteringAfterSignIn().screen)
+        val map = login.copy(session = SessionState.Active).enteringAfterSignIn()
+        assertEquals(Screen.Map, map.screen)
+        assertEquals(SignInStatus.Idle, map.signIn)
+    }
+
+    @Test
     fun selectingACountryWithRecipes() {
         assertEquals("MEX", onMap.selecting("MEX")?.selectedCountry)
         // Switching directly to another country.

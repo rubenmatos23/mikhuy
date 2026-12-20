@@ -17,6 +17,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
 import com.crazyapps.mikhuy.config.AppPlatform
+import com.crazyapps.mikhuy.data.auth.rememberGoogleSignIn
 import com.crazyapps.mikhuy.di.AppContainer
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.ViewModel
@@ -25,11 +26,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.crazyapps.mikhuy.ui.AppUiState
 import com.crazyapps.mikhuy.ui.AppViewModel
 import com.crazyapps.mikhuy.ui.Screen
+import com.crazyapps.mikhuy.ui.SessionState
 import com.crazyapps.mikhuy.map.WorldMap
 import com.crazyapps.mikhuy.ui.common.SystemBackHandler
 import com.crazyapps.mikhuy.ui.cooking.CookingScreen
 import com.crazyapps.mikhuy.ui.theme.MikhuyColors
 import com.crazyapps.mikhuy.ui.dish.DishDetailScreen
+import com.crazyapps.mikhuy.ui.login.LoginScreen
 import com.crazyapps.mikhuy.ui.map.MapCameraState
 import com.crazyapps.mikhuy.ui.map.WorldMapScreen
 import com.crazyapps.mikhuy.ui.map.rememberMapCameraState
@@ -81,6 +84,7 @@ private fun AppSession(container: AppContainer, session: Int, onChangeToken: (St
                 reviews = container.review,
                 sampleScoring = container.config.debugTools && container.localSimulation != null,
                 unauthorized = container.unauthorized,
+                auth = container.auth,
             )
         }
         val state by viewModel.state.collectAsStateWithLifecycle()
@@ -113,6 +117,8 @@ private fun MainContent(
     onChangeToken: (String?) -> Unit,
 ) {
     val world = state.world ?: return
+    // Other view models after each sign-in: they must not show the player before.
+    val player = "$session-${state.signIns}"
     // v3: the stats top bar and the bottom bar appear only on the map; every other screen is full screen.
     AnimatedContent(
         targetState = state.screen,
@@ -123,12 +129,24 @@ private fun MainContent(
         when (screen) {
             is Screen.Cooking -> CookingContent(state, viewModel)
             is Screen.DishDetail -> DishDetailContent(screen, state, viewModel)
-            Screen.Settings -> SettingsContent(container, viewModel, session, onChangeToken)
-            is Screen.Passport -> PassportContent(screen, passportViewModel(container, session), viewModel)
-            is Screen.PassportCountry -> PassportCountryContent(screen, passportViewModel(container, session), viewModel)
+            Screen.Login -> LoginContent(state, viewModel, container)
+            Screen.Settings -> SettingsContent(container, viewModel, player, onChangeToken)
+            is Screen.Passport -> PassportContent(screen, passportViewModel(container, player), viewModel)
+            is Screen.PassportCountry -> PassportCountryContent(screen, passportViewModel(container, player), viewModel)
             else -> MapContent(state, viewModel, camera, world)
         }
     }
+}
+
+@Composable
+private fun LoginContent(state: AppUiState, viewModel: AppViewModel, container: AppContainer) {
+    val google = rememberGoogleSignIn(container.config.googleWebClientId, container.apiLogger)
+    LoginScreen(
+        expired = state.session == SessionState.Expired,
+        lastProvider = container.auth?.lastProvider,
+        status = state.signIn,
+        onGoogle = { viewModel.signInWithGoogle(google) },
+    )
 }
 
 @Composable
@@ -197,10 +215,10 @@ private fun DishDetailContent(screen: Screen.DishDetail, state: AppUiState, view
 private fun SettingsContent(
     container: AppContainer,
     appViewModel: AppViewModel,
-    session: Int,
+    player: String,
     onChangeToken: (String?) -> Unit,
 ) {
-    val settings = viewModel(key = "settings-$session") { SettingsViewModel(container.settings, container.deviceStore) }
+    val settings = viewModel(key = "settings-$player") { SettingsViewModel(container.settings, container.deviceStore) }
     // Reload on every visit, so the stats are current.
     LaunchedEffect(Unit) { settings.load() }
     val state by settings.state.collectAsStateWithLifecycle()
@@ -211,6 +229,7 @@ private fun SettingsContent(
         onRetry = settings::load,
         onOpenPassport = appViewModel::openPassport,
         onCookingRemindersChange = settings::setCookingReminders,
+        onSignOut = if (container.auth != null) appViewModel::signOut else null,
         developer = if (container.config.debugTools) {
             DeveloperOptions(
                 tokenDescription = container.tokenDescription,
@@ -225,8 +244,8 @@ private fun SettingsContent(
 }
 
 @Composable
-private fun passportViewModel(container: AppContainer, session: Int): PassportViewModel =
-    viewModel(key = "passport-$session") { PassportViewModel(container.passport, container.passportCountry) }
+private fun passportViewModel(container: AppContainer, player: String): PassportViewModel =
+    viewModel(key = "passport-$player") { PassportViewModel(container.passport, container.passportCountry) }
 
 @Composable
 private fun PassportContent(screen: Screen.Passport, passport: PassportViewModel, appViewModel: AppViewModel) {

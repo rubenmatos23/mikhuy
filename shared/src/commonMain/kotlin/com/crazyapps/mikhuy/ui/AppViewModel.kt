@@ -4,6 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.crazyapps.mikhuy.data.GameRepository
 import com.crazyapps.mikhuy.data.Loaded
+import com.crazyapps.mikhuy.data.auth.AuthRepository
+import com.crazyapps.mikhuy.data.auth.GoogleSignIn
+import com.crazyapps.mikhuy.data.auth.GoogleSignInResult
 import com.crazyapps.mikhuy.data.device.DeviceStore
 import com.crazyapps.mikhuy.data.repo.AttemptsRepository
 import com.crazyapps.mikhuy.data.repo.HomeRepository
@@ -37,6 +40,9 @@ import kotlinx.coroutines.withContext
 
 sealed interface Screen {
     data object Splash : Screen
+
+    /** Login (v4); [AppUiState.session] says which version. */
+    data object Login : Screen
     data object Map : Screen
     data class DishDetail(val dishId: DishId) : Screen
 
@@ -53,6 +59,21 @@ sealed interface Screen {
     data class Cooking(val dishId: DishId, val page: Int) : Screen
 }
 
+/** Whether the player is signed in (docs/api/AUTH.md). */
+enum class SessionState {
+    /** Signed in, or no sign-in needed (local data, debug API token). */
+    Active,
+
+    /** Never signed in, or signed out in Settings. */
+    SignedOut,
+
+    /** The backend refused the refresh token: "Welcome back!". */
+    Expired,
+}
+
+/** The sign-in buttons. */
+enum class SignInStatus { Idle, InProgress, Failed }
+
 /** "Request manual review" in the score popup. */
 sealed interface ReviewRequestState {
     data object Idle : ReviewRequestState
@@ -68,6 +89,10 @@ sealed interface ReviewRequestState {
 
 data class AppUiState(
     val screen: Screen = Screen.Splash,
+    val session: SessionState = SessionState.Active,
+    val signIn: SignInStatus = SignInStatus.Idle,
+    /** Counts sign-ins, so screens do not show the data of the player before. */
+    val signIns: Int = 0,
     val countries: List<Country> = emptyList(),
     val progress: PlayerProgress = PlayerProgress(),
     /** World map payload (`GET /home`). Null when it could not be loaded: the map shows the retry screen. */
@@ -111,9 +136,36 @@ data class AppUiState(
 
     // --- Navigation rules (pure, unit-tested) -------------------------------------------------
 
-    /** Leaves the splash once content, home data, map and splash animation are all done. */
-    fun leaveSplashIfReady(): AppUiState =
-        if (screen == Screen.Splash && contentLoaded && homeLoaded && world != null && splashAnimationDone) copy(screen = Screen.Map) else this
+    /**
+     * Leaves the splash once content, map and splash animation are done: to the map when the home data
+     * is there too, or to the login screen when nobody is signed in.
+     */
+    fun leaveSplashIfReady(): AppUiState {
+        if (screen != Screen.Splash || !contentLoaded || world == null || !splashAnimationDone) return this
+        if (session != SessionState.Active) return copy(screen = Screen.Login)
+        return if (homeLoaded) copy(screen = Screen.Map) else this
+    }
+
+    // --- Session ---
+
+    /** Signed out or expired ([session]): the login screen, or still the splash while it runs. */
+    fun endingSession(session: SessionState): AppUiState = AppUiState(
+        screen = if (screen == Screen.Splash) Screen.Splash else Screen.Login,
+        session = session,
+        signIns = signIns,
+        countries = countries,
+        progress = progress,
+        contentLoaded = contentLoaded,
+        world = world,
+        splashAnimationDone = splashAnimationDone,
+    )
+
+    /** After signing in, always the world map. */
+    fun enteringAfterSignIn(): AppUiState = if (screen == Screen.Login && session == SessionState.Active) {
+        copy(screen = Screen.Map, signIn = SignInStatus.Idle)
+    } else {
+        this
+    }
 
     /**
      * New state with [code] selected, or null when the country is locked or has no recipes in the app
@@ -222,7 +274,7 @@ data class AppUiState(
         is Screen.PassportCountry -> true
         // Without home data the map shows the retry screen, not the selection.
         Screen.Map -> selectedCountry != null && home != null
-        Screen.Splash -> false
+        Screen.Splash, Screen.Login -> false
     }
 
     /**
@@ -237,7 +289,7 @@ data class AppUiState(
         is Screen.Passport -> copy(screen = Screen.Settings)
         is Screen.PassportCountry -> copy(screen = Screen.Passport(s.continent))
         Screen.Map -> copy(selectedCountry = null)
-        Screen.Splash -> this
+        Screen.Splash, Screen.Login -> this
     }
 
     /** Null without home data: the top bar then shows no stats. */
@@ -258,10 +310,17 @@ class AppViewModel(
     private val sampleScoring: Boolean = false,
     /** Emits when any request is answered with a 401: the home data on screen is dropped. */
     unauthorized: Flow<Unit> = emptyFlow(),
+    /** Null when nobody has to sign in (local data, debug API token). */
+    private val auth: AuthRepository? = null,
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(AppUiState())
+    private val _state = MutableStateFlow(
+        AppUiState(session = if (auth?.isSignedIn == false) SessionState.SignedOut else SessionState.Active),
+    )
     val state: StateFlow<AppUiState> = _state.asStateFlow()
+
+    // Before init, which starts the first load.
+    private var loadingHome: Job? = null
 
     init {
         viewModelScope.launch {
@@ -270,7 +329,10 @@ class AppViewModel(
             _state.update { it.copy(countries = countries, progress = progress, contentLoaded = true).leaveSplashIfReady() }
         }
         viewModelScope.launch { unauthorized.collect { _state.update { it.copy(home = null) } } }
-        refreshHome()
+        auth?.let { auth ->
+            viewModelScope.launch { auth.sessionExpired.collect { endSession(SessionState.Expired) } }
+        }
+        if (_state.value.session == SessionState.Active) refreshHome()
         viewModelScope.launch {
             val world = withContext(Dispatchers.Default) {
                 WorldMap.parse(Res.readBytes(WORLD_MAP_FILE).decodeToString())
@@ -279,7 +341,41 @@ class AppViewModel(
         }
     }
 
-    private var loadingHome: Job? = null
+    /** Shows Google's dialog, then signs in and opens the map. Closing the dialog changes nothing. */
+    fun signInWithGoogle(google: GoogleSignIn) {
+        val auth = auth ?: return
+        if (_state.value.signIn == SignInStatus.InProgress) return
+        _state.update { it.copy(signIn = SignInStatus.InProgress) }
+        viewModelScope.launch {
+            val status = when (val result = google.requestIdToken()) {
+                GoogleSignInResult.Cancelled -> SignInStatus.Idle
+                GoogleSignInResult.Failed -> SignInStatus.Failed
+                is GoogleSignInResult.Success ->
+                    if (auth.signInWithGoogle(result.idToken)) SignInStatus.InProgress else SignInStatus.Failed
+            }
+            if (status != SignInStatus.InProgress) {
+                _state.update { it.copy(signIn = status) }
+                return@launch
+            }
+            // The login screen keeps its spinner until the map has its data (or the retry screen).
+            _state.update { it.copy(session = SessionState.Active, signIns = it.signIns + 1) }
+            refreshHome()
+            loadingHome?.join()
+            _state.update { it.enteringAfterSignIn() }
+        }
+    }
+
+    /** Settings → Sign out. The login screen does not wait for the backend. */
+    fun signOut() {
+        val auth = auth ?: return
+        endSession(SessionState.SignedOut)
+        viewModelScope.launch { auth.logout() }
+    }
+
+    private fun endSession(session: SessionState) {
+        loadingHome?.cancel()
+        _state.update { it.endingSession(session) }
+    }
 
     /** Loads the home payload; on failure (nothing cached) the map shows the retry screen. */
     fun refreshHome() {
