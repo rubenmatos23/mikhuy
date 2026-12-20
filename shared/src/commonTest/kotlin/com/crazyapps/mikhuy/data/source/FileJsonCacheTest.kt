@@ -34,4 +34,15 @@ class FileJsonCacheTest {
         cache.write("home", "2")
         assertEquals("2", cache.read("home")!!.json)
     }
+
+    @Test
+    fun clearDeletesEveryCopy() = runTest {
+        val cache = FileJsonCache(dir, clock)
+        cache.clear() // The folder does not exist yet.
+        cache.write("home", "1")
+        cache.write("passport/countries/ITA", "2")
+        cache.clear()
+        assertNull(cache.read("home"))
+        assertNull(cache.read("passport/countries/ITA"))
+    }
 }

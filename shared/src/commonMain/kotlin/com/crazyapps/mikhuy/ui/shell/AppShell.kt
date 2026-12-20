@@ -50,7 +50,8 @@ data class TopBarStats(
 /** Top bar (46 dp), content, empty bottom bar (50 dp). Same on every screen after the splash. */
 @Composable
 fun AppShell(
-    stats: TopBarStats,
+    /** Null while there is no home data: only the logo and the settings button show. */
+    stats: TopBarStats?,
     onSettingsClick: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -68,7 +69,7 @@ fun AppShell(
 }
 
 @Composable
-private fun TopBar(stats: TopBarStats, onSettingsClick: () -> Unit) {
+private fun TopBar(stats: TopBarStats?, onSettingsClick: () -> Unit) {
     val text = MikhuyTheme.text
     Box(
         Modifier
@@ -87,13 +88,13 @@ private fun TopBar(stats: TopBarStats, onSettingsClick: () -> Unit) {
         ) {
             Text("Mikhuy", style = text.logo, color = MikhuyColors.saffron)
 
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (stats != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Conquered", style = text.label, color = MikhuyColors.textMuted)
                 ProgressBar(fraction = stats.conquest.percent / 100f, Modifier.width(120.dp).height(8.dp))
                 Text(formatConquest(stats.conquest), style = text.statValue, color = MikhuyColors.textPrimary)
             }
 
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (stats != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Chef XP", style = text.label, color = MikhuyColors.textMuted)
                 Text(formatThousands(stats.chefXp), style = text.statValue, color = MikhuyColors.textPrimary)
                 Pill(MikhuyColors.magenta) {

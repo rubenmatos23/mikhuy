@@ -28,6 +28,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -67,7 +70,7 @@ data class AppUiState(
     val screen: Screen = Screen.Splash,
     val countries: List<Country> = emptyList(),
     val progress: PlayerProgress = PlayerProgress(),
-    /** World map payload (`GET /home`). Null when it could not be loaded: the game rules on [progress] are the fallback. */
+    /** World map payload (`GET /home`). Null when it could not be loaded: the map shows the retry screen. */
     val home: Home? = null,
     /** True once loading home finished, whether it worked or not. */
     val homeLoaded: Boolean = false,
@@ -96,21 +99,15 @@ data class AppUiState(
     fun dish(id: DishId): Dish? = countries.firstNotNullOfOrNull { c -> c.dishes.firstOrNull { it.id == id } }
 
     /**
-     * Map state per country; countries missing from the map are locked. The home payload wins;
-     * without it the game rules decide (docs/architecture.md, section 1.4).
+     * Map state per country; countries missing from the map are locked. Only from the home payload:
+     * without it there are none (docs/architecture.md, section 1.5).
      */
-    fun countryStates(): Map<CountryCode, CountryState> =
-        home?.countries?.mapValues { it.value.state }
-            ?: countries.associate { it.code to ProgressRules.countryState(it, progress) }
+    fun countryStates(): Map<CountryCode, CountryState> = home?.countries?.mapValues { it.value.state }.orEmpty()
 
-    fun stateOf(code: CountryCode): CountryState =
-        home?.stateOf(code) ?: ProgressRules.countryState(country(code), progress)
+    fun stateOf(code: CountryCode): CountryState = home?.stateOf(code) ?: CountryState.Locked
 
-    /** Dishes of [country] that count; from the home payload when there is one. */
-    fun cookedCount(country: Country): Int {
-        val h = home ?: return ProgressRules.cookedCount(country, progress)
-        return h.countries[country.code]?.dishesCooked ?: 0
-    }
+    /** Dishes of [country] that count, from the home payload. */
+    fun cookedCount(country: Country): Int = home?.countries?.get(country.code)?.dishesCooked ?: 0
 
     // --- Navigation rules (pure, unit-tested) -------------------------------------------------
 
@@ -223,7 +220,8 @@ data class AppUiState(
         Screen.Settings -> true
         is Screen.Passport -> true
         is Screen.PassportCountry -> true
-        Screen.Map -> selectedCountry != null
+        // Without home data the map shows the retry screen, not the selection.
+        Screen.Map -> selectedCountry != null && home != null
         Screen.Splash -> false
     }
 
@@ -242,13 +240,9 @@ data class AppUiState(
         Screen.Splash -> this
     }
 
-    val topBarStats: TopBarStats
+    /** Null without home data: the top bar then shows no stats. */
+    val topBarStats: TopBarStats?
         get() = home?.let { TopBarStats(conquest = it.conquest, chefXp = it.player.xp, chefLevel = it.player.level) }
-            ?: TopBarStats(
-                conquest = ProgressRules.conquestStats(countries, progress),
-                chefXp = progress.chefXp,
-                chefLevel = progress.chefLevel,
-            )
 }
 
 class AppViewModel(
@@ -262,6 +256,8 @@ class AppViewModel(
      * do not exist yet. Otherwise it stays a stub.
      */
     private val sampleScoring: Boolean = false,
+    /** Emits when any request is answered with a 401: the home data on screen is dropped. */
+    unauthorized: Flow<Unit> = emptyFlow(),
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(AppUiState())
@@ -273,6 +269,7 @@ class AppViewModel(
             val progress = repository.progress()
             _state.update { it.copy(countries = countries, progress = progress, contentLoaded = true).leaveSplashIfReady() }
         }
+        viewModelScope.launch { unauthorized.collect { _state.update { it.copy(home = null) } } }
         refreshHome()
         viewModelScope.launch {
             val world = withContext(Dispatchers.Default) {
@@ -282,12 +279,15 @@ class AppViewModel(
         }
     }
 
-    /** Loads the home payload; on failure (nothing cached) the map falls back to the game rules. */
+    private var loadingHome: Job? = null
+
+    /** Loads the home payload; on failure (nothing cached) the map shows the retry screen. */
     fun refreshHome() {
-        viewModelScope.launch {
+        loadingHome?.cancel()
+        loadingHome = viewModelScope.launch {
             val loaded = homeRepository.load()
-            if (loaded is Loaded.Failed) println("Mikhuy: home not loaded (${loaded.error}); using the game rules")
-            _state.update { it.copy(home = loaded.valueOrNull ?: it.home, homeLoaded = true).leaveSplashIfReady() }
+            if (loaded is Loaded.Failed) println("Mikhuy: home not loaded (${loaded.error})")
+            _state.update { it.copy(home = loaded.valueOrNull, homeLoaded = true).leaveSplashIfReady() }
         }
     }
 

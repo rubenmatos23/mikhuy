@@ -22,6 +22,9 @@ data class CachedJson(val json: String, val savedAt: Instant)
 interface JsonCache {
     suspend fun read(path: String): CachedJson?
     suspend fun write(path: String, json: String)
+
+    /** Deletes the copies of all endpoints. */
+    suspend fun clear()
 }
 
 class InMemoryJsonCache(private val clock: Clock = Clock.System) : JsonCache {
@@ -30,6 +33,7 @@ class InMemoryJsonCache(private val clock: Clock = Clock.System) : JsonCache {
     override suspend fun write(path: String, json: String) {
         entries[path] = CachedJson(json, clock.now())
     }
+    override suspend fun clear() = entries.clear()
 }
 
 /**
@@ -61,5 +65,13 @@ class FileJsonCache(
         val temp = Path(dir, fileName(path) + ".tmp")
         fs.sink(temp).buffered().use { it.writeString("${clock.now().toEpochMilliseconds()}\n$json") }
         fs.atomicMove(temp, file)
+    }
+
+    override suspend fun clear() = withContext(Dispatchers.Default) {
+        val folder = Path(dir)
+        if (!fs.exists(folder)) return@withContext
+        fs.list(folder)
+            .filter { it.name.endsWith(".json") || it.name.endsWith(".json.tmp") }
+            .forEach { fs.delete(it, mustExist = false) }
     }
 }

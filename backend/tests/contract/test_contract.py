@@ -1,6 +1,8 @@
 from datetime import UTC, date, datetime
 
 import pytest
+from rest_framework.authtoken.models import Token
+from rest_framework.test import APIClient
 
 from accounts.models import Player, PublicIdCounter, SocialIdentity
 from game import services
@@ -172,3 +174,22 @@ def test_new_player_gets_the_same_keys(db, client_for):
     assert payload["stats"]["averageScore"] is None
     assert payload["stats"]["bestScore"] is None
     assert payload["profile"]["signInProvider"] is None
+
+
+def test_new_player_settings_sections_match_the_contract(db, client_for):
+    """No Preferences or Streak rows: defaults of the contract's types, nulls where allowed."""
+    api = client_for(Player.objects.create(username="fresh"))
+    payload, example = api.get("/api/v1/settings").json(), golden("settings.json")
+    for section in ["passport", "preferences", "account"]:
+        assert_same_shape(payload[section], example[section], f"$.{section}")
+    assert payload["preferences"]["diet"] == []
+    assert payload["profile"]["avatarUrl"] is None
+    assert payload["profile"]["homeCountry"] is None
+    assert payload["stats"]["streakWeeks"] == 0
+
+
+def test_settings_with_the_apps_bearer_header(api, player):
+    """The app sends `Authorization: Bearer <token>`; staging once refused it with a 401."""
+    client = APIClient()
+    client.credentials(HTTP_AUTHORIZATION=f"Bearer {Token.objects.get(user=player).key}")
+    assert_matches_contract(client.get("/api/v1/settings"), "settings.json")

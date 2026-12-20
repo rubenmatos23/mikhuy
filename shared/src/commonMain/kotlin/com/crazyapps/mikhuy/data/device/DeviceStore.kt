@@ -43,10 +43,21 @@ class DeviceStore(private val settings: Settings) {
         return next
     }
 
+    /**
+     * Debug builds only: API token pasted in Settings → Developer; wins over the build's token.
+     * Null when not set. Only read when `AppConfig.debugTools` is on.
+     */
+    var debugApiToken: String?
+        get() = settings.getStringOrNull(DEBUG_API_TOKEN)
+        set(value) {
+            if (value.isNullOrBlank()) settings.remove(DEBUG_API_TOKEN) else settings.putString(DEBUG_API_TOKEN, value)
+        }
+
     private companion object {
         const val LAST_CONTINENT = "passport.lastContinent"
         const val COOKING_REMINDERS = "prefs.pending.cookingReminders"
         const val LOCAL_PENDING_REVIEW = "local.pendingReview"
+        const val DEBUG_API_TOKEN = "debug.apiToken"
         const val LOCAL_ID_COUNTER = "local.idCounter"
     }
 }

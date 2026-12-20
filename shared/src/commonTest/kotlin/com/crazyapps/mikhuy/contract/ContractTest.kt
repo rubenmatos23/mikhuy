@@ -97,6 +97,39 @@ class ContractTest {
         assertEquals(4, settings.preferences.defaultServings)
     }
 
+    /** What the backend answers for a player who just signed up (captured from a local run). */
+    private val newPlayerSettings = """
+        {"version":1,"profile":{"id":"u_0003","displayName":"","email":null,"avatarUrl":null,"signInProvider":null,
+        "memberSince":"2026-12-20","homeCountry":null},"stats":{"level":1,"xp":0,"dishesCooked":0,"averageScore":null,
+        "bestScore":null,"countriesStarted":0,"streakWeeks":0},"passport":{"conquered":0,"total":6,"dishesCooked":0},
+        "preferences":{"language":"en","units":"metric","defaultServings":4,"diet":[],"cookingReminders":true},
+        "account":{"profileVisibility":"private","plan":"free"}}
+    """.trimIndent()
+
+    @Test
+    fun settingsOfANewPlayerParseStrictlyWithItsNulls() {
+        val settings = StrictApiJson.decodeFromString<SettingsDto>(newPlayerSettings).toDomain()
+        assertNull(settings.profile.email)
+        assertNull(settings.profile.signInProvider)
+        assertNull(settings.profile.homeCountry)
+        assertNull(settings.stats.averageScore)
+        assertNull(settings.stats.bestScore)
+        assertEquals(emptyList(), settings.preferences.diet)
+        assertEquals(LocalDate(2026, 12, 20), settings.profile.memberSince)
+    }
+
+    @Test
+    fun settingsCarryHomeCountryAvatarAndDietWhenSet() {
+        val json = golden("settings.json")
+            .replace("\"avatarUrl\": null", "\"avatarUrl\": \"https://example.test/a.png\"")
+            .replace("\"homeCountry\": null", "\"homeCountry\": \"PER\"")
+            .replace("\"diet\": []", "\"diet\": [\"vegetarian\", \"no-nuts\"]")
+        val profile = StrictApiJson.decodeFromString<SettingsDto>(json).toDomain()
+        assertEquals("https://example.test/a.png", profile.profile.avatarUrl)
+        assertEquals("PER", profile.profile.homeCountry)
+        assertEquals(listOf("vegetarian", "no-nuts"), profile.preferences.diet)
+    }
+
     @Test
     fun passportKeepsTheContinentOrder() {
         val passport = ApiJson.decodeFromString<PassportDto>(golden("passport.json")).toDomain()

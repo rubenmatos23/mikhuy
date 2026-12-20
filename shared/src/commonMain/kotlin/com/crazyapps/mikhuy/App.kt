@@ -10,10 +10,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import com.crazyapps.mikhuy.config.AppPlatform
 import com.crazyapps.mikhuy.di.AppContainer
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.crazyapps.mikhuy.ui.AppUiState
@@ -34,6 +40,8 @@ import com.crazyapps.mikhuy.ui.passport.PassportScreen
 import com.crazyapps.mikhuy.ui.passport.PassportViewModel
 import com.crazyapps.mikhuy.ui.passport.fallbackName
 import com.crazyapps.mikhuy.ui.score.ScoreLowDialog
+import com.crazyapps.mikhuy.ui.settings.DeveloperOptions
+import com.crazyapps.mikhuy.ui.settings.LoadFailed
 import com.crazyapps.mikhuy.ui.settings.SettingsScreen
 import com.crazyapps.mikhuy.ui.settings.SettingsViewModel
 import com.crazyapps.mikhuy.ui.splash.SplashScreen
@@ -42,8 +50,29 @@ import com.crazyapps.mikhuy.ui.theme.MikhuyTheme
 @Composable
 fun App(platform: AppPlatform) {
     MikhuyTheme {
-        val container = remember(platform) { AppContainer(platform) }
-        val viewModel = viewModel {
+        // Debug builds: a new token in Settings starts again with a new container and view models.
+        var session by rememberSaveable { mutableIntStateOf(0) }
+        val scope = rememberCoroutineScope()
+        key(session) {
+            // Kept like the view models, so all of them share one container when the activity is recreated.
+            val container = viewModel(key = "container-$session") { ContainerHolder(AppContainer(platform)) }.container
+            AppSession(container, session, onChangeToken = { token ->
+                scope.launch {
+                    container.changeDebugToken(token)
+                    session++
+                }
+            })
+        }
+    }
+}
+
+private class ContainerHolder(val container: AppContainer) : ViewModel()
+
+/** The app on one [container]; [session] keeps its view models apart from those of earlier tokens. */
+@Composable
+private fun AppSession(container: AppContainer, session: Int, onChangeToken: (String?) -> Unit) {
+    Box {
+        val viewModel = viewModel(key = "app-$session") {
             AppViewModel(
                 repository = container.game,
                 homeRepository = container.home,
@@ -51,6 +80,7 @@ fun App(platform: AppPlatform) {
                 attempts = container.attempts,
                 reviews = container.review,
                 sampleScoring = container.config.debugTools && container.localSimulation != null,
+                unauthorized = container.unauthorized,
             )
         }
         val state by viewModel.state.collectAsStateWithLifecycle()
@@ -67,14 +97,21 @@ fun App(platform: AppPlatform) {
             if (splash) {
                 SplashScreen(onFinished = viewModel::onSplashAnimationDone)
             } else {
-                MainContent(state, viewModel, camera, container)
+                MainContent(state, viewModel, camera, container, session, onChangeToken)
             }
         }
     }
 }
 
 @Composable
-private fun MainContent(state: AppUiState, viewModel: AppViewModel, camera: MapCameraState, container: AppContainer) {
+private fun MainContent(
+    state: AppUiState,
+    viewModel: AppViewModel,
+    camera: MapCameraState,
+    container: AppContainer,
+    session: Int,
+    onChangeToken: (String?) -> Unit,
+) {
     val world = state.world ?: return
     // v3: the stats top bar and the bottom bar appear only on the map; every other screen is full screen.
     AnimatedContent(
@@ -86,9 +123,9 @@ private fun MainContent(state: AppUiState, viewModel: AppViewModel, camera: MapC
         when (screen) {
             is Screen.Cooking -> CookingContent(state, viewModel)
             is Screen.DishDetail -> DishDetailContent(screen, state, viewModel)
-            Screen.Settings -> SettingsContent(container, viewModel)
-            is Screen.Passport -> PassportContent(screen, container, viewModel)
-            is Screen.PassportCountry -> PassportCountryContent(screen, container, viewModel)
+            Screen.Settings -> SettingsContent(container, viewModel, session, onChangeToken)
+            is Screen.Passport -> PassportContent(screen, passportViewModel(container, session), viewModel)
+            is Screen.PassportCountry -> PassportCountryContent(screen, passportViewModel(container, session), viewModel)
             else -> MapContent(state, viewModel, camera, world)
         }
     }
@@ -157,8 +194,13 @@ private fun DishDetailContent(screen: Screen.DishDetail, state: AppUiState, view
 }
 
 @Composable
-private fun SettingsContent(container: AppContainer, appViewModel: AppViewModel) {
-    val settings = viewModel { SettingsViewModel(container.settings, container.deviceStore) }
+private fun SettingsContent(
+    container: AppContainer,
+    appViewModel: AppViewModel,
+    session: Int,
+    onChangeToken: (String?) -> Unit,
+) {
+    val settings = viewModel(key = "settings-$session") { SettingsViewModel(container.settings, container.deviceStore) }
     // Reload on every visit, so the stats are current.
     LaunchedEffect(Unit) { settings.load() }
     val state by settings.state.collectAsStateWithLifecycle()
@@ -169,16 +211,25 @@ private fun SettingsContent(container: AppContainer, appViewModel: AppViewModel)
         onRetry = settings::load,
         onOpenPassport = appViewModel::openPassport,
         onCookingRemindersChange = settings::setCookingReminders,
+        developer = if (container.config.debugTools) {
+            DeveloperOptions(
+                tokenDescription = container.tokenDescription,
+                canClear = container.hasPastedToken,
+                onSaveToken = onChangeToken,
+                onClearToken = { onChangeToken(null) },
+            )
+        } else {
+            null
+        },
     )
 }
 
 @Composable
-private fun passportViewModel(container: AppContainer): PassportViewModel =
-    viewModel { PassportViewModel(container.passport, container.passportCountry) }
+private fun passportViewModel(container: AppContainer, session: Int): PassportViewModel =
+    viewModel(key = "passport-$session") { PassportViewModel(container.passport, container.passportCountry) }
 
 @Composable
-private fun PassportContent(screen: Screen.Passport, container: AppContainer, appViewModel: AppViewModel) {
-    val passport = passportViewModel(container)
+private fun PassportContent(screen: Screen.Passport, passport: PassportViewModel, appViewModel: AppViewModel) {
     LaunchedEffect(Unit) { passport.loadPassport() }
     val state by passport.passport.collectAsStateWithLifecycle()
     PassportScreen(
@@ -192,8 +243,7 @@ private fun PassportContent(screen: Screen.Passport, container: AppContainer, ap
 }
 
 @Composable
-private fun PassportCountryContent(screen: Screen.PassportCountry, container: AppContainer, appViewModel: AppViewModel) {
-    val passport = passportViewModel(container)
+private fun PassportCountryContent(screen: Screen.PassportCountry, passport: PassportViewModel, appViewModel: AppViewModel) {
     LaunchedEffect(screen.code) { passport.loadCountry(screen.code) }
     val countries by passport.countries.collectAsStateWithLifecycle()
     val summary by passport.passport.collectAsStateWithLifecycle()
@@ -212,7 +262,9 @@ private fun PassportCountryContent(screen: Screen.PassportCountry, container: Ap
 @Composable
 private fun MapContent(state: AppUiState, viewModel: AppViewModel, camera: MapCameraState, world: WorldMap) {
     AppShell(stats = state.topBarStats, onSettingsClick = viewModel::onSettingsClick) {
-        Box(Modifier.fillMaxSize()) {
+        // No home data: the same retry screen as settings, never country states from another source.
+        if (state.home == null) LoadFailed(viewModel::refreshHome, Modifier.fillMaxSize())
+        else Box(Modifier.fillMaxSize()) {
             WorldMapScreen(
                 state = state,
                 world = world,

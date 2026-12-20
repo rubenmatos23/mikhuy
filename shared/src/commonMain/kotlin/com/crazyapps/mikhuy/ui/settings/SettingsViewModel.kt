@@ -6,6 +6,7 @@ import com.crazyapps.mikhuy.data.Loaded
 import com.crazyapps.mikhuy.data.device.DeviceStore
 import com.crazyapps.mikhuy.data.repo.SettingsRepository
 import com.crazyapps.mikhuy.model.SettingsData
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -28,11 +29,14 @@ class SettingsViewModel(
     private val _state = MutableStateFlow<SettingsUiState>(SettingsUiState.Loading)
     val state: StateFlow<SettingsUiState> = _state.asStateFlow()
 
+    private var loading: Job? = null
+
     /** Called each time the screen opens, so it shows the latest stats. */
     fun load() {
-        viewModelScope.launch {
+        loading?.cancel()
+        loading = viewModelScope.launch {
             _state.value = when (val loaded = repository.load()) {
-                is Loaded.Failed -> if (_state.value is SettingsUiState.Ready) _state.value else SettingsUiState.Failed
+                is Loaded.Failed -> SettingsUiState.Failed
                 else -> SettingsUiState.Ready(withLocalChanges(loaded.valueOrNull!!))
             }
         }

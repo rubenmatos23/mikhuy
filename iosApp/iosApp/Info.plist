@@ -2,6 +2,13 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<!-- Backend settings from Configuration/Config.xcconfig (Debug only; empty in Release). -->
+	<key>MikhuyDataMode</key>
+	<string>$(MIKHUY_DATA_MODE)</string>
+	<key>MikhuyApiBaseUrl</key>
+	<string>$(MIKHUY_API_BASE_URL)</string>
+	<key>MikhuyApiToken</key>
+	<string>$(MIKHUY_API_TOKEN)</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<!-- Landscape only, on iPhone and iPad. -->

@@ -10,8 +10,9 @@ import platform.Foundation.NSUserDefaults
 import platform.Foundation.NSUserDomainMask
 
 /**
- * Data settings come from Info.plist keys (all optional):
- * `MikhuyDataMode` ("local" or "remote") and `MikhuyApiBaseUrl`.
+ * Data settings come from Info.plist keys (all optional), filled from iosApp/Configuration:
+ * `MikhuyDataMode` ("local" or "remote"; empty: remote when a token is set), `MikhuyApiBaseUrl`
+ * and `MikhuyApiToken` (Debug only, from the gitignored Secrets.xcconfig).
  */
 @OptIn(ExperimentalNativeApi::class)
 fun iosPlatform(): AppPlatform {
@@ -19,10 +20,12 @@ fun iosPlatform(): AppPlatform {
     fun info(key: String): String? = bundle.objectForInfoDictionaryKey(key) as? String
     val version = info("CFBundleShortVersionString") ?: "0"
     val caches = NSSearchPathForDirectoriesInDomains(NSCachesDirectory, NSUserDomainMask, true).firstOrNull() as? String ?: ""
+    val apiToken = info("MikhuyApiToken").orEmpty().trim()
     return AppPlatform(
         config = AppConfig(
             dataMode = DataMode.parse(info("MikhuyDataMode")),
             apiBaseUrl = info("MikhuyApiBaseUrl").orEmpty(),
+            apiToken = apiToken,
             userAgent = "Mikhuy/$version (iOS)",
             appVersion = version,
             debugTools = Platform.isDebugBinary,

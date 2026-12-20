@@ -12,24 +12,43 @@ enum class DataMode {
     ;
 
     companion object {
-        /** "remote" (any case) gives [Remote]; anything else [Local]. */
-        fun parse(text: String?): DataMode = if (text.equals("remote", ignoreCase = true)) Remote else Local
+        /** "remote" (any case) gives [Remote], empty gives null (not set); anything else [Local]. */
+        fun parse(text: String?): DataMode? = when {
+            text.isNullOrBlank() -> null
+            text.trim().equals("remote", ignoreCase = true) -> Remote
+            else -> Local
+        }
+
+        /**
+         * The mode an app shell asked for. When none is set, an API token (from the build or pasted
+         * in Settings) means the developer wants the backend ([Remote]); otherwise [Local].
+         */
+        fun resolve(setting: DataMode?, apiToken: String): DataMode =
+            setting ?: if (apiToken.isNotBlank()) Remote else Local
     }
 }
 
 /** Set by each app shell: Android from BuildConfig (local.properties), iOS from Info.plist. */
 data class AppConfig(
-    val dataMode: DataMode = DataMode.Local,
+    /** Null when not set: see [DataMode.resolve]. */
+    val dataMode: DataMode? = null,
     val apiBaseUrl: String = "",
+    /**
+     * Debug builds only: a fixed backend API token (Android: local.properties `mikhuy.apiToken`;
+     * iOS: Info.plist `MikhuyApiToken` from the gitignored Secrets.xcconfig). Empty means no token.
+     * Replaced by Google / Apple sign-in later.
+     */
+    val apiToken: String = "",
     val userAgent: String = "Mikhuy",
     /** Shown in Settings → About. */
     val appVersion: String = "",
     /** Debug builds: developer entries such as a sample score from "Take photo". */
     val debugTools: Boolean = false,
 ) {
-    /** Remote without a base URL cannot work: it falls back to local data. */
-    val effectiveDataMode: DataMode
-        get() = if (dataMode == DataMode.Remote && apiBaseUrl.isBlank()) DataMode.Local else dataMode
+    /** Keeps the token out of logs. */
+    override fun toString(): String =
+        "AppConfig(dataMode=$dataMode, apiBaseUrl=$apiBaseUrl, apiToken=${if (apiToken.isBlank()) "none" else "set"}, " +
+            "userAgent=$userAgent, appVersion=$appVersion, debugTools=$debugTools)"
 }
 
 /** What the shared code needs from the platform. */

@@ -27,6 +27,7 @@ uv run manage.py runserver
 - **Admin:** `manage.py createsuperuser`, then http://localhost:8000/admin/. Manual reviews are under Game.
 - **Swagger:** http://localhost:8000/api/docs/ . Press Authorize and enter `Token <the printed token>`. ReDoc is at `/api/redoc/`, the schema at `/api/schema/`.
 - **Token for another player:** `manage.py drf_create_token <username>`.
+- **Auth header:** `Authorization: Token <token>` or `Authorization: Bearer <token>` (what the app sends). For a debug app build, put the token in `local.properties` (`mikhuy.apiToken=<token>`) or in `iosApp/Configuration/Secrets.xcconfig`.
 
 ```sh
 curl -H "Authorization: Token <token>" -H "X-Time-Zone: America/Lima" http://localhost:8000/api/v1/home

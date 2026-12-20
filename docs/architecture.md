@@ -82,13 +82,14 @@ interface JsonSource { suspend fun get(path: String): String }         // "home"
 
 class LocalJsonSource(read: suspend (String) -> String) : JsonSource     // composeResources/files/api/<path>.json
 class RemoteJsonSource(client: HttpClient, baseUrl: String) : JsonSource // GET <baseUrl>/<path>
-interface JsonCache { suspend fun read(path: String): CachedJson?; suspend fun write(path: String, json: String) }
+interface JsonCache { suspend fun read(path: String): CachedJson?; suspend fun write(path: String, json: String); suspend fun clear() }
 ```
 
 `AppConfig.dataMode` decides, once at start-up:
 
 - **`Local`** (default until the backend exists): `LocalJsonSource` only. No cache, no network.
-- **`Remote`**: `RemoteJsonSource`. On success the raw JSON is parsed, then written to `JsonCache`. On failure (no network, timeout, 5xx, unparseable body) the repository reads the last cached copy for that path. No cache either → error.
+- **`Remote`**: `RemoteJsonSource`. On success the raw JSON is parsed, then written to `JsonCache`. On failure (no network, timeout, 5xx, unparseable body) the repository reads the last cached copy for that path. No cache either → error. The bundled sample JSON is never read in this mode.
+- **401**: never falls back. `HttpClientFactory` reports every 401 (GET or POST) to `AppContainer`, which deletes the cached answers of all endpoints and drops the home data in memory. Device-only state (1.9) is kept.
 
 The cache stores **raw JSON**, not DTOs, so a cached copy is re-parsed by the current app version and survives app updates. One file per path under the app's cache directory (`expect fun cacheDir()`), written atomically (temp file + rename).
 
@@ -108,7 +109,7 @@ In `Local` mode the POSTs are simulated by `LocalAttemptsSource` / `LocalReviewS
 
 **Freshness:** each screen loads its endpoint when it opens (map: on start and when returning from a score). After a successful `POST /attempts` or review request, the ViewModel reloads home. No background sync in the MVP.
 
-**Offline UI:** `Stale` data is shown as normal (a small "offline" hint is not designed: stub). `Failed` with nothing cached shows a minimal retry state (not designed: stub, plain text + Retry).
+**Offline UI:** `Stale` data is shown as normal (a small "offline" hint is not designed: stub). `Failed` (nothing cached, or a 401) shows a minimal retry state on the map, settings and passport screens, also when older data was on screen (not designed: stub, plain text + Retry). The map then draws no country states and the top bar no stats; the settings button stays.
 
 ### 1.6 Ktor client
 
@@ -117,20 +118,25 @@ In `Local` mode the POSTs are simulated by `LocalAttemptsSource` / `LocalReviewS
 - Tests use Ktor `MockEngine`: success, 5xx, timeout, malformed JSON, 409.
 
 **Base URL:** `AppConfig(dataMode, apiBaseUrl)` is created by each app shell and passed into the shared `App()`.
-- Android: `BuildConfig.API_BASE_URL` and `BuildConfig.DATA_MODE`, read from `local.properties` (`mikhuy.apiBaseUrl`, `mikhuy.dataMode`) with defaults `Local` / empty.
-- iOS: keys `MikhuyApiBaseUrl` and `MikhuyDataMode` in `Info.plist`, passed from `MainViewController`.
-- `Remote` with an empty base URL falls back to `Local` and logs a warning.
+- Android: `BuildConfig.API_BASE_URL`, `BuildConfig.DATA_MODE` and `BuildConfig.API_TOKEN`, read from `local.properties` (`mikhuy.apiBaseUrl`, `mikhuy.dataMode`, `mikhuy.apiToken`). Debug builds default the base URL to staging (`https://mikhuy-staging.onrender.com/api/v1/`); the token exists in debug builds only.
+- iOS: keys `MikhuyApiBaseUrl`, `MikhuyDataMode` and `MikhuyApiToken` in `Info.plist`, filled from `iosApp/Configuration/Config.xcconfig` for the Debug configuration only. The token goes in `Secrets.xcconfig` (gitignored; copy `Secrets.example.xcconfig`).
+- No data mode set: `Remote` when a token is configured, otherwise `Local` (`DataMode.resolve`). Builds without a token (release, CI tester builds) stay on local data.
+- `Remote` with an empty base URL stays `Remote`: a warning is logged and every request fails.
+- Debug builds: Settings → Developer stores a pasted token on the device (`debug.apiToken`), which wins over the build's token. Saving or clearing it deletes the API cache and starts the app again with a new `AppContainer`. Release builds neither show nor read it.
+- A leading `Token ` or `Bearer ` in a configured or pasted token is removed (`normalizeApiToken`).
+- Debug builds log under `MikhuyHttp` whether a token is set; the log shows `Authorization: Bearer ****<last 4>`.
 
 ### 1.7 Where the login token goes (later)
 
 ```kotlin
-interface AuthTokens {                                  // NoAuthTokens today
+interface AuthTokens {                                  // NoAuthTokens, or StaticAuthTokens(debug token)
     suspend fun current(): BearerTokens?
     suspend fun refresh(): BearerTokens?                // null → signed out
 }
 ```
 
-`HttpClientFactory` installs Ktor's `Auth { bearer { loadTokens { tokens.current() }; refreshTokens { tokens.refresh() } } }`. That is the only place requests learn about the token: repositories and sources do not change when login arrives. Tokens will be stored in platform secure storage (Android Keystore-backed storage, iOS Keychain) behind `expect`/`actual`. A 401 after a failed refresh becomes `DataError.Unauthorized`, which the app will route to sign-in (not designed).
+`HttpClientFactory` installs Ktor's `Auth { bearer { sendWithoutRequest { true }; loadTokens { tokens.current() }; refreshTokens { tokens.refresh() } } }`, so the token goes on every request this client makes. Use the client for the API only, never for photos or other hosts.
+Until sign-in exists, debug builds can set a fixed backend token (1.6): `AppContainer` then uses `StaticAuthTokens`, whose refresh returns null. The backend accepts `Authorization: Bearer <token>` as well as `Token <token>`, so the app's header stays the same when JWT sign-in replaces these tokens. That is the only place requests learn about the token: repositories and sources do not change when login arrives. Tokens will be stored in platform secure storage (Android Keystore-backed storage, iOS Keychain) behind `expect`/`actual`. A 401 after a failed refresh becomes `DataError.Unauthorized`, which the app will route to sign-in (not designed).
 
 ### 1.8 Dependency injection
 

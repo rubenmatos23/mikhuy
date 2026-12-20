@@ -4,8 +4,14 @@ import com.crazyapps.mikhuy.config.AppPlatform
 import com.crazyapps.mikhuy.config.DataMode
 import com.crazyapps.mikhuy.data.GameRepository
 import com.crazyapps.mikhuy.data.SampleGameRepository
+import com.crazyapps.mikhuy.data.api.ApiLogger
+import com.crazyapps.mikhuy.data.api.AuthTokens
 import com.crazyapps.mikhuy.data.api.HttpClientFactory
 import com.crazyapps.mikhuy.data.api.NoAuthTokens
+import com.crazyapps.mikhuy.data.api.StaticAuthTokens
+import com.crazyapps.mikhuy.data.api.maskedToken
+import com.crazyapps.mikhuy.data.api.normalizeApiToken
+import com.crazyapps.mikhuy.data.api.platformApiLogger
 import com.crazyapps.mikhuy.data.device.DeviceStore
 import com.crazyapps.mikhuy.data.repo.AttemptsRepository
 import com.crazyapps.mikhuy.data.repo.HomeRepository
@@ -22,10 +28,15 @@ import com.crazyapps.mikhuy.data.source.RemoteJsonSource
 import com.crazyapps.mikhuy.data.source.RemoteReviewSource
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.io.IOException
 
 /**
  * Composition root: builds every repository once (docs/architecture.md, section 1.8).
- * [engine], [localRead] and [game] are for tests.
+ * [engine], [localRead], [game] and [apiLogger] are for tests.
  */
 class AppContainer(
     platform: AppPlatform,
@@ -33,19 +44,58 @@ class AppContainer(
     localRead: suspend (file: String) -> String = LocalJsonSource.bundledRead,
     /** Recipe content (bundled for now; later `GET /countries`). */
     val game: GameRepository = SampleGameRepository(),
+    /** HTTP traffic and data errors, debug builds only; release builds log nothing. */
+    val apiLogger: ApiLogger? = if (platform.config.debugTools) platformApiLogger() else null,
 ) {
     val config = platform.config
-    val dataMode: DataMode = config.effectiveDataMode
-
     val deviceStore = DeviceStore(platform.settings)
 
-    private val http: HttpClient by lazy {
-        HttpClientFactory.create(config.apiBaseUrl, config.userAgent, NoAuthTokens, engine)
+    /** Token pasted in Settings → Developer. Release builds never read it. */
+    private val pastedToken: String =
+        if (config.debugTools) normalizeApiToken(deviceStore.debugApiToken.orEmpty()) else ""
+    private val apiToken: String = pastedToken.ifEmpty { normalizeApiToken(config.apiToken) }
+
+    /** The debug API token when one is configured (docs/architecture.md, section 1.7). */
+    val authTokens: AuthTokens = if (apiToken.isNotEmpty()) StaticAuthTokens(apiToken) else NoAuthTokens
+
+    /** Which token is used, without showing it: for the log and Settings → Developer. */
+    val tokenDescription: String = when {
+        pastedToken.isNotEmpty() -> "${maskedToken(apiToken)}, pasted on this device"
+        apiToken.isNotEmpty() -> "${maskedToken(apiToken)}, from the build"
+        else -> "none"
     }
 
+    /** A pasted token is in use, so it can be cleared. */
+    val hasPastedToken: Boolean get() = pastedToken.isNotEmpty()
+
+    val dataMode: DataMode = DataMode.resolve(config.dataMode, apiToken)
+
+    private val cache = FileJsonCache(platform.cacheDir)
+
+    private val _unauthorized = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    /** Emits on every 401, after the cached API answers were deleted. */
+    val unauthorized: SharedFlow<Unit> = _unauthorized.asSharedFlow()
+
+    private val lazyHttp = lazy {
+        HttpClientFactory.create(
+            // Never sample data in remote mode: without a URL (".invalid" never resolves) requests fail.
+            baseUrl = config.apiBaseUrl.ifBlank { "https://no-api-base-url.invalid" },
+            userAgent = config.userAgent,
+            tokens = authTokens,
+            engine = engine,
+            logger = apiLogger,
+            onUnauthorized = {
+                clearCache()
+                _unauthorized.tryEmit(Unit)
+            },
+        )
+    }
+    private val http: HttpClient by lazyHttp
+
     private val loader: EndpointLoader = when (dataMode) {
-        DataMode.Local -> EndpointLoader(LocalJsonSource(localRead))
-        DataMode.Remote -> EndpointLoader(RemoteJsonSource(http), FileJsonCache(platform.cacheDir))
+        DataMode.Local -> EndpointLoader(LocalJsonSource(localRead), logger = apiLogger)
+        DataMode.Remote -> EndpointLoader(RemoteJsonSource(http), cache, apiLogger)
     }
 
     /** Local stand-in for scoring and reviews; null in remote mode. */
@@ -63,13 +113,34 @@ class AppContainer(
     val settings = SettingsRepository(loader)
     val passport = PassportRepository(loader)
     val passportCountry = PassportCountryRepository(loader)
-    val attempts = AttemptsRepository(localSimulation ?: RemoteAttemptsSource(http))
-    val review = ReviewRepository(localSimulation ?: RemoteReviewSource(http))
+    val attempts = AttemptsRepository(localSimulation ?: RemoteAttemptsSource(http), apiLogger)
+    val review = ReviewRepository(localSimulation ?: RemoteReviewSource(http), apiLogger)
 
     init {
-        if (config.dataMode == DataMode.Remote && dataMode == DataMode.Local) {
-            println("Mikhuy: remote data mode without an API base URL; using local sample data.")
+        apiLogger?.log("API token: $tokenDescription; data mode: $dataMode")
+        if (dataMode == DataMode.Remote && config.apiBaseUrl.isBlank()) {
+            println("Mikhuy: remote data mode without an API base URL; every request will fail.")
         }
+    }
+
+    private suspend fun clearCache() {
+        try {
+            cache.clear()
+        } catch (e: IOException) {
+            apiLogger?.log("Could not delete the cached API answers: ${e.message}")
+        }
+    }
+
+    /**
+     * Debug builds only: stores the token pasted in Settings ([text]; null or blank goes back to the
+     * build's token). Build a new container afterwards: this one stops its requests, and the cached
+     * answers are deleted because they may belong to another player.
+     */
+    suspend fun changeDebugToken(text: String?) {
+        if (!config.debugTools) return
+        deviceStore.debugApiToken = text?.let(::normalizeApiToken)
+        if (lazyHttp.isInitialized()) http.cancel()
+        clearCache()
     }
 
     companion object {

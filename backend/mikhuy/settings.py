@@ -54,7 +54,29 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "api.middleware.TimeZoneMiddleware",
+    "api.middleware.RequestLogMiddleware",
 ]
+
+# Everything goes to stdout, which Render keeps, also with DEBUG=False: request errors with their
+# tracebacks (django.request), one line per API request (mikhuy.requests) and our own apps.
+# The loggers propagate to the root handler; root itself stays at WARNING for libraries.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {"plain": {"format": "%(asctime)s %(levelname)s %(name)s: %(message)s"}},
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "stream": "ext://sys.stdout",
+            "formatter": "plain",
+        }
+    },
+    "root": {"handlers": ["console"], "level": "WARNING"},
+    "loggers": {
+        "django.request": {"level": "ERROR"},
+        **{name: {"level": "INFO"} for name in ["mikhuy", "accounts", "api", "content", "game"]},
+    },
+}
 
 ROOT_URLCONF = "mikhuy.urls"
 WSGI_APPLICATION = "mikhuy.wsgi.application"
@@ -104,7 +126,11 @@ STORAGES = {
 }
 
 REST_FRAMEWORK = {
-    "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.TokenAuthentication"],
+    # "Authorization: Bearer <token>" (the app) and "Token <token>" (curl, Swagger).
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "api.authentication.BearerTokenAuthentication",
+        "rest_framework.authentication.TokenAuthentication",
+    ],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",

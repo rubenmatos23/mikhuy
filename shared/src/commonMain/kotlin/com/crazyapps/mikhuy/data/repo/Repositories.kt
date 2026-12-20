@@ -3,6 +3,7 @@ package com.crazyapps.mikhuy.data.repo
 import com.crazyapps.mikhuy.data.DataError
 import com.crazyapps.mikhuy.data.Loaded
 import com.crazyapps.mikhuy.data.api.ApiJson
+import com.crazyapps.mikhuy.data.api.ApiLogger
 import com.crazyapps.mikhuy.data.api.dto.HomeDto
 import com.crazyapps.mikhuy.data.api.dto.PassportCountryDto
 import com.crazyapps.mikhuy.data.api.dto.PassportDto
@@ -69,14 +70,14 @@ class PassportCountryRepository(private val loader: EndpointLoader) {
 }
 
 /** `POST /attempts`. No cache fallback: a score cannot come from a cached copy. */
-class AttemptsRepository(private val source: AttemptsSource) {
+class AttemptsRepository(private val source: AttemptsSource, private val logger: ApiLogger? = null) {
     suspend fun submit(dishId: DishId, photo: ByteArray): Loaded<AttemptResult> =
-        loading { source.submit(dishId, photo).toDomain() }
+        loading("POST attempts ($dishId)", logger) { source.submit(dishId, photo).toDomain() }
 }
 
 /** `POST /attempts/{attemptId}/review`. */
-class ReviewRepository(private val source: ReviewSource) {
-    suspend fun request(attemptId: String): Loaded<ReviewOutcome> = loading {
+class ReviewRepository(private val source: ReviewSource, private val logger: ApiLogger? = null) {
+    suspend fun request(attemptId: String): Loaded<ReviewOutcome> = loading("POST attempts/$attemptId/review", logger) {
         when (val response = source.request(attemptId)) {
             is ReviewResponse.Created -> ReviewOutcome.Requested(response.body.reviewId)
             ReviewResponse.Conflict -> ReviewOutcome.AlreadyPending

@@ -5,3 +5,18 @@ PRODUCT_BUNDLE_IDENTIFIER=com.crazyapps.mikhuy$(TEAM_ID)
 
 CURRENT_PROJECT_VERSION=1
 MARKETING_VERSION=1.0
+
+// Backend for Debug builds (docs/architecture.md, sections 1.6 and 1.7). "//" starts a comment
+// in xcconfig files, so the URL is written "https:/$()/".
+MIKHUY_DEBUG_DATA_MODE =
+MIKHUY_DEBUG_API_BASE_URL = https:/$()/mikhuy-staging.onrender.com/api/v1/
+MIKHUY_DEBUG_API_TOKEN =
+
+// Developer overrides of the MIKHUY_DEBUG_* values, including the API token. Not committed;
+// copy Secrets.example.xcconfig to Secrets.xcconfig.
+#include? "Secrets.xcconfig"
+
+// Release builds get none of these: local sample data until sign-in exists.
+MIKHUY_DATA_MODE[config=Debug] = $(MIKHUY_DEBUG_DATA_MODE)
+MIKHUY_API_BASE_URL[config=Debug] = $(MIKHUY_DEBUG_API_BASE_URL)
+MIKHUY_API_TOKEN[config=Debug] = $(MIKHUY_DEBUG_API_TOKEN)

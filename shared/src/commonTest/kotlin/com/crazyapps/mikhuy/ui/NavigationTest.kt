@@ -11,6 +11,7 @@ import com.crazyapps.mikhuy.model.Country
 import com.crazyapps.mikhuy.model.CountryProgress
 import com.crazyapps.mikhuy.model.Home
 import com.crazyapps.mikhuy.model.PlayerLevel
+import com.crazyapps.mikhuy.model.PlayerProgress
 import com.crazyapps.mikhuy.model.Difficulty
 import com.crazyapps.mikhuy.model.Dish
 import com.crazyapps.mikhuy.model.DishSteps
@@ -37,6 +38,12 @@ class NavigationTest {
         homeLoaded = true,
         world = world,
         splashAnimationDone = true,
+        home = Home(
+            player = PlayerLevel(xp = 0, level = 1),
+            conquest = ConquestStats(conquered = 0, total = 5),
+            countries = listOf("PER", "MEX", "ITA", "CZE", "JPN")
+                .associateWith { CountryProgress(it, CountryState.NotStarted, 0, 5) },
+        ),
     )
 
     @Test
@@ -211,18 +218,23 @@ class NavigationTest {
     }
 
     @Test
-    fun withoutThePayloadTheRulesDecide() {
-        // onMap has no home and no progress: every country with recipes is not started.
-        assertEquals(CountryState.NotStarted, onMap.stateOf("PER"))
-        assertEquals(0, onMap.cookedCount(onMap.country("PER")!!))
-        assertEquals(ConquestStats(0, 5), onMap.topBarStats.conquest)
+    fun withoutThePayloadNothingIsDrawnFromAnotherSource() {
+        // Progress on the device (the sample) must not stand in for the missing payload.
+        val failed = onMap.selecting("PER")!!
+            .copy(home = null, progress = PlayerProgress(bestScores = (1..5).associate { "per-$it" to 90 }, chefXp = 95))
+        assertTrue(failed.countryStates().isEmpty())
+        assertEquals(CountryState.Locked, failed.stateOf("PER"))
+        assertEquals(0, failed.cookedCount(failed.country("PER")!!))
+        assertNull(failed.topBarStats)
+        assertFalse(failed.canGoBack(), "the retry screen hides the selection")
+        assertEquals(Screen.Settings, failed.openingSettings().screen, "settings stays reachable")
     }
 
     @Test
     fun cookedCountsAndTopBarComeFromThePayload() {
         assertEquals(3, withHome.cookedCount(withHome.country("MEX")!!))
         assertEquals(0, withHome.cookedCount(withHome.country("ITA")!!))
-        val stats = withHome.topBarStats
+        val stats = withHome.topBarStats!!
         assertEquals(ConquestStats(1, 30), stats.conquest)
         assertEquals(95, stats.chefXp)
         assertEquals(2, stats.chefLevel)

@@ -2,6 +2,7 @@ package com.crazyapps.mikhuy.ui.passport
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.crazyapps.mikhuy.data.DataError
 import com.crazyapps.mikhuy.data.Loaded
 import com.crazyapps.mikhuy.data.repo.PassportCountryRepository
 import com.crazyapps.mikhuy.data.repo.PassportRepository
@@ -40,21 +41,29 @@ class PassportViewModel(
     fun loadPassport() {
         viewModelScope.launch {
             val loaded = passportRepository.load()
-            _passport.value = loaded.valueOrNull?.let { LoadState.Ready(it) }
-                ?: (_passport.value as? LoadState.Ready) ?: LoadState.Failed
+            _passport.value = loaded.toLoadState()
+            forgetIfUnauthorized(loaded)
         }
     }
 
     fun loadCountry(code: CountryCode) {
         viewModelScope.launch {
             val loaded = countryRepository.load(code)
-            _countries.value += code to (
-                loaded.valueOrNull?.let { LoadState.Ready(it) }
-                    ?: (_countries.value[code] as? LoadState.Ready) ?: LoadState.Failed
-                )
+            _countries.value += code to loaded.toLoadState()
+            forgetIfUnauthorized(loaded)
             if (loaded is Loaded.Failed) println("Mikhuy: passport country $code not loaded (${loaded.error})")
         }
     }
+
+    /** After a 401 the other payloads in memory are old data too, like the deleted cache. */
+    private fun forgetIfUnauthorized(loaded: Loaded<*>) {
+        if ((loaded as? Loaded.Failed)?.error != DataError.Unauthorized) return
+        _passport.value = LoadState.Failed
+        _countries.value = _countries.value.mapValues { LoadState.Failed }
+    }
+
+    private fun <T : Any> Loaded<T>.toLoadState(): LoadState<T> =
+        valueOrNull?.let { LoadState.Ready(it) } ?: LoadState.Failed
 }
 
 /** English name of a continent, for when the passport payload is not at hand. */

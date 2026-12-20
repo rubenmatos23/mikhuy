@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -66,15 +67,23 @@ fun SettingsScreen(
     onOpenPassport: () -> Unit,
     onCookingRemindersChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    /** Debug builds only; null hides the section. */
+    developer: DeveloperOptions? = null,
 ) {
     val text = MikhuyTheme.text
-    Column(modifier.fillMaxSize().background(MikhuyColors.background)) {
+    Column(modifier.fillMaxSize().background(MikhuyColors.background).imePadding()) {
         ScreenHeader(onBack = onBack, backLabel = "Back to map") {
             Text("Settings", style = text.screenTitle, color = MikhuyColors.textPrimary)
         }
         when (state) {
             SettingsUiState.Loading -> Spacer(Modifier.weight(1f))
-            SettingsUiState.Failed -> LoadFailed(onRetry, Modifier.weight(1f))
+            // The token field stays reachable: a wrong token is a reason to be here.
+            SettingsUiState.Failed -> if (developer == null) LoadFailed(onRetry, Modifier.weight(1f)) else {
+                Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp)) {
+                    LoadFailed(onRetry, Modifier.padding(vertical = 32.dp))
+                    DeveloperSection(developer)
+                }
+            }
             is SettingsUiState.Ready -> Row(
                 Modifier.weight(1f).fillMaxWidth().padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -84,7 +93,7 @@ fun SettingsScreen(
                     StatTiles(state.data)
                     PassportCard(state.data, onOpenPassport, Modifier.weight(1f))
                 }
-                Sections(state.data, appVersion, onCookingRemindersChange, Modifier.weight(1f).fillMaxHeight())
+                Sections(state.data, appVersion, onCookingRemindersChange, developer, Modifier.weight(1f).fillMaxHeight())
             }
         }
     }
@@ -288,6 +297,7 @@ private fun Sections(
     data: SettingsData,
     appVersion: String,
     onCookingRemindersChange: (Boolean) -> Unit,
+    developer: DeveloperOptions?,
     modifier: Modifier,
 ) {
     val prefs = data.preferences
@@ -341,6 +351,7 @@ private fun Sections(
                 rows.forEach { SettingsRowView(it) }
             }
         }
+        developer?.let { DeveloperSection(it) }
     }
 }
 

@@ -1,5 +1,6 @@
 package com.crazyapps.mikhuy.data
 
+import com.crazyapps.mikhuy.data.api.ApiLogger
 import io.ktor.client.network.sockets.ConnectTimeoutException
 import io.ktor.client.network.sockets.SocketTimeoutException
 import io.ktor.client.plugins.HttpRequestTimeoutException
@@ -63,11 +64,21 @@ fun Throwable.toDataError(): DataError = when (this) {
     else -> DataError.Unexpected(this::class.simpleName + ": " + message.orEmpty())
 }
 
-/** Runs [block]; any failure except cancellation becomes [Loaded.Failed]. */
-suspend fun <T> loading(block: suspend () -> T): Loaded<T> = try {
+/**
+ * [toDataError], logged to [logger] (debug builds) with what was being loaded and the original
+ * exception. A Parse error keeps the kotlinx.serialization message, which names the failing field.
+ */
+fun Throwable.toLoggedDataError(what: String, logger: ApiLogger?): DataError {
+    val error = toDataError()
+    logger?.log("$what failed: $error (${this::class.simpleName}: ${message.orEmpty()})")
+    return error
+}
+
+/** Runs [block]; any failure except cancellation becomes [Loaded.Failed], logged as [what]. */
+suspend fun <T> loading(what: String = "request", logger: ApiLogger? = null, block: suspend () -> T): Loaded<T> = try {
     Loaded.Fresh(block())
 } catch (e: CancellationException) {
     throw e
 } catch (e: Throwable) {
-    Loaded.Failed(e.toDataError())
+    Loaded.Failed(e.toLoggedDataError(what, logger))
 }

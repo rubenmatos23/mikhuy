@@ -151,8 +151,8 @@ class LocalApiSamplesTest {
     }
 
     @Test
-    fun remoteWithoutABaseUrlFallsBackToLocal() {
+    fun remoteWithoutABaseUrlStaysRemote() {
         val container = AppContainer(AppPlatform(AppConfig(dataMode = DataMode.Remote), MapSettings(), cacheDir = ""))
-        assertEquals(DataMode.Local, container.dataMode)
+        assertEquals(DataMode.Remote, container.dataMode)
     }
 }

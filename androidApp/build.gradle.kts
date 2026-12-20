@@ -26,6 +26,9 @@ val localProperties = Properties().apply {
 }
 fun localProperty(name: String, default: String): String = localProperties.getProperty(name) ?: default
 
+/** Backend used by debug builds unless local.properties sets mikhuy.apiBaseUrl. */
+val stagingApiBaseUrl = "https://mikhuy-staging.onrender.com/api/v1/"
+
 /**
  * Signing key for builds sent to testers. keystore.properties (not committed) is written by
  * .github/workflows/deployment.yml from GitHub secrets. Without it, builds use the usual local
@@ -47,9 +50,11 @@ android {
         versionCode = (findProperty("mikhuy.versionCode") as String?)?.toInt() ?: 1
         versionName = findProperty("mikhuy.versionName") as String? ?: "1.0"
 
-        // "local" (bundled sample JSON, the default) or "remote" (mikhuy.apiBaseUrl).
-        buildConfigField("String", "DATA_MODE", "\"${localProperty("mikhuy.dataMode", "local")}\"")
+        // "local" (bundled sample JSON) or "remote" (mikhuy.apiBaseUrl). Unset: remote when an
+        // API token is configured (debug), otherwise local (DataMode.resolve).
+        buildConfigField("String", "DATA_MODE", "\"${localProperty("mikhuy.dataMode", "")}\"")
         buildConfigField("String", "API_BASE_URL", "\"${localProperty("mikhuy.apiBaseUrl", "")}\"")
+        buildConfigField("String", "API_TOKEN", "\"\"")
     }
     packaging {
         resources {
@@ -71,6 +76,9 @@ android {
         val upload = signingConfigs.findByName("upload")
         debug {
             if (upload != null) signingConfig = upload
+            buildConfigField("String", "API_BASE_URL", "\"${localProperty("mikhuy.apiBaseUrl", stagingApiBaseUrl)}\"")
+            // Debug only, never committed: local.properties mikhuy.apiToken (seed_demo prints one).
+            buildConfigField("String", "API_TOKEN", "\"${localProperty("mikhuy.apiToken", "").trim()}\"")
         }
         release {
             if (upload != null) signingConfig = upload
