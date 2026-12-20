@@ -12,6 +12,8 @@ import com.crazyapps.mikhuy.data.api.StaticAuthTokens
 import com.crazyapps.mikhuy.data.api.maskedToken
 import com.crazyapps.mikhuy.data.api.normalizeApiToken
 import com.crazyapps.mikhuy.data.api.platformApiLogger
+import com.crazyapps.mikhuy.data.auth.AuthApi
+import com.crazyapps.mikhuy.data.auth.AuthRepository
 import com.crazyapps.mikhuy.data.device.DeviceStore
 import com.crazyapps.mikhuy.data.repo.AttemptsRepository
 import com.crazyapps.mikhuy.data.repo.HomeRepository
@@ -55,9 +57,6 @@ class AppContainer(
         if (config.debugTools) normalizeApiToken(deviceStore.debugApiToken.orEmpty()) else ""
     private val apiToken: String = pastedToken.ifEmpty { normalizeApiToken(config.apiToken) }
 
-    /** The debug API token when one is configured (docs/architecture.md, section 1.7). */
-    val authTokens: AuthTokens = if (apiToken.isNotEmpty()) StaticAuthTokens(apiToken) else NoAuthTokens
-
     /** Which token is used, without showing it: for the log and Settings → Developer. */
     val tokenDescription: String = when {
         pastedToken.isNotEmpty() -> "${maskedToken(apiToken)}, pasted on this device"
@@ -68,19 +67,40 @@ class AppContainer(
     /** A pasted token is in use, so it can be cleared. */
     val hasPastedToken: Boolean get() = pastedToken.isNotEmpty()
 
-    val dataMode: DataMode = DataMode.resolve(config.dataMode, apiToken)
+    val dataMode: DataMode = DataMode.resolve(config.dataMode, apiToken, config.canSignIn)
 
     private val cache = FileJsonCache(platform.cacheDir)
 
+    // Never sample data in remote mode: without a URL (".invalid" never resolves) requests fail.
+    private val baseUrl = config.apiBaseUrl.ifBlank { "https://no-api-base-url.invalid" }
+
+    /**
+     * The player's session. Null when there is nothing to sign in to: local data, or a debug API
+     * token, which is used instead of a session.
+     */
+    val auth: AuthRepository? = if (dataMode == DataMode.Remote && apiToken.isEmpty()) {
+        AuthRepository(
+            api = AuthApi(HttpClientFactory.create(baseUrl, config.userAgent, tokens = null, engine = engine, logger = apiLogger)),
+            store = platform.secureStore,
+            deviceStore = deviceStore,
+            clearCache = ::clearCache,
+            logger = apiLogger,
+        )
+    } else {
+        null
+    }
+
+    /** The token of every API request (docs/architecture.md, section 1.7). */
+    val authTokens: AuthTokens = auth ?: if (apiToken.isNotEmpty()) StaticAuthTokens(apiToken) else NoAuthTokens
+
     private val _unauthorized = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
-    /** Emits on every 401, after the cached API answers were deleted. */
+    /** Emits on every 401 that a token refresh did not solve, after the cached API answers were deleted. */
     val unauthorized: SharedFlow<Unit> = _unauthorized.asSharedFlow()
 
     private val lazyHttp = lazy {
         HttpClientFactory.create(
-            // Never sample data in remote mode: without a URL (".invalid" never resolves) requests fail.
-            baseUrl = config.apiBaseUrl.ifBlank { "https://no-api-base-url.invalid" },
+            baseUrl = baseUrl,
             userAgent = config.userAgent,
             tokens = authTokens,
             engine = engine,

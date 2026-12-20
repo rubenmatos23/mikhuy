@@ -3,6 +3,7 @@ package com.crazyapps.mikhuy.contract
 import com.crazyapps.mikhuy.data.api.ApiJson
 import com.crazyapps.mikhuy.data.api.StrictApiJson
 import com.crazyapps.mikhuy.data.api.dto.AttemptResultDto
+import com.crazyapps.mikhuy.data.api.dto.AuthSessionDto
 import com.crazyapps.mikhuy.data.api.dto.HomeDto
 import com.crazyapps.mikhuy.data.api.dto.PassportCountryDto
 import com.crazyapps.mikhuy.data.api.dto.PassportDto
@@ -34,6 +35,7 @@ class ContractTest {
         "settings.json" to { json, text -> json.decodeFromString<SettingsDto>(text) },
         "passport.json" to { json, text -> json.decodeFromString<PassportDto>(text) },
         "passport-country-ITA.json" to { json, text -> json.decodeFromString<PassportCountryDto>(text) },
+        "auth-session.json" to { json, text -> json.decodeFromString<AuthSessionDto>(text) },
         "attempt-result.json" to { json, text -> json.decodeFromString<AttemptResultDto>(text) },
     )
 
@@ -61,6 +63,17 @@ class ContractTest {
         val domain = ApiJson.decodeFromString<HomeDto>(home).toDomain()
         // Unknown state: derived from the dish counts (5 of 5).
         assertEquals(CountryState.Conquered, domain.stateOf("PER"))
+    }
+
+    @Test
+    fun theSessionHasBothTokensAndThePlayer() {
+        val session = ApiJson.decodeFromString<AuthSessionDto>(golden("auth-session.json"))
+        assertEquals("eyJhbGciOiJIUzI1NiJ9.access.example", session.accessToken)
+        assertEquals("eyJhbGciOiJIUzI1NiJ9.refresh.example", session.refreshToken)
+        assertFalse(session.isNewPlayer)
+        assertEquals("u_0001", session.player.id)
+        assertEquals("google", session.player.signInProvider)
+        assertFalse("example" in session.toString(), "tokens must not be printed")
     }
 
     @Test

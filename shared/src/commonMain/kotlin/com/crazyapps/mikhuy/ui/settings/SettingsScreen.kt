@@ -67,6 +67,8 @@ fun SettingsScreen(
     onOpenPassport: () -> Unit,
     onCookingRemindersChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    /** Null when there is no session to end (local data, debug API token): the row does nothing. */
+    onSignOut: (() -> Unit)? = null,
     /** Debug builds only; null hides the section. */
     developer: DeveloperOptions? = null,
 ) {
@@ -93,7 +95,7 @@ fun SettingsScreen(
                     StatTiles(state.data)
                     PassportCard(state.data, onOpenPassport, Modifier.weight(1f))
                 }
-                Sections(state.data, appVersion, onCookingRemindersChange, developer, Modifier.weight(1f).fillMaxHeight())
+                Sections(state.data, appVersion, onCookingRemindersChange, onSignOut, developer, Modifier.weight(1f).fillMaxHeight())
             }
         }
     }
@@ -297,6 +299,7 @@ private fun Sections(
     data: SettingsData,
     appVersion: String,
     onCookingRemindersChange: (Boolean) -> Unit,
+    onSignOut: (() -> Unit)?,
     developer: DeveloperOptions?,
     modifier: Modifier,
 ) {
@@ -316,9 +319,9 @@ private fun Sections(
                 "Profile visibility",
                 when (data.account.profileVisibility) { ProfileVisibility.Private -> "Private"; ProfileVisibility.Public -> "Public"; null -> "" },
             ),
-            // Export, sign out and delete flows are not designed yet: stubs.
+            // Export and delete flows are not designed yet: stubs.
             SettingsRow("Export my data"),
-            SettingsRow("Sign out"),
+            SettingsRow("Sign out", onClick = onSignOut),
             SettingsRow("Delete account", warn = true),
         ),
         "About" to listOf(

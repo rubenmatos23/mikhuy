@@ -4,29 +4,33 @@ import io.ktor.client.plugins.auth.providers.BearerTokens
 
 /**
  * Login tokens for API requests. [HttpClientFactory] is the only place that uses it, so
- * repositories do not change when Google / Apple sign-in arrives (docs/architecture.md, section 1.7).
+ * repositories know nothing about tokens (docs/architecture.md, section 1.7). Signed-in players:
+ * `AuthRepository`.
  */
 interface AuthTokens {
     suspend fun current(): BearerTokens?
 
-    /** Null means signed out. */
-    suspend fun refresh(): BearerTokens?
+    /**
+     * New tokens after a 401 for [rejected]. Null means signed out; throws when they could not be
+     * renewed now (offline).
+     */
+    suspend fun refresh(rejected: BearerTokens? = null): BearerTokens?
 }
 
 /**
- * A fixed API token from the debug app config, until sign-in exists. Sent as
+ * Debug builds: a fixed API token instead of a signed-in session. Sent as
  * `Authorization: Bearer <token>`. There is nothing to refresh: a 401 means the token is wrong.
  */
 class StaticAuthTokens(token: String) : AuthTokens {
     private val tokens = BearerTokens(accessToken = token, refreshToken = null)
     override suspend fun current(): BearerTokens = tokens
-    override suspend fun refresh(): BearerTokens? = null
+    override suspend fun refresh(rejected: BearerTokens?): BearerTokens? = null
 }
 
 /** No token configured: requests carry none. */
 object NoAuthTokens : AuthTokens {
     override suspend fun current(): BearerTokens? = null
-    override suspend fun refresh(): BearerTokens? = null
+    override suspend fun refresh(rejected: BearerTokens?): BearerTokens? = null
 }
 
 private val tokenKeyword = Regex("^(Bearer|Token)\\s+", RegexOption.IGNORE_CASE)
@@ -42,6 +46,13 @@ fun normalizeApiToken(text: String): String = text.trim().replace(tokenKeyword, 
 fun maskedToken(token: String): String = "****" + if (token.length > 8) token.takeLast(4) else ""
 
 private val authorizationHeader = Regex("(Authorization:[ \\t]*)([^\\r\\n]*)", RegexOption.IGNORE_CASE)
+
+private val secretField =
+    Regex("(\"(?:accessToken|refreshToken|idToken|identityToken|nonce)\"\\s*:\\s*\")([^\"]*)")
+
+/** Replaces the value of every token in a JSON body by [maskedToken]. */
+internal fun String.withMaskedTokenFields(): String =
+    replace(secretField) { it.groupValues[1] + maskedToken(it.groupValues[2]) }
 
 /** Replaces the value of any Authorization header line by its keyword and [maskedToken]. */
 internal fun String.withMaskedAuthorization(): String = replace(authorizationHeader) { match ->

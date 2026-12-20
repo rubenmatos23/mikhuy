@@ -27,6 +27,7 @@ class MainActivity : ComponentActivity() {
             dataMode = DataMode.parse(BuildConfig.DATA_MODE),
             apiBaseUrl = BuildConfig.API_BASE_URL,
             apiToken = BuildConfig.API_TOKEN,
+            googleWebClientId = BuildConfig.GOOGLE_WEB_CLIENT_ID,
             userAgent = "Mikhuy/${BuildConfig.VERSION_NAME} (Android)",
             appVersion = BuildConfig.VERSION_NAME,
             debugTools = BuildConfig.DEBUG,

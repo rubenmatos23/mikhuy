@@ -32,13 +32,14 @@ object HttpClientFactory {
     /**
      * [baseUrl] is the API root, e.g. `https://api.example.com/v1`; request paths are relative to it.
      * [engine] is for tests (Ktor MockEngine); null picks the platform engine (OkHttp, Darwin).
-     * [logger] is set in debug builds only: every request and answer is logged; the token shows only its last 4 characters.
+     * [tokens] null gives a client without bearer auth, for the `/auth` endpoints.
+     * [logger] is set in debug builds only: every request and answer is logged; tokens show only their last 4 characters.
      * [onUnauthorized] runs on every 401 answer (GET or POST), before the caller sees the failure.
      */
     fun create(
         baseUrl: String,
         userAgent: String,
-        tokens: AuthTokens = NoAuthTokens,
+        tokens: AuthTokens? = NoAuthTokens,
         engine: HttpClientEngine? = null,
         timeZone: () -> String = { TimeZone.currentSystemDefault().id },
         logger: ApiLogger? = null,
@@ -58,13 +59,15 @@ object HttpClientFactory {
                 connectTimeoutMillis = CONNECT_TIMEOUT_MS
                 requestTimeoutMillis = REQUEST_TIMEOUT_MS
             }
-            install(Auth) {
+            if (tokens != null) install(Auth) {
                 bearer {
+                    // AuthTokens keeps them, so signing in or out counts from the next request on.
+                    cacheTokens = false
                     // Send the token up front on every request: Ktor otherwise waits for a 401
                     // challenge, and then only asks refreshTokens. Use this client for the API only.
                     sendWithoutRequest { true }
                     loadTokens { tokens.current() }
-                    refreshTokens { tokens.refresh() }
+                    refreshTokens { tokens.refresh(oldTokens) }
                 }
             }
             if (logger != null) {
@@ -73,7 +76,8 @@ object HttpClientFactory {
                     format = LoggingFormat.OkHttp
                     level = LogLevel.ALL
                     this.logger = object : Logger {
-                        override fun log(message: String) = logger.log(message.withMaskedAuthorization().truncatedForLog())
+                        override fun log(message: String) =
+                            logger.log(message.withMaskedAuthorization().withMaskedTokenFields().truncatedForLog())
                     }
                 }
             }

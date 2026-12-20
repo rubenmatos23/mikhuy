@@ -11,6 +11,7 @@ import com.crazyapps.mikhuy.data.api.dto.PassportCountryDto
 import com.crazyapps.mikhuy.data.api.dto.PassportDto
 import com.crazyapps.mikhuy.data.api.dto.SettingsDto
 import com.crazyapps.mikhuy.data.repo.toDomain
+import com.crazyapps.mikhuy.data.auth.FakeSecureStore
 import com.crazyapps.mikhuy.di.AppContainer
 import com.crazyapps.mikhuy.game.ConquestStats
 import com.crazyapps.mikhuy.game.CountryState
@@ -137,7 +138,7 @@ class LocalApiSamplesTest {
     @Test
     fun theContainerServesEveryScreenInLocalMode(): Unit = runBlocking {
         val container = AppContainer(
-            AppPlatform(AppConfig(dataMode = DataMode.Local), MapSettings(), cacheDir = ""),
+            AppPlatform(AppConfig(dataMode = DataMode.Local), MapSettings(), cacheDir = "", FakeSecureStore()),
             localRead = { read(it) },
             game = SampleGameRepository(ContentLoader { File(BundledContent.root, it).readText() }),
         )
@@ -152,7 +153,7 @@ class LocalApiSamplesTest {
 
     @Test
     fun remoteWithoutABaseUrlStaysRemote() {
-        val container = AppContainer(AppPlatform(AppConfig(dataMode = DataMode.Remote), MapSettings(), cacheDir = ""))
+        val container = AppContainer(AppPlatform(AppConfig(dataMode = DataMode.Remote), MapSettings(), cacheDir = "", FakeSecureStore()))
         assertEquals(DataMode.Remote, container.dataMode)
     }
 }

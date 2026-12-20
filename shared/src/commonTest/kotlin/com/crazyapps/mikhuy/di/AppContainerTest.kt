@@ -6,6 +6,7 @@ import com.crazyapps.mikhuy.config.DataMode
 import com.crazyapps.mikhuy.contract.ContractFixtures
 import com.crazyapps.mikhuy.data.DataError
 import com.crazyapps.mikhuy.data.Loaded
+import com.crazyapps.mikhuy.data.auth.FakeSecureStore
 import com.crazyapps.mikhuy.data.source.FileJsonCache
 import com.crazyapps.mikhuy.model.ContinentId
 import com.crazyapps.mikhuy.ui.passport.LoadState
@@ -68,7 +69,7 @@ class AppContainerTest {
         mode: DataMode? = null,
         baseUrl: String = "https://api.example.test/v1/",
     ) = AppContainer(
-        AppPlatform(AppConfig(mode, baseUrl, token, debugTools = debug), settings, cacheDir),
+        AppPlatform(AppConfig(mode, baseUrl, token, debugTools = debug), settings, cacheDir, FakeSecureStore()),
         engine = MockEngine { request ->
             requests += request
             when (backend) {
