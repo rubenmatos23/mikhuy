@@ -27,12 +27,22 @@ uv run manage.py runserver
 - **Admin:** `manage.py createsuperuser`, then http://localhost:8000/admin/. Manual reviews are under Game.
 - **Swagger:** http://localhost:8000/api/docs/ . Press Authorize and enter `Token <the printed token>`. ReDoc is at `/api/redoc/`, the schema at `/api/schema/`.
 - **Token for another player:** `manage.py drf_create_token <username>`.
-- **Auth header:** `Authorization: Token <token>` or `Authorization: Bearer <token>` (what the app sends). For a debug app build, put the token in `local.properties` (`mikhuy.apiToken=<token>`) or in `iosApp/Configuration/Secrets.xcconfig`.
+- **Development tokens:** these tokens work only with `ALLOW_DEV_TOKENS=True`, as `Authorization: Token <token>` or `Authorization: Bearer <token>` (what the app sends). For a debug app build, put the token in `local.properties` (`mikhuy.apiToken=<token>`) or in `iosApp/Configuration/Secrets.xcconfig`.
 
 ```sh
 curl -H "Authorization: Token <token>" -H "X-Time-Zone: America/Lima" http://localhost:8000/api/v1/home
 curl -H "Authorization: Token <token>" -F dishId=mex-pozole-rojo -F photo=@dish.jpg http://localhost:8000/api/v1/attempts
 ```
+
+## Sign-in
+
+`POST /api/v1/auth/google`, `/auth/apple`, `/auth/refresh` and `/auth/logout`. Contract: `docs/api/AUTH.md`.
+
+- **Client IDs:** `GOOGLE_CLIENT_IDS` is the Web client ID. `APPLE_CLIENT_IDS` is the iOS bundle ID and the Services ID. While a list is empty, sign-in with that provider answers 401 and the log says why.
+- **Apple nonce:** the app sends the raw nonce here, and its SHA-256 as lowercase hex to Apple.
+- **Tokens:** signed with `JWT_SIGNING_KEY`. Changing it signs everyone out. Generate one with `python -c "import secrets; print(secrets.token_urlsafe(64))"`.
+- **Beyond the contract:** 503 `provider_unavailable` when Google's or Apple's keys cannot be fetched, and 429 above 20 requests a minute per IP address (counted in each server process). Neither means the session has ended.
+- **Cleanup:** `manage.py flushexpiredtokens` deletes expired refresh tokens from the database. Run it daily.
 
 ## Tests and checks
 
@@ -61,6 +71,8 @@ A country is in the app when it is published and has exactly 5 published dishes 
 
 Build `Dockerfile` with `backend/` as the context, set the variables of `.env.example` with real values and `DJANGO_DEBUG=False`, and run `python manage.py migrate` on each release.
 
+- `JWT_SIGNING_KEY` is required: without it the server does not start.
+- `ALLOW_DEV_TOKENS`: `True` on staging to keep `seed_demo` tokens working, `False` in production.
 - `DJANGO_ALLOWED_HOSTS` must include the host name that the platform's health check sends to `/healthz`.
 - The image has no recipe files. Run `import_content` from a checkout with `DATABASE_URL` pointing at the target database.
 - Photos are saved on the local disk, which most platforms erase on each deploy. Set up the S3 bucket before real players upload photos.

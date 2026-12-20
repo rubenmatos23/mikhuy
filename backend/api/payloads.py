@@ -27,7 +27,6 @@ def settings(player):
     countries = country_progress(player)
     summary = totals(countries)
     average, best = score_stats(player, countries)
-    identity = player.identities.order_by("pk").first()
     preferences = Preferences.objects.filter(player=player).first() or Preferences()
     return {
         "version": 1,
@@ -36,7 +35,7 @@ def settings(player):
             "displayName": player.display_name,
             "email": player.email or None,
             "avatarUrl": player.avatar_url or None,
-            "signInProvider": identity.provider if identity else None,
+            "signInProvider": _sign_in_provider(player),
             "memberSince": player.local_date(player.date_joined),
             "homeCountry": player.home_country_id,
         },
@@ -154,3 +153,26 @@ def _summary(summary):
         "total": summary.total,
         "dishesCooked": summary.dishes_cooked,
     }
+
+
+def auth_session(session):
+    player = session.player
+    return {
+        "version": 1,
+        "accessToken": str(session.access),
+        "accessTokenExpiresAt": session.access_expires_at,
+        "refreshToken": str(session.refresh),
+        "refreshTokenExpiresAt": session.refresh_expires_at,
+        "isNewPlayer": session.is_new_player,
+        "player": {
+            "id": player.public_id,
+            "displayName": player.display_name,
+            "avatarUrl": player.avatar_url or None,
+            "signInProvider": _sign_in_provider(player),
+        },
+    }
+
+
+def _sign_in_provider(player):
+    identity = player.identities.order_by("pk").first()
+    return identity.provider if identity else None

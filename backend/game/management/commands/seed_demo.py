@@ -70,6 +70,8 @@ class Command(BaseCommand):
         token, _ = Token.objects.get_or_create(user=player)
         self.stdout.write(self.style.SUCCESS(f"Demo player {player.public_id} is ready."))
         self.stdout.write(f"Authorization: Token {token.key}")
+        if not settings.ALLOW_DEV_TOKENS:
+            self.stdout.write("The API refuses this token until ALLOW_DEV_TOKENS=True is set.")
 
 
 def create_france():

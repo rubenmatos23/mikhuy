@@ -34,6 +34,7 @@ jobs:
 
     env:
       DJANGO_SECRET_KEY: ci-only-not-a-secret
+      JWT_SIGNING_KEY: ci-only-not-a-secret-0123456789-abcdefghij
       DJANGO_DEBUG: "True"
       DATABASE_URL: postgres://mikhuy:mikhuy@localhost:5432/mikhuy
 

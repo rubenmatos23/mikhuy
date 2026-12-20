@@ -226,3 +226,27 @@ ATTEMPT_RESULT = {
 
 # Described in the API README; there is no example file.
 REVIEW_REQUESTED = {"version": 1, "reviewId": "rev_0007", "status": "pending"}
+
+AUTH_SESSION = {
+    "version": 1,
+    "accessToken": "eyJhbGciOiJIUzI1NiJ9.access.example",
+    "accessTokenExpiresAt": "2026-12-21T19:30:00Z",
+    "refreshToken": "eyJhbGciOiJIUzI1NiJ9.refresh.example",
+    "refreshTokenExpiresAt": "2027-01-20T18:30:00Z",
+    "isNewPlayer": False,
+    "player": {
+        "id": "u_0001",
+        "displayName": "[Player name]",
+        "avatarUrl": None,
+        "signInProvider": "google",
+    },
+}
+
+# Request bodies of docs/api/AUTH.md, which has no example files for them.
+GOOGLE_SIGN_IN = {"idToken": "<Google ID token>"}
+APPLE_SIGN_IN = {
+    "identityToken": "<Apple identity token>",
+    "nonce": "<raw nonce>",
+    "fullName": {"givenName": "Ana", "familyName": "Quispe"},
+}
+REFRESH_TOKEN = {"refreshToken": AUTH_SESSION["refreshToken"]}

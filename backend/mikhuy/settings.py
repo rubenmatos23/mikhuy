@@ -1,5 +1,6 @@
 """Settings for every environment. Anything that differs comes from environment variables."""
 
+from datetime import timedelta
 from pathlib import Path
 
 import environ
@@ -15,6 +16,13 @@ DEBUG = env.bool("DJANGO_DEBUG", default=False)
 ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS", default=[])
 CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
 DATABASES = {"default": env.db("DATABASE_URL")}
+
+# Sign-in (docs/api/AUTH.md). The key signs the players' tokens: changing it signs everyone out.
+JWT_SIGNING_KEY = env("JWT_SIGNING_KEY")
+GOOGLE_CLIENT_IDS = env.list("GOOGLE_CLIENT_IDS", default=[])
+APPLE_CLIENT_IDS = env.list("APPLE_CLIENT_IDS", default=[])
+# Accept the tokens of `seed_demo` and `drf_create_token`, which never expire. Off in production.
+ALLOW_DEV_TOKENS = env.bool("ALLOW_DEV_TOKENS", default=False)
 
 # Mikhuy
 ADMIN_PATH = env("DJANGO_ADMIN_PATH", default="admin/").strip("/") + "/"
@@ -36,6 +44,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "rest_framework",
     "rest_framework.authtoken",
+    "rest_framework_simplejwt.token_blacklist",
     "drf_spectacular",
     "drf_spectacular_sidecar",
     "accounts",
@@ -126,15 +135,28 @@ STORAGES = {
 }
 
 REST_FRAMEWORK = {
-    # "Authorization: Bearer <token>" (the app) and "Token <token>" (curl, Swagger).
+    # "Bearer <access token>" (the app). Development tokens, as "Token <token>" or
+    # "Bearer <token>", only with ALLOW_DEV_TOKENS.
     "DEFAULT_AUTHENTICATION_CLASSES": [
-        "api.authentication.BearerTokenAuthentication",
-        "rest_framework.authentication.TokenAuthentication",
+        "api.authentication.BearerAuthentication",
+        "api.authentication.DevTokenAuthentication",
     ],
+    "DEFAULT_THROTTLE_RATES": {"auth": "20/min"},
+    # Proxies in front of the app, to find the caller's address in X-Forwarded-For. Unset: the
+    # whole header is the address, which a caller can vary to get around the rate limit.
+    "NUM_PROXIES": env.int("NUM_PROXIES", default=None),
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "TEST_REQUEST_DEFAULT_FORMAT": "json",
+}
+
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=60),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=30),
+    "ROTATE_REFRESH_TOKENS": True,
+    "BLACKLIST_AFTER_ROTATION": True,
+    "SIGNING_KEY": JWT_SIGNING_KEY,
 }
 
 SPECTACULAR_SETTINGS = {
@@ -162,4 +184,5 @@ if not DEBUG:
     SILENCED_SYSTEM_CHECKS = ["security.W005", "security.W021"]
 
 if SENTRY_DSN := env("SENTRY_DSN", default=""):
-    sentry_sdk.init(dsn=SENTRY_DSN, send_default_pii=False)
+    # Request bodies of /auth/* hold tokens.
+    sentry_sdk.init(dsn=SENTRY_DSN, send_default_pii=False, max_request_body_size="never")
