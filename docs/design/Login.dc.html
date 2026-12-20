@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mikhuy login</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#FFB627}a:hover{color:#FFD27A}
+</style>
+</helmet>
+<div style="width: 844px; height: 390px; box-sizing: border-box; display: flex; align-items: center; gap: 40px; padding: 28px 40px; background: #17112B; color: #F6F1FF; font-family: Nunito, system-ui, sans-serif; overflow: hidden">
+  <section aria-label="About Mikhuy" style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+    <h1 style="margin: 0; font-family: Fredoka, sans-serif; font-weight: 700; font-size: 56px; line-height: 1; letter-spacing: 0.5px; color: #FFB627">Mikhuy</h1>
+    <p style="margin: 0; font-size: 18px; font-weight: 700">Cook the world, one country at a time.</p>
+    <div aria-hidden="true" style="display: flex; gap: 6px">
+      <span style="width: 28px; height: 6px; border-radius: 3px; background: #FFB627"></span>
+      <span style="width: 28px; height: 6px; border-radius: 3px; background: #FF4F79"></span>
+      <span style="width: 28px; height: 6px; border-radius: 3px; background: #2EC4B6"></span>
+    </div>
+    <ul style="list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 14px; font-weight: 700; color: #E4DDF7">
+      <li style="display: flex; align-items: center; gap: 10px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2EC4B6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"></path></svg>
+        Conquer countries by cooking their dishes
+      </li>
+      <li style="display: flex; align-items: center; gap: 10px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2EC4B6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"></path><path d="M2 11h20M9 7c0-1.5 1-2 1-3M14 7c0-1.5 1-2 1-3"></path></svg>
+        Step-by-step guides for every recipe
+      </li>
+      <li style="display: flex; align-items: center; gap: 10px">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2EC4B6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.4 5.2 5.6.6-4.2 3.9 1.2 5.6L12 15.6 7 18.3l1.2-5.6L4 8.8l5.6-.6z"></path></svg>
+        Your progress saved on every phone
+      </li>
+    </ul>
+  </section>
+  <section aria-labelledby="signin-title" style="width: 360px; flex-shrink: 0; box-sizing: border-box; padding: 22px 22px 18px; border-radius: 22px; background: #221A3D; border: 1px solid #3A3063; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <h2 id="signin-title" style="margin: 0; font-family: Fredoka, sans-serif; font-size: 22px; font-weight: 700">Sign in to start cooking</h2>
+      <p style="margin: 0; font-size: 13px; line-height: 1.4; font-weight: 600; color: #B4A9D6">One account keeps your map, dishes and streak.</p>
+    </div>
+    <button style="height: 48px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid #DADCE0; border-radius: 24px; background: #FFFFFF; color: #1F1F1F; font-family: Nunito, sans-serif; font-size: 15px; font-weight: 800; cursor: pointer">
+      <span aria-hidden="true" title="Official Google logo goes here" style="width: 20px; height: 20px; box-sizing: border-box; border-radius: 10px; border: 1.5px dashed #9AA0A6"></span>
+      Continue with Google
+    </button>
+    <button style="height: 48px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid #FFFFFF; border-radius: 24px; background: #FFFFFF; color: #000000; font-family: Nunito, sans-serif; font-size: 15px; font-weight: 800; cursor: pointer">
+      <span aria-hidden="true" title="Official Apple logo goes here" style="width: 20px; height: 20px; box-sizing: border-box; border-radius: 10px; border: 1.5px dashed #9AA0A6"></span>
+      Sign in with Apple
+    </button>
+    <p style="margin: 2px 0 0; font-size: 11px; line-height: 1.45; font-weight: 600; color: #B4A9D6; text-align: center">By continuing you agree to the <a href="#terms" style="color: #FFB627; font-weight: 700">Terms of use</a> and confirm you've read the <a href="#privacy" style="color: #FFB627; font-weight: 700">Privacy policy</a>.</p>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":844,"height":390}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

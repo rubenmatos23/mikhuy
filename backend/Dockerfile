@@ -17,7 +17,7 @@ RUN uv sync --frozen --no-dev
 
 COPY . .
 # Throwaway values: collectstatic needs settings, not a real key or database.
-RUN DJANGO_SECRET_KEY=build DATABASE_URL=postgres://build/build python manage.py collectstatic --noinput
+RUN DJANGO_SECRET_KEY=build JWT_SIGNING_KEY=build DATABASE_URL=postgres://build/build python manage.py collectstatic --noinput
 
 RUN useradd --system --no-create-home app && mkdir -p media && chown app media
 USER app

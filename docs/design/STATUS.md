@@ -27,9 +27,14 @@ How to use this file:
 | Passport: continents | Passport.dc.html | v3 | Dropped | Not built: screen 11's continent rail replaces it. Kept on the canvas for reference |
 | Passport (continent rail and countries) | PassportContinent.dc.html | v3 | Implemented 2026-12-06 | Opened by "Open passport" in settings; Back returns to settings. Opens on the last continent looked at (device store; South America the first time; the first continent if the payload lacks it). Data from passport.json, reloaded on every visit. A continent with no countries shows "No countries here yet. Coming soon." (not designed) |
 | Passport: cooked dishes of a country | PassportCountry.dc.html | v3 | Implemented 2026-12-06 | Back returns to the passport with the same continent selected. Data from passport/countries/{code}.json; photos are placeholders until the camera exists; tapping a photo does nothing (full-screen view not designed). "Tap to cook it" opens the dish detail, whose Back returns here. Dates shown as "14 Nov" like the mockup. A conquered country reads "… · conquered" (not designed) |
+| Login (Google / Apple) | Login.dc.html | v4 | To implement | Terms line: "agree to the Terms of use and confirm you've read the Privacy policy" (placeholder URLs for now). Native sign-in → POST /auth/google or /auth/apple; official provider buttons and logos; spinner and error states; both providers on both platforms |
+| Session: tokens, refresh, expiry | ../api/AUTH.md | v4 | To implement | Access token on every call; one silent refresh on 401; refresh fails → Login after session expired; tokens in Keystore / Keychain; offline never signs out |
+| Login after session expired | LoginExpired.dc.html | v4 | To implement | "Welcome back!", magenta notice, "Last used" tag on the last provider; device-only data is kept |
+| Splash routing and Sign out | ../api/AUTH.md | v4 | To implement | Splash: no session → Login, session → map. Settings → Sign out calls POST /auth/logout and opens Login |
 
 ## Change log
 
+- **v4 · 2026-12-21** — Login with Google / Apple, session expired screen, auth contract (docs/api/AUTH.md, auth-session.json).
 - **v3.1 · 2026-12-06** — Dish detail: country dots replaced by a dish status pill (not cooked / already prepared with highest score).
 - **v3 · 2026-12-06** — Dish detail without top and bottom bars; settings; passport (continents, countries, cooked dishes); per-screen JSON contracts in docs/api (home, settings, passport); INTERNET permission.
 - **v2 · 2026-11-29** — Cooking mode: prep checklist, one step per screen, finish and photo. Screen stays awake; no timers.

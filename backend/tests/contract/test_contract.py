@@ -17,6 +17,7 @@ from tests.factories import (
     PlayerFactory,
     country_with_dishes,
 )
+from tests.provider_keys import google_token
 
 # Scores of the 13 dishes cooked outside Italy. With Italy's 82 and 76: average 80, best 91.
 OTHER_SCORES = {
@@ -188,8 +189,21 @@ def test_new_player_settings_sections_match_the_contract(db, client_for):
     assert payload["stats"]["streakWeeks"] == 0
 
 
-def test_settings_with_the_apps_bearer_header(api, player):
-    """The app sends `Authorization: Bearer <token>`; staging once refused it with a 401."""
+def test_settings_with_a_dev_token_as_bearer(player, settings):
+    """Debug apps send a `seed_demo` token this way; staging once refused it with a 401."""
+    settings.ALLOW_DEV_TOKENS = True
     client = APIClient()
-    client.credentials(HTTP_AUTHORIZATION=f"Bearer {Token.objects.get(user=player).key}")
+    client.credentials(HTTP_AUTHORIZATION=f"Bearer {Token.objects.create(user=player).key}")
     assert_matches_contract(client.get("/api/v1/settings"), "settings.json")
+
+
+def test_auth_session(client, player, provider_keys, monkeypatch):
+    """Everything equal to the golden file except the two tokens."""
+    now = datetime(2026, 12, 21, 18, 30, tzinfo=UTC)
+    monkeypatch.setattr("rest_framework_simplejwt.tokens.aware_utcnow", lambda: now)
+    body = {"idToken": google_token(sub="1")}
+    response = client.post("/api/v1/auth/google", body, content_type="application/json")
+    assert_matches_contract(response, "auth-session.json", exact=False)
+    expected = golden("auth-session.json")
+    tokens = {key: response.json()[key] for key in ["accessToken", "refreshToken"]}
+    assert response.json() == {**expected, **tokens}

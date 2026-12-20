@@ -9,11 +9,15 @@ dependencies = [
     "django-environ",
     "django-storages[s3]",
     "djangorestframework",
+    "djangorestframework-simplejwt>=5.5.1",
     "drf-spectacular",
     "drf-spectacular-sidecar",
+    "google-auth>=2.63.7",
     "gunicorn",
     "pillow", # ImageField: checks that uploads really are images
     "psycopg[binary]",
+    "pyjwt[crypto]>=2.15.1",
+    "requests>=2.34.2",
     "sentry-sdk",
     "tzdata", # X-Time-Zone must not depend on the zones of the host image
     "whitenoise",

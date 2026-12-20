@@ -196,3 +196,45 @@ class ReviewRequestedSerializer(Payload):
 
 class ErrorSerializer(serializers.Serializer):
     detail = serializers.CharField()
+
+
+# /auth/*
+
+
+class GoogleSignInSerializer(serializers.Serializer):
+    idToken = serializers.CharField()
+
+
+class FullNameSerializer(serializers.Serializer):
+    givenName = serializers.CharField(allow_null=True, allow_blank=True, required=False)
+    familyName = serializers.CharField(allow_null=True, allow_blank=True, required=False)
+
+
+class AppleSignInSerializer(serializers.Serializer):
+    identityToken = serializers.CharField()
+    nonce = serializers.CharField(trim_whitespace=False)
+    fullName = FullNameSerializer(allow_null=True, required=False)
+
+
+class RefreshTokenSerializer(serializers.Serializer):
+    refreshToken = serializers.CharField()
+
+
+class SessionPlayerSerializer(serializers.Serializer):
+    id = serializers.CharField()
+    displayName = serializers.CharField()
+    avatarUrl = serializers.CharField(allow_null=True)
+    signInProvider = serializers.ChoiceField(SocialIdentity.Provider.choices, allow_null=True)
+
+
+class AuthSessionSerializer(Payload):
+    accessToken = serializers.CharField()
+    accessTokenExpiresAt = serializers.DateTimeField()
+    refreshToken = serializers.CharField()
+    refreshTokenExpiresAt = serializers.DateTimeField()
+    isNewPlayer = serializers.BooleanField()
+    player = SessionPlayerSerializer()
+
+
+class AuthErrorSerializer(Payload):
+    error = serializers.CharField()

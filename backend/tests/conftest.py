@@ -1,12 +1,15 @@
 from io import BytesIO
 
 import pytest
+from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.utils import timezone
 from PIL import Image
-from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
+from rest_framework_simplejwt.tokens import AccessToken
 
+from accounts import provider_tokens
+from tests import provider_keys as keys
 from tests.factories import PlayerFactory
 
 
@@ -16,6 +19,15 @@ def media_root(settings, tmp_path):
     return tmp_path
 
 
+@pytest.fixture(autouse=True)
+def sign_in_settings(settings):
+    """The same for everyone, whatever the local .env says."""
+    settings.ALLOW_DEV_TOKENS = False
+    settings.GOOGLE_CLIENT_IDS = ["google-web", "google-ios"]
+    settings.APPLE_CLIENT_IDS = ["com.crazyapps.mikhuy", "com.crazyapps.mikhuy.signin"]
+    cache.clear()  # The rate limit counts in the cache.
+
+
 @pytest.fixture
 def player(db):
     return PlayerFactory()
@@ -23,12 +35,11 @@ def player(db):
 
 @pytest.fixture
 def client_for():
-    """An API client that signs in like the app: with a real token."""
+    """An API client that signs in like the app: with an access token."""
 
     def build(player):
-        token, _ = Token.objects.get_or_create(user=player)
         client = APIClient()
-        client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
+        client.credentials(HTTP_AUTHORIZATION=f"Bearer {AccessToken.for_user(player)}")
         return client
 
     return build
@@ -37,6 +48,16 @@ def client_for():
 @pytest.fixture
 def api(player, client_for):
     return client_for(player)
+
+
+@pytest.fixture
+def provider_keys(monkeypatch):
+    """Google and Apple publish our test key. Everything else of the verification is real."""
+    certificates = keys.google_certificates()
+    monkeypatch.setattr("google.oauth2.id_token._fetch_certs", lambda *args: certificates)
+    client = provider_tokens.jwt.PyJWKClient(provider_tokens.APPLE_KEYS_URL)
+    monkeypatch.setattr(client, "fetch_data", keys.apple_key_set)
+    monkeypatch.setattr(provider_tokens, "apple_keys", client)
 
 
 @pytest.fixture

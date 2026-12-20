@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "accessToken": "eyJhbGciOiJIUzI1NiJ9.access.example",
+  "accessTokenExpiresAt": "2026-12-21T19:30:00Z",
+  "refreshToken": "eyJhbGciOiJIUzI1NiJ9.refresh.example",
+  "refreshTokenExpiresAt": "2027-01-20T18:30:00Z",
+  "isNewPlayer": false,
+  "player": {
+    "id": "u_0001",
+    "displayName": "[Player name]",
+    "avatarUrl": null,
+    "signInProvider": "google"
+  }
+}
