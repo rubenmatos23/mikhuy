@@ -21,6 +21,9 @@ platform :android do
         "mikhuy.versionName" => options[:version] || "1.0",
         "mikhuy.versionCode" => options[:version_code] || "1",
       },
+      # --info: a failed download names the repository and the HTTP error, which the plain
+      # "plugin was not found" message hides.
+      flags: "--info",
       gradle_path: "./gradlew",
       project_dir: "./"
     )
