@@ -228,7 +228,7 @@ backend/
 | `Country` | `code` (ISO alpha-3, PK), `name`, `continent`, `pack`, `published` | Only published countries with 5 dishes appear in payloads |
 | `Dish` | `id` (`per-ceviche`), `country`, `order`, `name`, `local_name`, `difficulty`, `minutes`, `servings`, `about`, `history`, `diet_tags`, `pack`, `version` | |
 | `Ingredient` | `dish`, `id` (stable within dish), `order`, amount, unit, name, substitute | Ids referenced by steps |
-| `Step` | `dish`, `order`, `text`, `tip`, `image`, `video`, `ingredients` (M2M to `Ingredient`) | Plus `Tool` rows per dish |
+| `Step` | `dish`, `order`, `text`, `tip`, `image`, `video`, `ingredients` (M2M to `Ingredient` through `StepIngredient`, which keeps the step's own order) | Plus `Tool` rows per dish |
 | `ReferencePhoto` | `dish`, image | For the AI and for recipe QA |
 | `Attempt` | `public_id` (`att_0042`), `player`, `dish`, `photo` (storage key), `photo_hash`, `ai_score`, `breakdown` (JSON), `compliment`, `tip`, `final_score` (AI score, or the reviewer's verdict), `ai_model`, `created_at`, `local_date` (date of `created_at` in the player's time zone at that moment) | `counts` = `final_score >= 50`, computed |
 | `DishProgress` | `player`, `dish`, `best_attempt`, `best_score`, `cooked_at` | Denormalised best result per dish; updated on each attempt and each review verdict. Home and passport read only this |

@@ -11,6 +11,9 @@ urlpatterns = [
     path("settings", views.SettingsView.as_view()),
     path("passport", views.PassportView.as_view()),
     path("passport/countries/<str:code>", views.PassportCountryView.as_view()),
+    path("countries/<str:code>/dishes", views.CountryDishesView.as_view()),
+    path("dishes/<str:dishId>", views.DishView.as_view()),
+    path("dishes/<str:dishId>/steps", views.DishStepsView.as_view()),
     path("attempts", views.AttemptCreateView.as_view()),
     path("attempts/<str:attemptId>/review", views.ReviewRequestView.as_view()),
 ]

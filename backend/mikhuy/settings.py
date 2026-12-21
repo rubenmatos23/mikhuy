@@ -170,6 +170,8 @@ SPECTACULAR_SETTINGS = {
     "SWAGGER_UI_FAVICON_HREF": "SIDECAR",
     "REDOC_DIST": "SIDECAR",
     "COMPONENT_SPLIT_REQUEST": True,  # Uploads are shown as files, not as URLs.
+    # Passport and recipe payloads share one dish status.
+    "ENUM_NAME_OVERRIDES": {"DishStatusEnum": "api.serializers.DISH_STATUSES"},
 }
 
 if not DEBUG:

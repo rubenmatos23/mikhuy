@@ -6,13 +6,8 @@ from django.urls import reverse
 from rest_framework.authtoken.models import Token
 
 from accounts.models import Player
-from content.models import Country, Dish, Ingredient, Step, Tool
+from content.models import Country, Dish, Ingredient, Step, StepIngredient, Tool
 from game.models import ManualReview
-
-
-@pytest.fixture
-def imported(db):
-    call_command("import_content", verbosity=0)
 
 
 @pytest.fixture
@@ -23,13 +18,15 @@ def staff_client(client, db):
 
 def test_import_content_is_idempotent_and_keeps_unpublished(imported):
     def counts():
-        return [model.objects.count() for model in (Country, Dish, Ingredient, Tool, Step)]
+        models = (Country, Dish, Ingredient, Tool, Step, StepIngredient)
+        return [model.objects.count() for model in models]
 
-    assert counts() == [5, 25, 187, 94, 146]
+    before = counts()
+    assert before[:5] == [5, 25, 187, 94, 146]
     Dish.objects.filter(pk="ita-lasagne").update(published=False, name="Changed")
 
     call_command("import_content", verbosity=0)
-    assert counts() == [5, 25, 187, 94, 146]
+    assert counts() == before
     lasagne = Dish.objects.get(pk="ita-lasagne")
     assert (lasagne.published, lasagne.name) == (False, "Lasagne alla bolognese")
 
@@ -65,6 +62,9 @@ def test_admin_pages_open(staff_client, imported):
         ("content_dish_changelist", []),
         ("content_dish_change", ["ita-lasagne"]),
         ("content_dish_add", []),
+        ("content_step_changelist", []),
+        ("content_step_change", [Step.objects.first().pk]),
+        ("content_step_add", []),
         ("accounts_player_changelist", []),
         ("accounts_player_change", [Player.objects.get().pk]),
         ("accounts_player_add", []),

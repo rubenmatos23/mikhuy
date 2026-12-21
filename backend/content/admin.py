@@ -5,7 +5,17 @@ from django.conf import settings
 from django.contrib import admin
 from django.utils.html import format_html
 
-from content.models import Continent, Country, Dish, Ingredient, Pack, ReferencePhoto, Step, Tool
+from content.models import (
+    Continent,
+    Country,
+    Dish,
+    Ingredient,
+    Pack,
+    ReferencePhoto,
+    Step,
+    StepIngredient,
+    Tool,
+)
 
 admin.site.register([Continent, Pack])
 
@@ -58,15 +68,37 @@ class ToolInline(admin.TabularInline):
 class StepInline(admin.StackedInline):
     model = Step
     extra = 0
+    show_change_link = True  # The step's own page has its ingredients.
+    verbose_name_plural = "steps (press Change on a step to edit its ingredients)"
+
+
+class StepIngredientInline(admin.TabularInline):
+    model = StepIngredient
+    extra = 0
 
     def get_formset(self, request, obj=None, **kwargs):
-        self.dish = obj
+        self.step = obj
         return super().get_formset(request, obj, **kwargs)
 
-    def formfield_for_manytomany(self, db_field, request, **kwargs):
-        if db_field.name == "ingredients":  # Only those of this dish.
-            kwargs["queryset"] = Ingredient.objects.filter(dish=self.dish)
-        return super().formfield_for_manytomany(db_field, request, **kwargs)
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        if db_field.name == "ingredient":  # Only those of this dish.
+            dish = self.step.dish_id if self.step else None
+            kwargs["queryset"] = Ingredient.objects.filter(dish=dish)
+        return super().formfield_for_foreignkey(db_field, request, **kwargs)
+
+
+@admin.register(Step)
+class StepAdmin(admin.ModelAdmin):
+    list_display = ["__str__", "text"]
+    list_filter = ["dish"]
+    search_fields = ["dish__id", "text"]
+    inlines = [StepIngredientInline]
+
+    def get_readonly_fields(self, request, obj=None):
+        return ["dish"] if obj else []  # The ingredients belong to the dish.
+
+    def get_inlines(self, request, obj):
+        return self.inlines if obj else []  # A new step has no dish to choose them from yet.
 
 
 class ReferencePhotoInline(admin.TabularInline):
@@ -94,12 +126,12 @@ class DishAdmin(admin.ModelAdmin):
         steps = [
             {
                 "text": step.text,
-                "ingredients": [ingredient.key for ingredient in step.ingredients.all()],
+                "ingredients": [row.ingredient.key for row in step.step_ingredients.all()],
                 "tip": step.tip or None,
                 "image": step.image.name or None,
                 "video": step.video.name or None,
             }
-            for step in dish.steps.prefetch_related("ingredients")
+            for step in dish.steps.prefetch_related("step_ingredients__ingredient")
         ]
         payload = {
             "dishId": dish.pk,

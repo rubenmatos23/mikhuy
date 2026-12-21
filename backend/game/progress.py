@@ -33,8 +33,11 @@ class Totals:
     dishes_cooked: int
 
 
-def country_progress(player) -> list[CountryProgress]:
-    """Every playable country, in passport order: with progress first, then A-Z."""
+def country_progress(player, code=None) -> list[CountryProgress]:
+    """Playable countries (or only this one), in passport order: with progress first, then A-Z."""
+    playable = Country.objects.playable()
+    if code is not None:
+        playable = playable.filter(pk=code)
     cooked = dict(
         DishProgress.objects.filter(
             player=player, dish__published=True, best_score__gte=settings.PASSING_SCORE
@@ -50,7 +53,7 @@ def country_progress(player) -> list[CountryProgress]:
             dishes_cooked=cooked.get(country.pk, 0),
             dishes_total=country.published_dishes,
         )
-        for country in Country.objects.playable()
+        for country in playable
     ]
     return sorted(countries, key=lambda c: (c.dishes_cooked == 0, alphabetical(c.name)))
 
@@ -85,6 +88,14 @@ def dish_status(progress: DishProgress | None) -> str:
     if progress is None:
         return "not_cooked"
     return "cooked" if progress.counts else "tried"
+
+
+def dish_result(progress: DishProgress | None) -> dict:
+    """The player's result for one dish, the same in every payload."""
+    return {
+        "status": dish_status(progress),
+        "bestScore": progress.best_score if progress else None,
+    }
 
 
 def streak_weeks(player) -> int:

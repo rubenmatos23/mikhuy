@@ -201,6 +201,163 @@ PASSPORT_COUNTRY = {
     ],
 }
 
+COUNTRY_DISHES = {
+    "version": 1,
+    "code": "ITA",
+    "name": "Italy",
+    "state": "in_progress",
+    "dishesCooked": 2,
+    "dishesTotal": 5,
+    "dishes": [
+        {
+            "id": "ita-carbonara",
+            "name": "Spaghetti carbonara",
+            "difficulty": "Easy",
+            "timeMinutes": 25,
+            "servings": 4,
+            "image": None,
+            "status": "cooked",
+            "bestScore": 82,
+        },
+        {
+            "id": "ita-pizza-margherita",
+            "name": "Pizza margherita",
+            "difficulty": "Medium",
+            "timeMinutes": 120,
+            "servings": 4,
+            "image": None,
+            "status": "not_cooked",
+            "bestScore": None,
+        },
+        {
+            "id": "ita-risotto-milanese",
+            "name": "Risotto alla milanese",
+            "difficulty": "Medium",
+            "timeMinutes": 40,
+            "servings": 4,
+            "image": None,
+            "status": "tried",
+            "bestScore": 42,
+        },
+        {
+            "id": "ita-lasagne",
+            "name": "Lasagne alla bolognese",
+            "difficulty": "Hard",
+            "timeMinutes": 180,
+            "servings": 6,
+            "image": None,
+            "status": "not_cooked",
+            "bestScore": None,
+        },
+        {
+            "id": "ita-tiramisu",
+            "name": "Tiramisù",
+            "difficulty": "Easy",
+            "timeMinutes": 30,
+            "servings": 6,
+            "image": None,
+            "status": "cooked",
+            "bestScore": 76,
+        },
+    ],
+}
+
+DISH = {
+    "version": 1,
+    "id": "ita-carbonara",
+    "name": "Spaghetti carbonara",
+    "difficulty": "Easy",
+    "timeMinutes": 25,
+    "servings": 4,
+    "image": None,
+    "about": (
+        "Spaghetti tossed with crisp guanciale, egg yolks, pecorino and black pepper into a silky "
+        "sauce, without cream."
+    ),
+    "history": (
+        "Carbonara appeared in Rome after the Second World War. One theory says it was inspired "
+        "by the bacon and eggs of American soldiers' rations."
+    ),
+    "status": "cooked",
+    "bestScore": 82,
+    "ingredients": [
+        {"id": "spaghetti", "name": "Spaghetti", "amount": 400, "unit": "g", "label": None},
+        {
+            "id": "guanciale",
+            "name": "Guanciale, in strips",
+            "amount": 150,
+            "unit": "g",
+            "label": None,
+        },
+        {"id": "egg-yolks", "name": "Egg yolks", "amount": 4, "unit": None, "label": None},
+        {"id": "whole-egg", "name": "Whole egg", "amount": 1, "unit": None, "label": None},
+        {
+            "id": "pecorino-romano",
+            "name": "Pecorino romano, grated",
+            "amount": 80,
+            "unit": "g",
+            "label": None,
+        },
+        {
+            "id": "black-pepper",
+            "name": "Black pepper",
+            "amount": None,
+            "unit": None,
+            "label": "To taste",
+        },
+    ],
+}
+
+DISH_STEPS = {
+    "version": 1,
+    "dishId": "ita-carbonara",
+    "tools": ["Large pot", "Frying pan", "Bowl", "Grater"],
+    "serve": "Serve it at once with extra pecorino and pepper, and take a photo to get your score.",
+    "steps": [
+        {
+            "text": "Bring a large pot of salted water to a boil.",
+            "ingredients": [],
+            "tip": None,
+            "image": None,
+            "video": None,
+        },
+        {
+            "text": "Fry the guanciale slowly in a dry pan until crisp. Turn off the heat.",
+            "ingredients": ["guanciale"],
+            "tip": None,
+            "image": None,
+            "video": None,
+        },
+        {
+            "text": (
+                "Whisk the yolks, the whole egg, most of the pecorino and plenty of pepper in a "
+                "bowl."
+            ),
+            "ingredients": ["egg-yolks", "whole-egg", "pecorino-romano", "black-pepper"],
+            "tip": None,
+            "image": None,
+            "video": None,
+        },
+        {
+            "text": "Cook the spaghetti until al dente. Keep a cup of the pasta water.",
+            "ingredients": ["spaghetti"],
+            "tip": None,
+            "image": None,
+            "video": None,
+        },
+        {
+            "text": (
+                "Off the heat, toss the pasta with the guanciale. Add the egg mix and a splash of "
+                "pasta water, stirring fast until creamy."
+            ),
+            "ingredients": [],
+            "tip": "Off the heat! Too much heat turns the eggs into scrambled eggs.",
+            "image": None,
+            "video": None,
+        },
+    ],
+}
+
 ATTEMPT_RESULT = {
     "version": 1,
     "attemptId": "att_0042",

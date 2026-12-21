@@ -56,6 +56,12 @@ class Country(models.Model):
         return self.name
 
 
+class DishQuerySet(models.QuerySet):
+    def available(self):
+        """Dishes the app may show: published, in a published country."""
+        return self.filter(published=True, country__published=True)
+
+
 class Dish(models.Model):
     class Difficulty(models.TextChoices):
         EASY = "Easy"
@@ -70,7 +76,7 @@ class Dish(models.Model):
     difficulty = models.CharField(max_length=10, choices=Difficulty, default=Difficulty.EASY)
     minutes = models.PositiveSmallIntegerField(default=30)
     servings = models.PositiveSmallIntegerField(default=4)
-    image = models.ImageField(upload_to="dishes/", blank=True)
+    image = models.ImageField(upload_to="dishes/", blank=True, max_length=500)
     about = models.TextField(blank=True)
     history = models.TextField(blank=True)
     serve = models.TextField(blank=True, help_text="Shown at the end, before taking the photo.")
@@ -80,6 +86,8 @@ class Dish(models.Model):
     )
     version = models.PositiveIntegerField(default=1)
     published = models.BooleanField(default=False)
+
+    objects = DishQuerySet.as_manager()
 
     class Meta:
         ordering = ["country", "order", "id"]
@@ -128,15 +136,35 @@ class Step(models.Model):
     order = models.PositiveSmallIntegerField(default=0)
     text = models.TextField()
     tip = models.TextField(blank=True)
-    image = models.ImageField(upload_to="steps/", blank=True)
-    video = models.FileField(upload_to="steps/", blank=True)
-    ingredients = models.ManyToManyField(Ingredient, blank=True, related_name="steps")
+    image = models.ImageField(upload_to="steps/", blank=True, max_length=500)
+    video = models.FileField(upload_to="steps/", blank=True, max_length=500)
+    ingredients = models.ManyToManyField(
+        Ingredient, through="StepIngredient", blank=True, related_name="steps"
+    )
 
     class Meta:
         ordering = ["order", "id"]
 
     def __str__(self):
         return f"{self.dish_id} step {self.order}"
+
+
+class StepIngredient(models.Model):
+    """An ingredient used in a step. The order is the step's own, not that of the dish."""
+
+    step = models.ForeignKey(Step, on_delete=models.CASCADE, related_name="step_ingredients")
+    ingredient = models.ForeignKey(
+        Ingredient, on_delete=models.CASCADE, related_name="step_ingredients"
+    )
+    order = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        db_table = "content_step_ingredients"  # Was the automatic table of Step.ingredients.
+        ordering = ["order", "id"]
+        unique_together = [("step", "ingredient")]
+
+    def __str__(self):
+        return f"{self.step}: {self.ingredient}"
 
 
 class ReferencePhoto(models.Model):

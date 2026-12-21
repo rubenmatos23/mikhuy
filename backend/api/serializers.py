@@ -1,6 +1,8 @@
 """The payloads of docs/api, field by field. Responses and the OpenAPI schema both use these."""
 
 from django.conf import settings
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from accounts.models import Player, Preferences, SocialIdentity
@@ -135,12 +137,78 @@ class PassportCountrySerializer(Payload):
     dishes = PassportDishSerializer(many=True)
 
 
+# GET /countries/{code}/dishes
+
+
+class DishSummarySerializer(serializers.Serializer):
+    id = serializers.CharField()
+    name = serializers.CharField()
+    difficulty = serializers.ChoiceField(Dish.Difficulty.values)
+    timeMinutes = serializers.IntegerField()
+    servings = serializers.IntegerField()
+    image = serializers.CharField(allow_null=True)
+    status = serializers.ChoiceField(DISH_STATUSES)
+    bestScore = serializers.IntegerField(allow_null=True)
+
+
+class CountryDishesSerializer(Payload):
+    code = serializers.CharField()
+    name = serializers.CharField()
+    state = serializers.ChoiceField(COUNTRY_STATES)
+    dishesCooked = serializers.IntegerField()
+    dishesTotal = serializers.IntegerField()
+    dishes = DishSummarySerializer(many=True)
+
+
+# GET /dishes/{dishId}
+
+
+@extend_schema_field(OpenApiTypes.DOUBLE)
+class AmountField(serializers.Field):
+    """A decimal as the shortest JSON number: 400 and 1.2, not "400.000" or 400.0."""
+
+    def to_representation(self, value):
+        return int(value) if value == int(value) else float(value)
+
+
+class IngredientSerializer(serializers.Serializer):
+    id = serializers.CharField()
+    name = serializers.CharField()
+    amount = AmountField(allow_null=True)
+    unit = serializers.CharField(allow_null=True)
+    label = serializers.CharField(allow_null=True)
+
+
+class DishSerializer(Payload, DishSummarySerializer):
+    about = serializers.CharField()
+    history = serializers.CharField()
+    ingredients = IngredientSerializer(many=True)
+
+
+# GET /dishes/{dishId}/steps
+
+
+class StepSerializer(serializers.Serializer):
+    text = serializers.CharField()
+    ingredients = serializers.ListField(child=serializers.CharField())
+    tip = serializers.CharField(allow_null=True)
+    image = serializers.CharField(allow_null=True)
+    video = serializers.CharField(allow_null=True)
+
+
+class DishStepsSerializer(Payload):
+    dishId = serializers.CharField()
+    tools = serializers.ListField(child=serializers.CharField())
+    serve = serializers.CharField()
+    steps = StepSerializer(many=True)
+
+
 # POST /attempts
 
 
 class AttemptRequestSerializer(serializers.Serializer):
     dishId = serializers.PrimaryKeyRelatedField(
-        queryset=Dish.objects.filter(published=True, country__published=True),
+        queryset=Dish.objects.available(),
     )
     photo = serializers.ImageField(help_text="JPEG, PNG or WebP, at most 10 MB.")
 
@@ -198,6 +266,10 @@ class ErrorSerializer(serializers.Serializer):
     detail = serializers.CharField()
 
 
+class ErrorCodeSerializer(Payload):
+    error = serializers.CharField()
+
+
 # /auth/*
 
 
@@ -234,7 +306,3 @@ class AuthSessionSerializer(Payload):
     refreshTokenExpiresAt = serializers.DateTimeField()
     isNewPlayer = serializers.BooleanField()
     player = SessionPlayerSerializer()
-
-
-class AuthErrorSerializer(Payload):
-    error = serializers.CharField()

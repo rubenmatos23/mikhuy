@@ -8,13 +8,16 @@ Each screen that shows player data gets its own JSON, shaped exactly like the fu
 | `GET /settings` | `settings.json` | Settings |
 | `GET /passport` | `passport.json` | Passport (continent rail and countries) |
 | `GET /passport/countries/{code}` | `passport-country-ITA.json` | Passport: cooked dishes of one country |
+| `GET /countries/{code}/dishes` | `country-dishes-ITA.json` | World map: the panel with a country's 5 dishes |
+| `GET /dishes/{dishId}` | `dish-ita-carbonara.json` | Dish detail |
+| `GET /dishes/{dishId}/steps` | `dish-steps-ita-carbonara.json` | Cook mode, after "Start cooking" |
 | `POST /attempts` | `attempt-result.json` (response) | After "Take photo": the AI score and the popup below 50 |
 | `POST /attempts/{attemptId}/review` | — | "Request manual review" |
 | `POST /auth/google`, `POST /auth/apple` | `auth-session.json` (response) | Login: sign in (see `AUTH.md`) |
 | `POST /auth/refresh` | `auth-session.json` (response) | Silent token renewal (see `AUTH.md`) |
 | `POST /auth/logout` | — | Settings → Sign out (see `AUTH.md`) |
 
-Existing content files stay as they are: `content/countries.json`, `content/{country}/recipes.json` and `content/{country}/steps/{dishId}.json` (later `GET /countries`, `GET /countries/{code}/dishes`, `GET /dishes/{dishId}/steps`).
+Existing content files stay as they are: `content/countries.json`, `content/{country}/recipes.json` and `content/{country}/steps/{dishId}.json` (later also `GET /countries`). The three content endpoints use the same field names as these files, and add `version` and the player's progress.
 
 ## General rules
 
@@ -61,6 +64,38 @@ One call for the whole passport screen, so switching continents in the rail is i
 - `status`: `cooked` (best score 50+), `tried` (cooked, best score below 50), `not_cooked`.
 - `photoUrl`: the player's own photo of their best attempt; `null` until the camera and uploads exist (show the placeholder).
 - `bestScore`, `cookedAt`: of the best attempt; `null` when not cooked.
+
+## `GET /countries/{code}/dishes` — dishes of a country
+
+What the panel needs when the player taps a country. Recipe text and ingredients are not here; they come from `GET /dishes/{dishId}`.
+
+- `state`, `dishesCooked`, `dishesTotal`: same meaning and values as in `GET /home`.
+- `dishes[]`: all 5 dishes, in recipe order (the order of `recipes.json`), not sorted by progress.
+- `difficulty`: `Easy`, `Medium` or `Hard`. `timeMinutes`: total time.
+- `status`, `bestScore`: same rules as `GET /passport/countries/{code}`. A `tried` dish has a `bestScore` below 50.
+- `image`: the recipe photo, not the player's own photo (that is `photoUrl` in the passport).
+- `404` with `{ "version": 1, "error": "country_not_found" }` for an unknown or unpublished country.
+
+## `GET /dishes/{dishId}` — dish detail
+
+- The dish fields of the country list, plus `about`, `history` and `ingredients[]`.
+- An ingredient has either an `amount` (a number, with a `unit` or `null` for a count such as 4 egg yolks) or a `label` for quantities that do not scale (`"To taste"`, `"1 handful"`). The other fields are `null`.
+- Amounts are for `servings` people; the app scales them. Units: `g`, `kg`, `ml`, `l`, `tsp`, `tbsp`.
+- `404` with `{ "version": 1, "error": "dish_not_found" }` for an unknown or unpublished dish.
+
+## `GET /dishes/{dishId}/steps` — cook mode
+
+One call for the whole recipe, so losing the connection while cooking does not stop the player.
+
+- `tools[]`: shown before the first step. `serve`: the text of the finish screen, before "Take photo".
+- `steps[]`, in cooking order. `ingredients` lists ingredient ids of the same dish; names and amounts come from `GET /dishes/{dishId}`.
+- `tip`, `image`, `video`: `null` when the step has none.
+- Starting to cook is not reported to the backend; progress stays on the device until `POST /attempts`.
+- `404` as in `GET /dishes/{dishId}`.
+
+## Images and videos in recipe content
+
+`image` and `video` are full public `https` URLs, or `null`. The payload never contains the file itself; the app loads each one separately.
 
 ## `POST /attempts` — score a photo
 
