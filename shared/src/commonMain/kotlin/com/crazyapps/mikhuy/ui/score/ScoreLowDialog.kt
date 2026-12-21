@@ -46,6 +46,7 @@ import com.crazyapps.mikhuy.model.AttemptResult
 import com.crazyapps.mikhuy.model.PendingReview
 import com.crazyapps.mikhuy.ui.ReviewRequestState
 import com.crazyapps.mikhuy.ui.common.MikhuyIcons
+import com.crazyapps.mikhuy.ui.common.LoadingIndicator
 import com.crazyapps.mikhuy.ui.common.PrimaryButton
 import com.crazyapps.mikhuy.ui.common.formatDayMonth
 import com.crazyapps.mikhuy.ui.theme.MikhuyColors
@@ -179,6 +180,10 @@ private fun Footer(result: AttemptResult, review: ReviewRequestState, onRequestR
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             when {
+                review == ReviewRequestState.Sending -> {
+                    LoadingIndicator(size = 16.dp)
+                    Text("Sending your request…", style = text.dialogNote, color = MikhuyColors.textMuted)
+                }
                 review == ReviewRequestState.Requested -> {
                     // Not designed: a simple confirmation.
                     Icon(MikhuyIcons.Check, null, tint = MikhuyColors.teal, modifier = Modifier.padding(top = 1.dp).size(16.dp))

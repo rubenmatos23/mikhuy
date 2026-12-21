@@ -29,6 +29,8 @@ import com.crazyapps.mikhuy.ui.Screen
 import com.crazyapps.mikhuy.ui.SessionState
 import com.crazyapps.mikhuy.map.WorldMap
 import com.crazyapps.mikhuy.ui.common.SystemBackHandler
+import com.crazyapps.mikhuy.ui.cooking.CookingLoading
+import com.crazyapps.mikhuy.ui.common.LoadingIndicator
 import com.crazyapps.mikhuy.ui.cooking.CookingScreen
 import com.crazyapps.mikhuy.ui.theme.MikhuyColors
 import com.crazyapps.mikhuy.ui.dish.DishDetailScreen
@@ -77,8 +79,11 @@ private fun AppSession(container: AppContainer, session: Int, onChangeToken: (St
     Box {
         val viewModel = viewModel(key = "app-$session") {
             AppViewModel(
-                repository = container.game,
+                localContent = container.localContent,
                 homeRepository = container.home,
+                countryDishesRepository = container.countryDishes,
+                dishRepository = container.dishes,
+                stepsRepository = container.dishSteps,
                 deviceStore = container.deviceStore,
                 attempts = container.attempts,
                 reviews = container.review,
@@ -153,19 +158,35 @@ private fun LoginContent(state: AppUiState, viewModel: AppViewModel, container: 
 private fun CookingContent(state: AppUiState, viewModel: AppViewModel) {
     // During the fade-out after exiting, the state no longer holds the steps: draw only the background.
     val cooking = state.screen as? Screen.Cooking
-    val dish = cooking?.let { state.dish(it.dishId) }
-    val country = dish?.let { state.country(it.countryCode) }
-    val steps = state.cookingSteps
-    if (cooking == null || dish == null || country == null || steps == null) {
+    val detail = cooking?.let { state.dishDetail(it.dishId) }
+    val code = state.selectedCountry
+    if (cooking == null || detail == null || code == null) {
         Background()
+        return
+    }
+    val dish = detail.dish
+    val countryName = state.countryName(code)
+    val steps = state.readySteps
+    if (steps == null) {
+        CookingLoading(
+            dishName = dish.name,
+            countryCode = code,
+            countryName = countryName,
+            timeMinutes = dish.timeMinutes,
+            failed = state.cookingSteps == LoadState.Failed,
+            onExit = viewModel::exitCooking,
+            onRetry = viewModel::loadSteps,
+        )
         return
     }
     Box(Modifier.fillMaxSize()) {
         CookingScreen(
             dish = dish,
-            country = country,
-            progress = state.progress,
-            cooked = state.cookedCount(country),
+            countryCode = code,
+            countryName = countryName,
+            cookedScore = detail.cookedScore,
+            cooked = state.cookedCount(code),
+            total = state.dishesTotal(code),
             steps = steps,
             page = cooking.page,
             servings = state.servings,
@@ -174,13 +195,14 @@ private fun CookingContent(state: AppUiState, viewModel: AppViewModel) {
             onNext = viewModel::cookNext,
             onPrevious = viewModel::cookPrevious,
             onTakePhoto = viewModel::onTakePhoto,
+            scoring = state.scoring,
         )
         val result = state.scoreResult
         if (state.showsLowScore && result != null) {
             ScoreLowDialog(
                 result = result,
                 dishName = dish.name,
-                countryName = country.name,
+                countryName = countryName,
                 review = state.reviewRequest,
                 onRequestReview = viewModel::requestReview,
                 onOk = viewModel::closeScore,
@@ -191,20 +213,20 @@ private fun CookingContent(state: AppUiState, viewModel: AppViewModel) {
 
 @Composable
 private fun DishDetailContent(screen: Screen.DishDetail, state: AppUiState, viewModel: AppViewModel) {
-    val dish = state.dish(screen.dishId)
-    val country = dish?.let { state.country(it.countryCode) }
-    if (dish == null || country == null) {
+    val code = state.selectedCountry
+    if (code == null) {
         Background()
         return
     }
     DishDetailScreen(
-        dish = dish,
-        country = country,
-        progress = state.progress,
+        detail = if (state.dishDetail(screen.dishId) != null) state.dishDetail else state.dishDetail.takeIf { it == LoadState.Failed } ?: LoadState.Loading,
+        countryCode = code,
+        countryName = state.countryName(code),
         servings = state.servings,
         onServingsChange = viewModel::setServings,
         onBack = viewModel::back,
         backLabel = if (state.dishReturn != null) "Back to passport" else "Back to map",
+        onRetry = viewModel::loadDish,
         onUploadImage = viewModel::onUploadImage,
         onStartCooking = viewModel::startCooking,
         modifier = Modifier.background(MikhuyColors.background),
@@ -282,15 +304,19 @@ private fun PassportCountryContent(screen: Screen.PassportCountry, passport: Pas
 private fun MapContent(state: AppUiState, viewModel: AppViewModel, camera: MapCameraState, world: WorldMap) {
     AppShell(stats = state.topBarStats, onSettingsClick = viewModel::onSettingsClick) {
         // No home data: the same retry screen as settings, never country states from another source.
-        if (state.home == null) LoadFailed(viewModel::refreshHome, Modifier.fillMaxSize())
+        if (state.home == null && state.homeLoading) LoadingIndicator(Modifier.fillMaxSize())
+        else if (state.home == null) LoadFailed(viewModel::refreshHome, Modifier.fillMaxSize())
         else Box(Modifier.fillMaxSize()) {
+            // The open panel reloads whenever the map shows again (back from dish detail), so it is current.
+            LaunchedEffect(Unit) { viewModel.loadCountryDishes() }
             WorldMapScreen(
                 state = state,
                 world = world,
                 camera = camera,
                 onSelectCountry = viewModel::selectCountry,
                 onCloseCountry = viewModel::clearSelection,
-                onDishClick = { viewModel.openDish(it.id) },
+                onDishClick = viewModel::openDish,
+                onRetryDishes = viewModel::loadCountryDishes,
             )
         }
     }

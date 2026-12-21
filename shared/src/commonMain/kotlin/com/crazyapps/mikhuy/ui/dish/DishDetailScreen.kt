@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,49 +36,66 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import com.crazyapps.mikhuy.game.ProgressRules
 import com.crazyapps.mikhuy.game.Servings
-import com.crazyapps.mikhuy.model.Country
+import com.crazyapps.mikhuy.model.CountryCode
 import com.crazyapps.mikhuy.model.Dish
-import com.crazyapps.mikhuy.model.PlayerProgress
+import com.crazyapps.mikhuy.model.DishDetail
 import com.crazyapps.mikhuy.ui.common.Flag
+import com.crazyapps.mikhuy.ui.common.LoadingIndicator
 import com.crazyapps.mikhuy.ui.common.MikhuyIconButton
 import com.crazyapps.mikhuy.ui.common.MikhuyIcons
 import com.crazyapps.mikhuy.ui.common.PhotoPlaceholder
 import com.crazyapps.mikhuy.ui.common.PrimaryButton
+import com.crazyapps.mikhuy.ui.common.RecipeImage
 import com.crazyapps.mikhuy.ui.common.ScreenHeader
-import com.crazyapps.mikhuy.ui.common.formatDuration
+import com.crazyapps.mikhuy.ui.common.dishMeta
+import com.crazyapps.mikhuy.ui.passport.LoadState
+import com.crazyapps.mikhuy.ui.settings.LoadFailed
 import com.crazyapps.mikhuy.ui.theme.MikhuyColors
 import com.crazyapps.mikhuy.ui.theme.MikhuyTheme
 
-/** DishDetail.dc.html and DishDetailCooked.dc.html (v3.1): full screen, no stats top bar and no bottom bar; the dish header is the top bar. */
+/**
+ * DishDetail.dc.html and DishDetailCooked.dc.html (v3.1): full screen, no stats top bar and no bottom bar;
+ * the dish header is the top bar. The dish comes from `GET /dishes/{dishId}` ([detail]); while it loads
+ * only the header shows, and a failure shows Try again.
+ */
 @Composable
 fun DishDetailScreen(
-    dish: Dish,
-    country: Country,
-    progress: PlayerProgress,
+    detail: LoadState<DishDetail>,
+    countryCode: CountryCode,
+    countryName: String,
     servings: Int,
     onServingsChange: (Int) -> Unit,
     onBack: () -> Unit,
     backLabel: String = "Back to map",
+    onRetry: () -> Unit,
     onUploadImage: () -> Unit,
     onStartCooking: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val text = MikhuyTheme.text
+    val loaded = (detail as? LoadState.Ready)?.value
+    val dish = loaded?.dish
 
     Column(modifier.fillMaxSize()) {
         // Header (60 dp top bar): back, name, meta line, flag
         ScreenHeader(onBack = onBack, backLabel = backLabel, modifier = Modifier.padding(bottom = 12.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                Text(dish.name, style = text.screenTitle, color = MikhuyColors.textPrimary)
-                Text(
-                    "${country.name} · ${dish.difficulty.label} · ${formatDuration(dish.timeMinutes)} · Serves ${dish.servings}",
-                    style = text.label,
-                    color = MikhuyColors.textMuted,
-                )
+                if (dish != null) {
+                    Text(dish.name, style = text.screenTitle, color = MikhuyColors.textPrimary)
+                    Text(
+                        "$countryName · ${dishMeta(dish.difficulty, dish.timeMinutes)} · Serves ${dish.servings}",
+                        style = text.label,
+                        color = MikhuyColors.textMuted,
+                    )
+                }
             }
-            Flag(country.code, country.name)
+            Flag(countryCode, countryName)
+        }
+
+        if (loaded == null || dish == null) {
+            if (detail == LoadState.Failed) LoadFailed(onRetry, Modifier.weight(1f)) else LoadingIndicator(Modifier.weight(1f).fillMaxWidth())
+            return@Column
         }
 
         // Body: About + History (scrolls) | Ingredients card
@@ -95,13 +113,15 @@ fun DishDetailScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    PhotoPlaceholder(
-                        width = 128.dp,
-                        height = 88.dp,
-                        cornerRadius = 14.dp,
-                        fill = MikhuyColors.surfaceItem,
-                        iconSize = 24.dp,
-                    )
+                    RecipeImage(dish.image, dish.name, RoundedCornerShape(14.dp)) {
+                        PhotoPlaceholder(
+                            width = 128.dp,
+                            height = 88.dp,
+                            cornerRadius = 14.dp,
+                            fill = MikhuyColors.surfaceItem,
+                            iconSize = 24.dp,
+                        )
+                    }
                     TextSection("About", dish.about)
                 }
                 TextSection("History", dish.history)
@@ -121,7 +141,7 @@ fun DishDetailScreen(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Box(Modifier.weight(1f)) {
-                DishStatusPill(ProgressRules.bestScore(dish, progress))
+                DishStatusPill(loaded.bestScore)
             }
             UploadImageButton(onUploadImage)
             PrimaryButton("Start cooking", onStartCooking, leadingIcon = MikhuyIcons.Play)

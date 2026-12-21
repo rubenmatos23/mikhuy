@@ -4,6 +4,9 @@ import com.crazyapps.mikhuy.data.api.ApiJson
 import com.crazyapps.mikhuy.data.api.StrictApiJson
 import com.crazyapps.mikhuy.data.api.dto.AttemptResultDto
 import com.crazyapps.mikhuy.data.api.dto.AuthSessionDto
+import com.crazyapps.mikhuy.data.api.dto.CountryDishesDto
+import com.crazyapps.mikhuy.data.api.dto.DishDto
+import com.crazyapps.mikhuy.data.api.dto.DishStepsDto
 import com.crazyapps.mikhuy.data.api.dto.HomeDto
 import com.crazyapps.mikhuy.data.api.dto.PassportCountryDto
 import com.crazyapps.mikhuy.data.api.dto.PassportDto
@@ -11,6 +14,9 @@ import com.crazyapps.mikhuy.data.api.dto.SettingsDto
 import com.crazyapps.mikhuy.data.repo.toDomain
 import com.crazyapps.mikhuy.game.ConquestStats
 import com.crazyapps.mikhuy.game.CountryState
+import com.crazyapps.mikhuy.game.Servings
+import com.crazyapps.mikhuy.model.Amount
+import com.crazyapps.mikhuy.model.Difficulty
 import com.crazyapps.mikhuy.model.ContinentId
 import com.crazyapps.mikhuy.model.DishStatus
 import com.crazyapps.mikhuy.model.PlayerLevel
@@ -37,6 +43,9 @@ class ContractTest {
         "passport-country-ITA.json" to { json, text -> json.decodeFromString<PassportCountryDto>(text) },
         "auth-session.json" to { json, text -> json.decodeFromString<AuthSessionDto>(text) },
         "attempt-result.json" to { json, text -> json.decodeFromString<AttemptResultDto>(text) },
+        "country-dishes-ITA.json" to { json, text -> json.decodeFromString<CountryDishesDto>(text) },
+        "dish-ita-carbonara.json" to { json, text -> json.decodeFromString<DishDto>(text) },
+        "dish-steps-ita-carbonara.json" to { json, text -> json.decodeFromString<DishStepsDto>(text) },
     )
 
     private fun golden(name: String) = ContractFixtures.files.getValue(name)
@@ -175,6 +184,86 @@ class ContractTest {
         assertEquals(42, risotto.bestScore)
         assertEquals(LocalDate(2026, 11, 29), risotto.cookedAt)
         assertNull(italy.dishes.last().cookedAt)
+    }
+
+    // --- Recipe endpoints ---
+
+    private fun countryDishes(text: String = golden("country-dishes-ITA.json")) = ApiJson.decodeFromString<CountryDishesDto>(text).toDomain()
+    private fun carbonara() = ApiJson.decodeFromString<DishDto>(golden("dish-ita-carbonara.json")).toDomain("ITA")
+
+    @Test
+    fun countryDishesKeepTheRecipeOrderAndStatuses() {
+        val italy = countryDishes()
+        assertEquals(CountryState.InProgress, italy.state)
+        assertEquals(2, italy.dishesCooked)
+        assertEquals(
+            listOf("ita-carbonara", "ita-pizza-margherita", "ita-risotto-milanese", "ita-lasagne", "ita-tiramisu"),
+            italy.dishes.map { it.id },
+        )
+        assertEquals(
+            listOf(DishStatus.Cooked, DishStatus.NotCooked, DishStatus.Tried, DishStatus.NotCooked, DishStatus.Cooked),
+            italy.dishes.map { it.status },
+        )
+        val risotto = italy.dishes[2]
+        assertEquals(42, risotto.bestScore)
+        assertEquals(Difficulty.Medium, risotto.difficulty)
+        assertEquals(40, risotto.timeMinutes)
+        assertNull(risotto.image)
+    }
+
+    @Test
+    fun anUnknownDifficultyOrStatusDoesNotFail() {
+        val text = golden("country-dishes-ITA.json")
+            .replace("\"difficulty\": \"Hard\"", "\"difficulty\": \"Extreme\"")
+            .replace("\"status\": \"tried\"", "\"status\": \"burnt\"")
+            .replace("\"status\": \"cooked\",\n      \"bestScore\": 82", "\"status\": \"new\",\n      \"bestScore\": 82")
+        StrictApiJson.decodeFromString<CountryDishesDto>(text)
+        val italy = countryDishes(text)
+        assertNull(italy.dishes.single { it.id == "ita-lasagne" }.difficulty)
+        // Unknown status: from the best score.
+        assertEquals(DishStatus.Tried, italy.dishes.single { it.id == "ita-risotto-milanese" }.status)
+        assertEquals(DishStatus.Cooked, italy.dishes.single { it.id == "ita-carbonara" }.status)
+        // A difficulty in another case is still known.
+        val lower = golden("dish-ita-carbonara.json").replace("\"Easy\"", "\"easy\"")
+        assertEquals(Difficulty.Easy, ApiJson.decodeFromString<DishDto>(lower).toDomain("ITA").dish.difficulty)
+    }
+
+    @Test
+    fun dishMapsAmountsAndLabels() {
+        val detail = carbonara()
+        assertEquals("ITA", detail.dish.countryCode)
+        assertEquals(4, detail.dish.servings)
+        assertEquals(DishStatus.Cooked, detail.status)
+        assertEquals(82, detail.cookedScore)
+        val byId = detail.dish.ingredients.associateBy { it.id }
+        assertEquals(Amount.Measured(400.0, "g"), byId.getValue("spaghetti").amount)
+        assertEquals(Amount.Measured(4.0, ""), byId.getValue("egg-yolks").amount, "a count has no unit")
+        assertEquals(Amount.Text("To taste"), byId.getValue("black-pepper").amount)
+    }
+
+    @Test
+    fun anAmountScalesWithTheServingsAndALabelDoesNot() {
+        val dish = carbonara().dish
+        fun amounts(servings: Int) = dish.ingredients.associate { it.id to Servings.format(Servings.scale(it.amount, dish.servings, servings)) }
+        assertEquals("400 g", amounts(4)["spaghetti"])
+        assertEquals("800 g", amounts(8)["spaghetti"])
+        assertEquals("200 g", amounts(2)["spaghetti"])
+        assertEquals("8", amounts(8)["egg-yolks"])
+        assertEquals("2", amounts(2)["egg-yolks"])
+        for (servings in listOf(1, 4, 12)) assertEquals("To taste", amounts(servings)["black-pepper"])
+    }
+
+    @Test
+    fun stepsFindTheirIngredientsByIdInTheDish() {
+        val steps = ApiJson.decodeFromString<DishStepsDto>(golden("dish-steps-ita-carbonara.json")).toDomain()
+        val dish = carbonara().dish
+        assertEquals(listOf("Large pot", "Frying pan", "Bowl", "Grater"), steps.tools)
+        assertEquals(5, steps.steps.size)
+        assertNull(steps.steps.first().tip)
+        assertEquals("Off the heat! Too much heat turns the eggs into scrambled eggs.", steps.steps.last().tip)
+        val names = steps.steps[2].ingredientIds.map { id -> dish.ingredients.single { it.id == id }.name }
+        assertEquals(listOf("Egg yolks", "Whole egg", "Pecorino romano, grated", "Black pepper"), names)
+        assertTrue(steps.steps.all { it.image == null && it.video == null })
     }
 
     @Test

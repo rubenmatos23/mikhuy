@@ -31,11 +31,10 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.crazyapps.mikhuy.game.ProgressRules
-import com.crazyapps.mikhuy.model.Country
 import com.crazyapps.mikhuy.model.Dish
 import com.crazyapps.mikhuy.model.DishSteps
-import com.crazyapps.mikhuy.model.PlayerProgress
 import com.crazyapps.mikhuy.ui.common.MikhuyIcons
+import com.crazyapps.mikhuy.ui.common.LoadingIndicator
 import com.crazyapps.mikhuy.ui.common.PrimaryButton
 import com.crazyapps.mikhuy.ui.common.SecondaryButton
 import com.crazyapps.mikhuy.ui.theme.MikhuyColors
@@ -45,12 +44,14 @@ import com.crazyapps.mikhuy.ui.theme.MikhuyTheme
 @Composable
 internal fun CookFinishPage(
     dish: Dish,
-    country: Country,
-    progress: PlayerProgress,
+    countryName: String,
+    cookedScore: Int?,
     cooked: Int,
+    total: Int,
     steps: DishSteps,
     onBackToSteps: () -> Unit,
     onTakePhoto: () -> Unit,
+    scoring: Boolean = false,
 ) {
     val text = MikhuyTheme.text
     Column(Modifier.fillMaxSize()) {
@@ -65,7 +66,7 @@ internal fun CookFinishPage(
                     color = MikhuyColors.saffron,
                 )
                 Text(steps.serve, style = text.finishBody, color = MikhuyColors.textPrimary)
-                ScoreGoal(dish, country, progress, cooked)
+                ScoreGoal(countryName, cookedScore, cooked, total)
             }
             CookCard(
                 Modifier.width(290.dp).align(Alignment.CenterVertically),
@@ -83,6 +84,7 @@ internal fun CookFinishPage(
         CookFooter {
             SecondaryButton("Back to steps", onBackToSteps, leadingIcon = MikhuyIcons.ArrowLeft)
             Spacer(Modifier.weight(1f))
+            if (scoring) LoadingIndicator(size = 22.dp)
             // Stub until the in-app camera and AI scoring exist.
             PrimaryButton(
                 text = "Take photo",
@@ -103,9 +105,7 @@ internal fun CookFinishPage(
  * (not designed yet).
  */
 @Composable
-private fun ScoreGoal(dish: Dish, country: Country, progress: PlayerProgress, cooked: Int) {
-    val total = country.dishes.size
-    val best = ProgressRules.cookedScore(dish, progress)
+private fun ScoreGoal(countryName: String, best: Int?, cooked: Int, total: Int) {
     val shape = RoundedCornerShape(14.dp)
     Row(
         Modifier
@@ -140,7 +140,7 @@ private fun ScoreGoal(dish: Dish, country: Country, progress: PlayerProgress, co
         Text(
             buildAnnotatedString {
                 if (best == null) {
-                    append("A score of ${ProgressRules.PASSING_SCORE}+ makes ${country.name} ")
+                    append("A score of ${ProgressRules.PASSING_SCORE}+ makes $countryName ")
                     withStyle(SpanStyle(color = MikhuyColors.magenta)) { append("${cooked + 1} of $total") }
                 } else {
                     append("Your best score is ")

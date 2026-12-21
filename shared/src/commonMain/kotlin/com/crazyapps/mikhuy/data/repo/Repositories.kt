@@ -4,6 +4,9 @@ import com.crazyapps.mikhuy.data.DataError
 import com.crazyapps.mikhuy.data.Loaded
 import com.crazyapps.mikhuy.data.api.ApiJson
 import com.crazyapps.mikhuy.data.api.ApiLogger
+import com.crazyapps.mikhuy.data.api.dto.CountryDishesDto
+import com.crazyapps.mikhuy.data.api.dto.DishDto
+import com.crazyapps.mikhuy.data.api.dto.DishStepsDto
 import com.crazyapps.mikhuy.data.api.dto.HomeDto
 import com.crazyapps.mikhuy.data.api.dto.PassportCountryDto
 import com.crazyapps.mikhuy.data.api.dto.PassportDto
@@ -15,7 +18,10 @@ import com.crazyapps.mikhuy.data.source.ReviewResponse
 import com.crazyapps.mikhuy.data.source.ReviewSource
 import com.crazyapps.mikhuy.model.AttemptResult
 import com.crazyapps.mikhuy.model.CountryCode
+import com.crazyapps.mikhuy.model.CountryDishes
+import com.crazyapps.mikhuy.model.DishDetail
 import com.crazyapps.mikhuy.model.DishId
+import com.crazyapps.mikhuy.model.DishSteps
 import com.crazyapps.mikhuy.model.Home
 import com.crazyapps.mikhuy.model.Passport
 import com.crazyapps.mikhuy.model.PassportCountry
@@ -66,6 +72,60 @@ class PassportCountryRepository(private val loader: EndpointLoader) {
     companion object {
         private val CODE = Regex("[A-Z]{3}")
         fun path(code: CountryCode) = "passport/countries/$code"
+    }
+}
+
+/** Codes and ids become part of the request path: anything else is refused before the request. */
+private val COUNTRY_CODE = Regex("[A-Z]{3}")
+private val DISH_ID = Regex("[A-Za-z0-9_-]+")
+
+private fun invalid(what: String) = Loaded.Failed(DataError.Parse("invalid $what"))
+
+/** `GET /countries/{code}/dishes`: the country panel. */
+class CountryDishesRepository(private val loader: EndpointLoader) {
+    suspend fun load(code: CountryCode): Loaded<CountryDishes> {
+        if (!COUNTRY_CODE.matches(code)) return invalid("country code $code")
+        return loader.load(path(code)) { json ->
+            ApiJson.decodeFromString<CountryDishesDto>(json).toDomain().also {
+                check(it.code == code) { "asked for $code, got ${it.code}" }
+            }
+        }
+    }
+
+    companion object {
+        fun path(code: CountryCode) = "countries/$code/dishes"
+    }
+}
+
+/** `GET /dishes/{dishId}`: dish detail. [countryCode] is the country it was opened from. */
+class DishRepository(private val loader: EndpointLoader) {
+    suspend fun load(dishId: DishId, countryCode: CountryCode): Loaded<DishDetail> {
+        if (!DISH_ID.matches(dishId)) return invalid("dish id $dishId")
+        return loader.load(path(dishId)) { json ->
+            ApiJson.decodeFromString<DishDto>(json).toDomain(countryCode).also {
+                check(it.dish.id == dishId) { "asked for $dishId, got ${it.dish.id}" }
+            }
+        }
+    }
+
+    companion object {
+        fun path(dishId: DishId) = "dishes/$dishId"
+    }
+}
+
+/** `GET /dishes/{dishId}/steps`: cook mode, loaded once when cooking starts. */
+class DishStepsRepository(private val loader: EndpointLoader) {
+    suspend fun load(dishId: DishId): Loaded<DishSteps> {
+        if (!DISH_ID.matches(dishId)) return invalid("dish id $dishId")
+        return loader.load(path(dishId)) { json ->
+            ApiJson.decodeFromString<DishStepsDto>(json).toDomain().also {
+                check(it.dishId == dishId) { "asked for $dishId, got ${it.dishId}" }
+            }
+        }
+    }
+
+    companion object {
+        fun path(dishId: DishId) = "dishes/$dishId/steps"
     }
 }
 

@@ -37,6 +37,7 @@ import com.crazyapps.mikhuy.model.DishId
 import com.crazyapps.mikhuy.model.DishStatus
 import com.crazyapps.mikhuy.model.PassportCountry
 import com.crazyapps.mikhuy.ui.common.Flag
+import com.crazyapps.mikhuy.ui.common.LoadingIndicator
 import com.crazyapps.mikhuy.ui.common.MikhuyIcons
 import com.crazyapps.mikhuy.ui.common.ProgressDots
 import com.crazyapps.mikhuy.ui.common.ScreenHeader
@@ -84,7 +85,7 @@ fun PassportCountryScreen(
             country?.let { ProgressDots(it.dishesCooked, total = it.dishesTotal, dotSize = 12.dp, gap = 5.dp) }
         }
         when (state) {
-            LoadState.Loading -> Spacer(Modifier.weight(1f))
+            LoadState.Loading -> LoadingIndicator(Modifier.weight(1f).fillMaxWidth())
             LoadState.Failed -> LoadFailed(onRetry, Modifier.weight(1f))
             is LoadState.Ready -> Column(
                 Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())

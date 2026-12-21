@@ -95,7 +95,7 @@ data class DishJson(
 
     companion object {
         fun from(d: Dish) = DishJson(
-            d.id, d.name, d.difficulty, d.timeMinutes, d.servings, d.image, d.about, d.history,
+            d.id, d.name, requireNotNull(d.difficulty) { "${d.id}: no difficulty" }, d.timeMinutes, d.servings, d.image, d.about, d.history,
             d.ingredients.map(IngredientJson::from),
         )
     }

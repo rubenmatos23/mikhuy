@@ -24,7 +24,8 @@ data class Dish(
     val id: DishId,
     val countryCode: CountryCode,
     val name: String,
-    val difficulty: Difficulty,
+    /** Null when the backend sends a difficulty this app version does not know. */
+    val difficulty: Difficulty?,
     val timeMinutes: Int,
     val servings: Int,
     val about: String,

@@ -9,6 +9,9 @@ import com.crazyapps.mikhuy.data.auth.GoogleSignIn
 import com.crazyapps.mikhuy.data.auth.GoogleSignInResult
 import com.crazyapps.mikhuy.data.device.DeviceStore
 import com.crazyapps.mikhuy.data.repo.AttemptsRepository
+import com.crazyapps.mikhuy.data.repo.CountryDishesRepository
+import com.crazyapps.mikhuy.data.repo.DishRepository
+import com.crazyapps.mikhuy.data.repo.DishStepsRepository
 import com.crazyapps.mikhuy.data.repo.HomeRepository
 import com.crazyapps.mikhuy.data.repo.ReviewRepository
 import com.crazyapps.mikhuy.game.CountryState
@@ -19,12 +22,13 @@ import com.crazyapps.mikhuy.model.AttemptResult
 import com.crazyapps.mikhuy.model.ContinentId
 import com.crazyapps.mikhuy.model.Country
 import com.crazyapps.mikhuy.model.CountryCode
-import com.crazyapps.mikhuy.model.Dish
+import com.crazyapps.mikhuy.model.CountryDishes
+import com.crazyapps.mikhuy.model.DishDetail
 import com.crazyapps.mikhuy.model.DishId
 import com.crazyapps.mikhuy.model.DishSteps
 import com.crazyapps.mikhuy.model.Home
-import com.crazyapps.mikhuy.model.PlayerProgress
 import com.crazyapps.mikhuy.model.ReviewOutcome
+import com.crazyapps.mikhuy.ui.passport.LoadState
 import com.crazyapps.mikhuy.ui.shell.TopBarStats
 import com.crazyapps.mikhuy.resources.Res
 import kotlinx.coroutines.Dispatchers
@@ -93,22 +97,38 @@ data class AppUiState(
     val signIn: SignInStatus = SignInStatus.Idle,
     /** Counts sign-ins, so screens do not show the data of the player before. */
     val signIns: Int = 0,
+    /** Bundled recipes; local data mode only. */
     val countries: List<Country> = emptyList(),
-    val progress: PlayerProgress = PlayerProgress(),
+    /**
+     * Local data mode: only countries with bundled recipes can be opened (a country the payload lists
+     * without them shows "Coming soon", decided 2026-12-06). Remote mode: every country of `/home`.
+     */
+    val requiresBundledRecipes: Boolean = true,
     /** World map payload (`GET /home`). Null when it could not be loaded: the map shows the retry screen. */
     val home: Home? = null,
     /** True once loading home finished, whether it worked or not. */
     val homeLoaded: Boolean = false,
+    /** `GET /home` is on its way (Try again on the map shows a loading circle meanwhile). */
+    val homeLoading: Boolean = false,
+    /** A photo is being scored (`POST /attempts`). */
+    val scoring: Boolean = false,
     /** Kept while the dish detail is open, so Back returns to the same selection. */
     val selectedCountry: CountryCode? = null,
+    /** The panel of [selectedCountry] (`GET /countries/{code}/dishes`). */
+    val countryDishes: LoadState<CountryDishes>? = null,
+    /** The dish of [Screen.DishDetail] (`GET /dishes/{dishId}`), kept through cooking mode. */
+    val dishDetail: LoadState<DishDetail> = LoadState.Loading,
     val contentLoaded: Boolean = false,
     /** Null until the bundled map has been parsed (during the splash). */
     val world: WorldMap? = null,
     val splashAnimationDone: Boolean = false,
     /** Servings chosen on dish detail; reset when a dish is opened, kept through cooking mode. */
     val servings: Int = Servings.MIN,
-    /** Steps of the dish being cooked; set while [screen] is [Screen.Cooking]. */
-    val cookingSteps: DishSteps? = null,
+    /**
+     * Steps of the dish being cooked (`GET /dishes/{dishId}/steps`), loaded once when cooking starts;
+     * set while [screen] is [Screen.Cooking].
+     */
+    val cookingSteps: LoadState<DishSteps>? = null,
     /** Result of the last photo scored while cooking; the popup shows while it does not count. */
     val scoreResult: AttemptResult? = null,
     val reviewRequest: ReviewRequestState = ReviewRequestState.Idle,
@@ -121,7 +141,18 @@ data class AppUiState(
 
     fun country(code: CountryCode?): Country? = code?.let { countriesByCode[it] }
 
-    fun dish(id: DishId): Dish? = countries.firstNotNullOfOrNull { c -> c.dishes.firstOrNull { it.id == id } }
+    /** The loaded dish detail of [id]; null while loading, failed or for another dish. */
+    fun dishDetail(id: DishId): DishDetail? = (dishDetail as? LoadState.Ready)?.value?.takeIf { it.dish.id == id }
+
+    /** Steps of the dish being cooked, once loaded. */
+    val readySteps: DishSteps? get() = (cookingSteps as? LoadState.Ready)?.value
+
+    /** Name of [code]: from its panel payload, else the map. */
+    fun countryName(code: CountryCode): String =
+        (countryDishes as? LoadState.Ready)?.value?.takeIf { it.code == code }?.name
+            ?: world?.country(code)?.name
+            ?: country(code)?.name
+            ?: code
 
     /**
      * Map state per country; countries missing from the map are locked. Only from the home payload:
@@ -131,8 +162,11 @@ data class AppUiState(
 
     fun stateOf(code: CountryCode): CountryState = home?.stateOf(code) ?: CountryState.Locked
 
-    /** Dishes of [country] that count, from the home payload. */
-    fun cookedCount(country: Country): Int = home?.countries?.get(country.code)?.dishesCooked ?: 0
+    /** Dishes of [code] that count, from the home payload. */
+    fun cookedCount(code: CountryCode): Int = home?.countries?.get(code)?.dishesCooked ?: 0
+
+    /** Dishes of [code], from the home payload. */
+    fun dishesTotal(code: CountryCode): Int = home?.countries?.get(code)?.dishesTotal ?: ProgressRules.DISHES_PER_COUNTRY
 
     // --- Navigation rules (pure, unit-tested) -------------------------------------------------
 
@@ -154,7 +188,7 @@ data class AppUiState(
         session = session,
         signIns = signIns,
         countries = countries,
-        progress = progress,
+        requiresBundledRecipes = requiresBundledRecipes,
         contentLoaded = contentLoaded,
         world = world,
         splashAnimationDone = splashAnimationDone,
@@ -168,19 +202,40 @@ data class AppUiState(
     }
 
     /**
-     * New state with [code] selected, or null when the country is locked or has no recipes in the app
-     * (a country the payload lists without bundled content shows "Coming soon", decided 2026-12-06).
+     * New state with [code] selected and its panel loading, or null when the country is locked, or in
+     * local data mode has no bundled recipes ([requiresBundledRecipes]).
      */
     fun selecting(code: CountryCode): AppUiState? {
-        val country = country(code) ?: return null
-        if (country.dishes.isEmpty() || stateOf(code) == CountryState.Locked) return null
-        return copy(selectedCountry = code)
+        if (stateOf(code) == CountryState.Locked) return null
+        if (requiresBundledRecipes && country(code)?.dishes.isNullOrEmpty()) return null
+        val panel = countryDishes?.takeIf { code == selectedCountry } ?: LoadState.Loading
+        return copy(selectedCountry = code, countryDishes = panel)
     }
+
+    /** The panel payload of [code]; ignored when another country is selected by now. */
+    fun withCountryDishes(code: CountryCode, loaded: LoadState<CountryDishes>): AppUiState =
+        if (selectedCountry == code) copy(countryDishes = loaded) else this
 
     /** Opens a dish of the selected country; the selection is kept for Back. */
     fun openingDish(id: DishId): AppUiState {
-        val dish = dish(id) ?: return this
-        return copy(screen = Screen.DishDetail(id), selectedCountry = dish.countryCode, servings = dish.servings, dishReturn = null)
+        if (selectedCountry == null) return this
+        return copy(screen = Screen.DishDetail(id), dishDetail = LoadState.Loading, dishReturn = null)
+    }
+
+    /**
+     * The dish payload of [id], while its detail or cooking mode is open. The first time it arrives,
+     * the servings start at the dish's own.
+     */
+    fun withDishDetail(id: DishId, loaded: LoadState<DishDetail>): AppUiState {
+        val open = when (val s = screen) {
+            is Screen.DishDetail -> s.dishId
+            is Screen.Cooking -> s.dishId
+            else -> null
+        }
+        if (open != id) return this
+        val first = loaded is LoadState.Ready && dishDetail(id) == null
+        val servings = if (first) Servings.clamp((loaded as LoadState.Ready).value.dish.servings) else servings
+        return copy(dishDetail = loaded, servings = servings)
     }
 
     // --- Passport ---
@@ -200,8 +255,8 @@ data class AppUiState(
     /** "Tap to cook it" on a dish not cooked yet: its dish detail; Back returns to this country. */
     fun openingDishFromPassport(id: DishId): AppUiState {
         val from = screen as? Screen.PassportCountry ?: return this
-        val opened = openingDish(id)
-        return if (opened.screen is Screen.DishDetail) opened.copy(dishReturn = from) else this
+        val panel = countryDishes?.takeIf { from.code == selectedCountry }
+        return copy(selectedCountry = from.code, countryDishes = panel).openingDish(id).copy(dishReturn = from)
     }
 
     /** The settings button is only on the map (the stats top bar). */
@@ -211,15 +266,21 @@ data class AppUiState(
 
     // --- Cooking mode ---
 
-    /** Opens the prep checklist of the dish shown on dish detail; ignored anywhere else. */
-    fun startingCooking(steps: DishSteps): AppUiState {
+    /** "Start cooking" on a loaded dish detail: cooking mode, its steps loading. Ignored anywhere else. */
+    fun startingCooking(): AppUiState {
         val detail = screen as? Screen.DishDetail ?: return this
-        if (detail.dishId != steps.dishId) return this
-        return copy(screen = Screen.Cooking(detail.dishId, 0), cookingSteps = steps, leftPrep = false)
+        if (dishDetail(detail.dishId) == null) return this
+        return copy(screen = Screen.Cooking(detail.dishId, 0), cookingSteps = LoadState.Loading, leftPrep = false)
     }
 
-    /** Last cooking page (finish), or -1 outside cooking mode. */
-    val lastCookingPage: Int get() = cookingSteps?.let { it.steps.size + 1 } ?: -1
+    /** The steps of [id], while its cooking mode is open. */
+    fun withCookingSteps(id: DishId, loaded: LoadState<DishSteps>): AppUiState {
+        val cooking = screen as? Screen.Cooking ?: return this
+        return if (cooking.dishId == id) copy(cookingSteps = loaded) else this
+    }
+
+    /** Last cooking page (finish), or -1 outside cooking mode and while the steps load. */
+    val lastCookingPage: Int get() = readySteps?.let { it.steps.size + 1 } ?: -1
 
     /** Prep → step 1 → … → finish. */
     fun cookNext(): AppUiState {
@@ -288,7 +349,7 @@ data class AppUiState(
         Screen.Settings -> copy(screen = Screen.Map)
         is Screen.Passport -> copy(screen = Screen.Settings)
         is Screen.PassportCountry -> copy(screen = Screen.Passport(s.continent))
-        Screen.Map -> copy(selectedCountry = null)
+        Screen.Map -> copy(selectedCountry = null, countryDishes = null)
         Screen.Splash, Screen.Login -> this
     }
 
@@ -298,8 +359,12 @@ data class AppUiState(
 }
 
 class AppViewModel(
-    private val repository: GameRepository,
+    /** Bundled recipes: local data mode only. Null in remote mode, which never reads them. */
+    private val localContent: GameRepository?,
     private val homeRepository: HomeRepository,
+    private val countryDishesRepository: CountryDishesRepository,
+    private val dishRepository: DishRepository,
+    private val stepsRepository: DishStepsRepository,
     private val deviceStore: DeviceStore,
     private val attempts: AttemptsRepository,
     private val reviews: ReviewRepository,
@@ -315,20 +380,40 @@ class AppViewModel(
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(
-        AppUiState(session = if (auth?.isSignedIn == false) SessionState.SignedOut else SessionState.Active),
+        AppUiState(
+            session = if (auth?.isSignedIn == false) SessionState.SignedOut else SessionState.Active,
+            requiresBundledRecipes = localContent != null,
+            contentLoaded = localContent == null,
+        ),
     )
     val state: StateFlow<AppUiState> = _state.asStateFlow()
 
     // Before init, which starts the first load.
     private var loadingHome: Job? = null
+    private var loadingPanel: Job? = null
+    private var loadingDish: Job? = null
+    private var loadingSteps: Job? = null
 
     init {
-        viewModelScope.launch {
-            val countries = repository.countries()
-            val progress = repository.progress()
-            _state.update { it.copy(countries = countries, progress = progress, contentLoaded = true).leaveSplashIfReady() }
+        localContent?.let { content ->
+            viewModelScope.launch {
+                val countries = content.countries()
+                _state.update { it.copy(countries = countries, contentLoaded = true).leaveSplashIfReady() }
+            }
         }
-        viewModelScope.launch { unauthorized.collect { _state.update { it.copy(home = null) } } }
+        // The payloads in memory are old data too, like the deleted cache. Steps already loaded stay:
+        // cooking goes on.
+        viewModelScope.launch {
+            unauthorized.collect {
+                _state.update { s ->
+                    s.copy(
+                        home = null,
+                        countryDishes = s.countryDishes?.let { LoadState.Failed },
+                        dishDetail = LoadState.Failed,
+                    )
+                }
+            }
+        }
         auth?.let { auth ->
             viewModelScope.launch { auth.sessionExpired.collect { endSession(SessionState.Expired) } }
         }
@@ -373,17 +458,18 @@ class AppViewModel(
     }
 
     private fun endSession(session: SessionState) {
-        loadingHome?.cancel()
+        listOf(loadingHome, loadingPanel, loadingDish, loadingSteps).forEach { it?.cancel() }
         _state.update { it.endingSession(session) }
     }
 
     /** Loads the home payload; on failure (nothing cached) the map shows the retry screen. */
     fun refreshHome() {
         loadingHome?.cancel()
+        _state.update { it.copy(homeLoading = true) }
         loadingHome = viewModelScope.launch {
             val loaded = homeRepository.load()
             if (loaded is Loaded.Failed) println("Mikhuy: home not loaded (${loaded.error})")
-            _state.update { it.copy(home = loaded.valueOrNull, homeLoaded = true).leaveSplashIfReady() }
+            _state.update { it.copy(home = loaded.valueOrNull, homeLoaded = true, homeLoading = false).leaveSplashIfReady() }
         }
     }
 
@@ -391,16 +477,48 @@ class AppViewModel(
         _state.update { it.copy(splashAnimationDone = true).leaveSplashIfReady() }
     }
 
-    /** Selects a country with recipes. Returns false for locked countries (nothing changes). */
+    /** Selects a country with recipes and loads its panel. Returns false for locked countries (nothing changes). */
     fun selectCountry(code: CountryCode): Boolean {
         val next = _state.value.selecting(code) ?: return false
         _state.value = next
+        loadCountryDishes()
         return true
     }
 
-    fun clearSelection() = _state.update { it.copy(selectedCountry = null) }
+    /** Loads the panel of the selected country: when it opens, on Try again and after a scored photo. */
+    fun loadCountryDishes() {
+        val code = _state.value.selectedCountry ?: return
+        loadingPanel?.cancel()
+        loadingPanel = viewModelScope.launch {
+            val loaded = countryDishesRepository.load(code)
+            if (loaded is Loaded.Failed) println("Mikhuy: dishes of $code not loaded (${loaded.error})")
+            _state.update { it.withCountryDishes(code, loaded.toLoadState()) }
+        }
+    }
 
-    fun openDish(id: DishId) = _state.update { it.openingDish(id) }
+    fun clearSelection() = _state.update { it.copy(selectedCountry = null, countryDishes = null) }
+
+    fun openDish(id: DishId) {
+        _state.update { it.openingDish(id) }
+        loadDish()
+    }
+
+    /** Loads the dish of the open dish detail (or cooking mode): when it opens, on Try again and after a scored photo. */
+    fun loadDish() {
+        val state = _state.value
+        val id = when (val s = state.screen) {
+            is Screen.DishDetail -> s.dishId
+            is Screen.Cooking -> s.dishId
+            else -> return
+        }
+        val code = state.selectedCountry ?: return
+        loadingDish?.cancel()
+        loadingDish = viewModelScope.launch {
+            val loaded = dishRepository.load(id, code)
+            if (loaded is Loaded.Failed) println("Mikhuy: dish $id not loaded (${loaded.error})")
+            _state.update { it.withDishDetail(id, loaded.toLoadState()) }
+        }
+    }
 
     fun canGoBack(state: AppUiState = _state.value): Boolean = state.canGoBack()
 
@@ -418,31 +536,34 @@ class AppViewModel(
 
     fun openPassportCountry(code: CountryCode) = _state.update { it.openingPassportCountry(code) }
 
-    fun openDishFromPassport(id: DishId) = _state.update { it.openingDishFromPassport(id) }
+    fun openDishFromPassport(id: DishId) {
+        _state.update { it.openingDishFromPassport(id) }
+        loadDish()
+    }
 
     /** Stub: open decision (in-app camera only, or gallery allowed?). Does nothing until decided. */
     fun onUploadImage() = Unit
 
     fun setServings(servings: Int) = _state.update { it.withServings(servings) }
 
-    private var loadingSteps = false
-
-    /** Loads the dish's steps, then opens the prep checklist. On a load error it stays on dish detail. */
+    /** Opens cooking mode and loads all its steps at once, so cooking goes on without a connection. */
     fun startCooking() {
-        val detail = _state.value.screen as? Screen.DishDetail ?: return
-        val dish = _state.value.dish(detail.dishId) ?: return
-        if (loadingSteps) return
-        loadingSteps = true
-        viewModelScope.launch {
-            try {
-                val steps = repository.steps(dish)
-                _state.update { it.startingCooking(steps) }
-            } catch (e: Exception) {
-                if (e is kotlinx.coroutines.CancellationException) throw e
-                println("Mikhuy: could not load steps of ${dish.id}: $e")
-            } finally {
-                loadingSteps = false
-            }
+        val before = _state.value
+        val after = before.startingCooking()
+        if (after === before) return
+        _state.value = after
+        loadSteps()
+    }
+
+    /** Loads the steps of the dish being cooked; Try again calls it after a failure. */
+    fun loadSteps() {
+        val cooking = _state.value.screen as? Screen.Cooking ?: return
+        loadingSteps?.cancel()
+        _state.update { it.withCookingSteps(cooking.dishId, LoadState.Loading) }
+        loadingSteps = viewModelScope.launch {
+            val loaded = stepsRepository.load(cooking.dishId)
+            if (loaded is Loaded.Failed) println("Mikhuy: steps of ${cooking.dishId} not loaded (${loaded.error})")
+            _state.update { it.withCookingSteps(cooking.dishId, loaded.toLoadState()) }
         }
     }
 
@@ -459,10 +580,19 @@ class AppViewModel(
     fun onTakePhoto() {
         if (!sampleScoring) return
         val cooking = _state.value.screen as? Screen.Cooking ?: return
+        if (_state.value.scoring) return
+        _state.update { it.copy(scoring = true) }
         viewModelScope.launch {
-            when (val result = attempts.submit(cooking.dishId, ByteArray(0))) {
+            val result = attempts.submit(cooking.dishId, ByteArray(0))
+            _state.update { it.copy(scoring = false) }
+            when (result) {
                 is Loaded.Failed -> println("Mikhuy: scoring failed (${result.error})")
-                else -> _state.update { it.showingScore(result.valueOrNull!!) }
+                else -> {
+                    _state.update { it.showingScore(result.valueOrNull!!) }
+                    // The new score shows at once on dish detail and in the country panel.
+                    loadDish()
+                    loadCountryDishes()
+                }
             }
             // Every attempt can change the map, the streak and the stats.
             refreshHome()
@@ -484,6 +614,8 @@ class AppViewModel(
     }
 
     fun closeScore() = _state.update { it.closingScore() }
+
+    private fun <T : Any> Loaded<T>.toLoadState(): LoadState<T> = valueOrNull?.let { LoadState.Ready(it) } ?: LoadState.Failed
 
     private companion object {
         const val WORLD_MAP_FILE = "files/world_110m.txt"

@@ -33,7 +33,7 @@ UI (Compose screens)  ──  ViewModels (state + navigation rules)
 | Dates | `String` | `kotlinx.datetime.LocalDate` / `Instant` |
 | Changes when | The contract changes | The UI changes |
 
-One DTO file per endpoint: `HomeDto`, `SettingsDto`, `PassportDto`, `PassportCountryDto`, `AttemptResultDto`, `ReviewRequestDto`. Mappers (`HomeDto.toDomain()` …) live next to the repositories and are unit-tested.
+One DTO file per endpoint: `HomeDto`, `SettingsDto`, `PassportDto`, `PassportCountryDto`, `AttemptResultDto`, `ReviewRequestDto`, and `RecipeDto` for the three recipe endpoints. Mappers (`HomeDto.toDomain()` …) live next to the repositories and are unit-tested.
 
 Mapping rules:
 - An unknown enum string maps to a safe default and is logged once (country state → derived by the rules, see 1.4; dish status → `not_cooked`; continent → skipped).
@@ -63,8 +63,11 @@ Contract tests also parse with a **strict** instance (`ignoreUnknownKeys = false
 | `PassportCountryRepository` | `GET /passport/countries/{code}` | `PassportCountry` (5 dishes with status, best score, photo, date) |
 | `AttemptsRepository` | `POST /attempts` | `AttemptResult` (score, breakdown, tip, streak, manual-review state) |
 | `ReviewRepository` | `POST /attempts/{id}/review` | `ReviewRequest` outcome: `Requested(reviewId)` or `AlreadyPending` (HTTP 409) |
+| `CountryDishesRepository` | `GET /countries/{code}/dishes` | `CountryDishes` (the map panel: state, counts, 5 dishes with status and best score) |
+| `DishRepository` | `GET /dishes/{dishId}` | `DishDetail` (the dish with its ingredients, status, best score) |
+| `DishStepsRepository` | `GET /dishes/{dishId}/steps` | `DishSteps` (tools, serve text, steps), loaded once when cooking starts |
 
-The existing `GameRepository` (recipe content: countries, dishes, steps) stays as it is; later it gets a remote source too (`GET /countries`, …).
+In `Local` mode the three recipe endpoints are answered by `LocalRecipeSource` from the bundled content files and `SampleProgress`, in the contract's shape. `GameRepository` (bundled content) is read in `Local` mode only; in `Remote` mode the map opens every country of `/home`. Recipe photos load through `data/images/RecipeImages`, with its own HTTP client (never the API client with the token): a missing or failed photo shows the placeholder, and cook mode preloads the next step's photo.
 
 **Payload wins over the rules.** Home mapping for each map country:
 1. Country in `countries[]` with a known `state` → that state.
