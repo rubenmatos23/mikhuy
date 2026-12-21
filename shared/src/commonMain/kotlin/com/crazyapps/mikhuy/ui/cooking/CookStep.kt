@@ -37,6 +37,7 @@ import com.crazyapps.mikhuy.model.Dish
 import com.crazyapps.mikhuy.model.Step
 import com.crazyapps.mikhuy.ui.common.MikhuyIcons
 import com.crazyapps.mikhuy.ui.common.PrimaryButton
+import com.crazyapps.mikhuy.ui.common.RecipeImage
 import com.crazyapps.mikhuy.ui.common.SecondaryButton
 import com.crazyapps.mikhuy.ui.common.dashedBorder
 import com.crazyapps.mikhuy.ui.theme.MikhuyColors
@@ -56,7 +57,10 @@ internal fun CookStepPage(
 
     Column(Modifier.fillMaxSize().swipeBetweenPagesUpdated(onNext = onNext, onPrevious = onBack)) {
         CookBody(Modifier.weight(1f)) {
-            StepPhotoPlaceholder(Modifier.width(200.dp).fillMaxHeight())
+            // The photo was preloaded on the page before; a missing or failed one shows the placeholder.
+            RecipeImage(step.image, "Step photo", RoundedCornerShape(16.dp), Modifier.width(200.dp).fillMaxHeight()) {
+                StepPhotoPlaceholder(Modifier.fillMaxSize())
+            }
             Column(
                 // Long steps scroll; the bottom padding keeps the tip box off the footer when scrolled to the end.
                 Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(top = 2.dp, bottom = 12.dp),
@@ -120,7 +124,7 @@ internal fun CookStepPage(
     }
 }
 
-/** Placeholder until step media exists (later a short looping clip). */
+/** Shown when the step has no photo, while it loads and when it fails (later a short looping clip). */
 @Composable
 private fun StepPhotoPlaceholder(modifier: Modifier) {
     Box(

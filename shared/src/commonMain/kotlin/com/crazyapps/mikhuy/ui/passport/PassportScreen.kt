@@ -38,6 +38,7 @@ import com.crazyapps.mikhuy.model.CountryProgressEntry
 import com.crazyapps.mikhuy.model.Passport
 import com.crazyapps.mikhuy.model.PassportContinent
 import com.crazyapps.mikhuy.ui.common.Flag
+import com.crazyapps.mikhuy.ui.common.LoadingIndicator
 import com.crazyapps.mikhuy.ui.common.MikhuyIcons
 import com.crazyapps.mikhuy.ui.common.ProgressDots
 import com.crazyapps.mikhuy.ui.common.ScreenHeader
@@ -80,7 +81,7 @@ fun PassportScreen(
             }
         }
         when (state) {
-            LoadState.Loading -> Spacer(Modifier.weight(1f))
+            LoadState.Loading -> LoadingIndicator(Modifier.weight(1f).fillMaxWidth())
             LoadState.Failed -> LoadFailed(onRetry, Modifier.weight(1f))
             is LoadState.Ready -> {
                 val selected = state.value.continent(continent) ?: state.value.continents.firstOrNull()

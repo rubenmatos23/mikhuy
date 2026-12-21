@@ -39,14 +39,16 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.crazyapps.mikhuy.model.Country
+import com.crazyapps.mikhuy.model.CountryCode
 import com.crazyapps.mikhuy.model.Dish
 import com.crazyapps.mikhuy.model.DishSteps
-import com.crazyapps.mikhuy.model.PlayerProgress
 import com.crazyapps.mikhuy.ui.common.Flag
+import com.crazyapps.mikhuy.ui.common.LoadingIndicator
 import com.crazyapps.mikhuy.ui.common.KeepScreenOn
 import com.crazyapps.mikhuy.ui.common.MikhuyIconButton
 import com.crazyapps.mikhuy.ui.common.MikhuyIcons
+import com.crazyapps.mikhuy.ui.common.PreloadImage
+import com.crazyapps.mikhuy.ui.settings.LoadFailed
 import com.crazyapps.mikhuy.ui.theme.MikhuyColors
 import com.crazyapps.mikhuy.ui.theme.MikhuyTheme
 
@@ -58,10 +60,13 @@ import com.crazyapps.mikhuy.ui.theme.MikhuyTheme
 @Composable
 fun CookingScreen(
     dish: Dish,
-    country: Country,
-    progress: PlayerProgress,
-    /** Dishes of [country] that count. */
+    countryCode: CountryCode,
+    countryName: String,
+    /** Best score of [dish] when it counts; null when it does not count yet. */
+    cookedScore: Int?,
+    /** Dishes of the country that count, and how many it has. */
     cooked: Int,
+    total: Int,
     steps: DishSteps,
     page: Int,
     servings: Int,
@@ -70,15 +75,19 @@ fun CookingScreen(
     onNext: () -> Unit,
     onPrevious: () -> Unit,
     onTakePhoto: () -> Unit,
+    /** A photo is being scored (`POST /attempts`). */
+    scoring: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     KeepScreenOn()
     // Prep ticks are optional and live only while cooking this dish.
     val ticked = remember(dish.id) { mutableStateMapOf<String, Boolean>() }
     val stepCount = steps.steps.size
+    // The next step's photo downloads while this page shows (page p shows step p, steps[p] is the next).
+    PreloadImage(steps.steps.getOrNull(page)?.image)
 
     Column(modifier.fillMaxSize().background(MikhuyColors.background)) {
-        CookingHeader(dish, country, page, stepCount, onExit)
+        CookingHeader(dish.name, countryCode, countryName, page, stepCount, dish.timeMinutes, onExit)
         AnimatedContent(
             targetState = page,
             transitionSpec = {
@@ -101,12 +110,14 @@ fun CookingScreen(
                 )
                 CookingProgress.isFinish(p, stepCount) -> CookFinishPage(
                     dish = dish,
-                    country = country,
-                    progress = progress,
+                    countryName = countryName,
+                    cookedScore = cookedScore,
                     cooked = cooked,
+                    total = total,
                     steps = steps,
                     onBackToSteps = onPrevious,
                     onTakePhoto = onTakePhoto,
+                    scoring = scoring,
                 )
                 else -> CookStepPage(
                     dish = dish,
@@ -120,8 +131,34 @@ fun CookingScreen(
     }
 }
 
+/** Cooking mode while its steps load ([failed] false: only the header) or after they failed (Try again). */
 @Composable
-private fun CookingHeader(dish: Dish, country: Country, page: Int, stepCount: Int, onExit: () -> Unit) {
+fun CookingLoading(
+    dishName: String,
+    countryCode: CountryCode,
+    countryName: String,
+    timeMinutes: Int,
+    failed: Boolean,
+    onExit: () -> Unit,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier.fillMaxSize().background(MikhuyColors.background)) {
+        CookingHeader(dishName, countryCode, countryName, page = 0, stepCount = 0, timeMinutes = timeMinutes, onExit = onExit)
+        if (failed) LoadFailed(onRetry, Modifier.weight(1f)) else LoadingIndicator(Modifier.weight(1f).fillMaxWidth())
+    }
+}
+
+@Composable
+private fun CookingHeader(
+    dishName: String,
+    countryCode: CountryCode,
+    countryName: String,
+    page: Int,
+    stepCount: Int,
+    timeMinutes: Int,
+    onExit: () -> Unit,
+) {
     val text = MikhuyTheme.text
     val isStep = !CookingProgress.isPrep(page) && !CookingProgress.isFinish(page, stepCount)
     Row(
@@ -139,7 +176,7 @@ private fun CookingHeader(dish: Dish, country: Country, page: Int, stepCount: In
     ) {
         MikhuyIconButton(MikhuyIcons.Close, "Exit cooking", onExit, tint = MikhuyColors.textPrimary, iconSize = 20.dp)
         Column(Modifier.width(190.dp)) {
-            Text(dish.name, style = text.cookTitle, color = MikhuyColors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(dishName, style = text.cookTitle, color = MikhuyColors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 CookingProgress.status(page, stepCount),
                 style = text.cookStatus,
@@ -148,9 +185,9 @@ private fun CookingHeader(dish: Dish, country: Country, page: Int, stepCount: In
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             SegmentedBar(page, stepCount, currentColor = if (isStep) MikhuyColors.magenta else MikhuyColors.saffron)
-            DetailLine(CookingProgress.detail(page, stepCount, dish.timeMinutes))
+            DetailLine(CookingProgress.detail(page, stepCount, timeMinutes))
         }
-        Flag(country.code, country.name, Modifier.size(42.dp, 28.dp))
+        Flag(countryCode, countryName, Modifier.size(42.dp, 28.dp))
     }
 }
 

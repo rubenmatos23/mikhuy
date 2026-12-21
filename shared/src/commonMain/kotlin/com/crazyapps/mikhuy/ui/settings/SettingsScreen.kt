@@ -44,6 +44,7 @@ import com.crazyapps.mikhuy.model.SettingsData
 import com.crazyapps.mikhuy.model.SignInProvider
 import com.crazyapps.mikhuy.model.Units
 import com.crazyapps.mikhuy.ui.common.MikhuyIcons
+import com.crazyapps.mikhuy.ui.common.LoadingIndicator
 import com.crazyapps.mikhuy.ui.common.ScreenHeader
 import com.crazyapps.mikhuy.ui.common.formatMonthYear
 import com.crazyapps.mikhuy.ui.common.formatThousands
@@ -78,7 +79,7 @@ fun SettingsScreen(
             Text("Settings", style = text.screenTitle, color = MikhuyColors.textPrimary)
         }
         when (state) {
-            SettingsUiState.Loading -> Spacer(Modifier.weight(1f))
+            SettingsUiState.Loading -> LoadingIndicator(Modifier.weight(1f).fillMaxWidth())
             // The token field stays reachable: a wrong token is a reason to be here.
             SettingsUiState.Failed -> if (developer == null) LoadFailed(onRetry, Modifier.weight(1f)) else {
                 Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp)) {

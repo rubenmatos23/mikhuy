@@ -34,13 +34,12 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.crazyapps.mikhuy.game.ProgressRules
 import com.crazyapps.mikhuy.map.MapCountry
 import com.crazyapps.mikhuy.map.MapGeometry
 import com.crazyapps.mikhuy.map.WorldMap
-import com.crazyapps.mikhuy.model.Country
 import com.crazyapps.mikhuy.model.CountryCode
-import com.crazyapps.mikhuy.model.Dish
+import com.crazyapps.mikhuy.model.DishId
+import com.crazyapps.mikhuy.ui.passport.LoadState
 import com.crazyapps.mikhuy.ui.AppUiState
 import com.crazyapps.mikhuy.ui.theme.MikhuyColors
 import com.crazyapps.mikhuy.ui.theme.MikhuyTheme
@@ -60,13 +59,14 @@ fun WorldMapScreen(
     /** Returns false when the country is locked or has no recipes in the app ("Coming soon"). */
     onSelectCountry: (CountryCode) -> Boolean,
     onCloseCountry: () -> Unit,
-    onDishClick: (Dish) -> Unit,
+    onDishClick: (DishId) -> Unit,
+    onRetryDishes: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
-    val states = remember(state.countries, state.progress, state.home) { state.countryStates() }
-    val selected = state.country(state.selectedCountry)
+    val states = remember(state.home) { state.countryStates() }
+    val selected = state.selectedCountry
     val selectedCooked = selected?.let(state::cookedCount) ?: 0
 
     // "Coming soon" hint for locked countries; the id restarts the timer on every tap.
@@ -98,8 +98,8 @@ fun WorldMapScreen(
         val height = constraints.maxHeight.toFloat()
 
         // Keep the selected country (and its badge) on screen once the map has shrunk.
-        LaunchedEffect(selected?.code) {
-            val mapCountry = selected?.let { world.country(it.code) } ?: return@LaunchedEffect
+        LaunchedEffect(selected) {
+            val mapCountry = selected?.let { world.country(it) } ?: return@LaunchedEffect
             val panel = with(density) { CountryPanelWidth.toPx() }
             val margin = with(density) { 40.dp.toPx() }
             val geo = camera.geometry(world, fullWidth - panel, height)
@@ -114,12 +114,12 @@ fun WorldMapScreen(
                 WorldMapCanvas(
                     world = world,
                     states = states,
-                    selected = selected?.code,
+                    selected = selected,
                     selectedCooked = selectedCooked,
                     camera = camera,
                     onCountryTap = ::onTap,
                     modifier = Modifier.fillMaxSize(),
-                    description = selected?.let { "World map, ${it.name} selected: $selectedCooked of ${it.dishes.size} dishes cooked" }
+                    description = selected?.let { "World map, ${state.countryName(it)} selected: $selectedCooked of ${state.dishesTotal(it)} dishes cooked" }
                         ?: "World map",
                 )
                 androidx.compose.animation.AnimatedVisibility(
@@ -151,19 +151,22 @@ fun WorldMapScreen(
             }
 
             // Remember the last country so the panel keeps its content while sliding out.
-            val lastSelected = remember { mutableStateOf<Country?>(null) }
+            val lastSelected = remember { mutableStateOf<CountryCode?>(null) }
             selected?.let { lastSelected.value = it }
             AnimatedVisibility(
                 visible = selected != null,
                 enter = expandHorizontally(expandFrom = Alignment.Start) + slideInHorizontally { it },
                 exit = shrinkHorizontally(shrinkTowards = Alignment.Start) + slideOutHorizontally { it },
             ) {
-                lastSelected.value?.let { country ->
+                lastSelected.value?.let { code ->
                     CountryPanel(
-                        country = country,
-                        progress = state.progress,
-                        cooked = state.cookedCount(country),
+                        code = code,
+                        name = state.countryName(code),
+                        cooked = state.cookedCount(code),
+                        total = state.dishesTotal(code),
+                        dishes = state.countryDishes ?: LoadState.Loading,
                         onDishClick = onDishClick,
+                        onRetry = onRetryDishes,
                         onClose = onCloseCountry,
                     )
                 }

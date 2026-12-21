@@ -1,7 +1,7 @@
 package com.crazyapps.mikhuy.ui.common
 
 import com.crazyapps.mikhuy.game.ConquestStats
-import com.crazyapps.mikhuy.model.Dish
+import com.crazyapps.mikhuy.model.Difficulty
 import kotlinx.datetime.LocalDate
 
 /** 1240 → "1,240". */
@@ -44,5 +44,6 @@ fun languageName(code: String): String = when (code.lowercase()) {
     else -> code
 }
 
-/** Dish row subtitle: "Medium · 90 min". */
-fun dishMeta(dish: Dish): String = "${dish.difficulty.label} · ${formatDuration(dish.timeMinutes)}"
+/** Dish row subtitle: "Medium · 90 min"; an unknown difficulty is left out. */
+fun dishMeta(difficulty: Difficulty?, minutes: Int): String =
+    listOfNotNull(difficulty?.label, formatDuration(minutes)).joinToString(" · ")

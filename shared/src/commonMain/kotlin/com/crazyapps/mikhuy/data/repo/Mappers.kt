@@ -1,6 +1,10 @@
 package com.crazyapps.mikhuy.data.repo
 
 import com.crazyapps.mikhuy.data.api.dto.AttemptResultDto
+import com.crazyapps.mikhuy.data.api.dto.CountryDishesDto
+import com.crazyapps.mikhuy.data.api.dto.DishDto
+import com.crazyapps.mikhuy.data.api.dto.DishStepsDto
+import com.crazyapps.mikhuy.data.api.dto.IngredientDto
 import com.crazyapps.mikhuy.data.api.dto.HomeDto
 import com.crazyapps.mikhuy.data.api.dto.PassportCountryDto
 import com.crazyapps.mikhuy.data.api.dto.PassportDto
@@ -11,6 +15,16 @@ import com.crazyapps.mikhuy.game.ConquestStats
 import com.crazyapps.mikhuy.game.CountryState
 import com.crazyapps.mikhuy.game.ProgressRules
 import com.crazyapps.mikhuy.model.Account
+import com.crazyapps.mikhuy.model.Amount
+import com.crazyapps.mikhuy.model.CountryCode
+import com.crazyapps.mikhuy.model.CountryDishes
+import com.crazyapps.mikhuy.model.Difficulty
+import com.crazyapps.mikhuy.model.Dish
+import com.crazyapps.mikhuy.model.DishDetail
+import com.crazyapps.mikhuy.model.DishSteps
+import com.crazyapps.mikhuy.model.DishSummary
+import com.crazyapps.mikhuy.model.Ingredient
+import com.crazyapps.mikhuy.model.Step
 import com.crazyapps.mikhuy.model.AttemptResult
 import com.crazyapps.mikhuy.model.ContinentId
 import com.crazyapps.mikhuy.model.CookedDish
@@ -141,22 +155,70 @@ fun PassportCountryDto.toDomain() = PassportCountry(
         CookedDish(
             dishId = it.dishId,
             name = it.name,
-            status = when (it.status) {
-                "cooked" -> DishStatus.Cooked
-                "tried" -> DishStatus.Tried
-                "not_cooked" -> DishStatus.NotCooked
-                // Unknown status: fall back to the passing score on the best score.
-                else -> when {
-                    it.bestScore == null -> DishStatus.NotCooked
-                    ProgressRules.isPassing(it.bestScore) -> DishStatus.Cooked
-                    else -> DishStatus.Tried
-                }
-            },
+            status = dishStatus(it.status, it.bestScore),
             bestScore = it.bestScore,
             photoUrl = it.photoUrl,
             cookedAt = parseDate(it.cookedAt),
         )
     },
+)
+
+/** Unknown status: derived from the best score and the passing score. */
+internal fun dishStatus(status: String, bestScore: Int?): DishStatus = when (status) {
+    "cooked" -> DishStatus.Cooked
+    "tried" -> DishStatus.Tried
+    "not_cooked" -> DishStatus.NotCooked
+    else -> when {
+        bestScore == null -> DishStatus.NotCooked
+        ProgressRules.isPassing(bestScore) -> DishStatus.Cooked
+        else -> DishStatus.Tried
+    }
+}
+
+/** `Easy`, `Medium`, `Hard` in any case; null when unknown. */
+internal fun difficulty(text: String): Difficulty? = Difficulty.entries.firstOrNull { it.label.equals(text, ignoreCase = true) }
+
+fun CountryDishesDto.toDomain() = CountryDishes(
+    code = code,
+    name = name,
+    state = countryState(state, dishesCooked, dishesTotal),
+    dishesCooked = dishesCooked,
+    dishesTotal = dishesTotal,
+    dishes = dishes.map {
+        DishSummary(it.id, it.name, difficulty(it.difficulty), it.timeMinutes, it.servings, it.image, dishStatus(it.status, it.bestScore), it.bestScore)
+    },
+)
+
+/** An amount scales with the servings; otherwise the label is shown as it is. */
+fun IngredientDto.toDomain() = Ingredient(
+    id = id,
+    amount = if (amount != null) Amount.Measured(amount, unit.orEmpty()) else Amount.Text(label.orEmpty()),
+    name = name,
+)
+
+/** The payload has no country: [countryCode] is the one the dish was opened from. */
+fun DishDto.toDomain(countryCode: CountryCode) = DishDetail(
+    dish = Dish(
+        id = id,
+        countryCode = countryCode,
+        name = name,
+        difficulty = difficulty(difficulty),
+        timeMinutes = timeMinutes,
+        servings = servings,
+        about = about,
+        history = history,
+        ingredients = ingredients.map { it.toDomain() },
+        image = image,
+    ),
+    status = dishStatus(status, bestScore),
+    bestScore = bestScore,
+)
+
+fun DishStepsDto.toDomain() = DishSteps(
+    dishId = dishId,
+    tools = tools,
+    serve = serve,
+    steps = steps.map { Step(it.text, it.ingredients, it.tip, it.image, it.video) },
 )
 
 fun PendingReviewDto.toDomain() = PendingReview(reviewId, attemptId, dishId, dishName, parseDate(requestedAt))

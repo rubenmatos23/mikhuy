@@ -16,6 +16,9 @@ import com.crazyapps.mikhuy.data.auth.AuthApi
 import com.crazyapps.mikhuy.data.auth.AuthRepository
 import com.crazyapps.mikhuy.data.device.DeviceStore
 import com.crazyapps.mikhuy.data.repo.AttemptsRepository
+import com.crazyapps.mikhuy.data.repo.CountryDishesRepository
+import com.crazyapps.mikhuy.data.repo.DishRepository
+import com.crazyapps.mikhuy.data.repo.DishStepsRepository
 import com.crazyapps.mikhuy.data.repo.HomeRepository
 import com.crazyapps.mikhuy.data.repo.PassportCountryRepository
 import com.crazyapps.mikhuy.data.repo.PassportRepository
@@ -25,6 +28,7 @@ import com.crazyapps.mikhuy.data.source.EndpointLoader
 import com.crazyapps.mikhuy.data.source.FileJsonCache
 import com.crazyapps.mikhuy.data.source.LocalAttemptSimulation
 import com.crazyapps.mikhuy.data.source.LocalJsonSource
+import com.crazyapps.mikhuy.data.source.LocalRecipeSource
 import com.crazyapps.mikhuy.data.source.RemoteAttemptsSource
 import com.crazyapps.mikhuy.data.source.RemoteJsonSource
 import com.crazyapps.mikhuy.data.source.RemoteReviewSource
@@ -44,8 +48,8 @@ class AppContainer(
     platform: AppPlatform,
     engine: HttpClientEngine? = null,
     localRead: suspend (file: String) -> String = LocalJsonSource.bundledRead,
-    /** Recipe content (bundled for now; later `GET /countries`). */
-    val game: GameRepository = SampleGameRepository(),
+    /** The bundled recipe content and sample progress. Read in local mode only. */
+    private val game: GameRepository = SampleGameRepository(),
     /** HTTP traffic and data errors, debug builds only; release builds log nothing. */
     val apiLogger: ApiLogger? = if (platform.config.debugTools) platformApiLogger() else null,
 ) {
@@ -114,7 +118,8 @@ class AppContainer(
     private val http: HttpClient by lazyHttp
 
     private val loader: EndpointLoader = when (dataMode) {
-        DataMode.Local -> EndpointLoader(LocalJsonSource(localRead), logger = apiLogger)
+        // The recipe endpoints from the bundled content; the other endpoints from their sample files.
+        DataMode.Local -> EndpointLoader(LocalRecipeSource(game, LocalJsonSource(localRead)), logger = apiLogger)
         DataMode.Remote -> EndpointLoader(RemoteJsonSource(http), cache, apiLogger)
     }
 
@@ -129,7 +134,16 @@ class AppContainer(
         null
     }
 
+    /**
+     * Bundled recipes, which decide in local mode which countries can be opened. Null in remote mode,
+     * where every recipe comes from the backend.
+     */
+    val localContent: GameRepository? = game.takeIf { dataMode == DataMode.Local }
+
     val home = HomeRepository(loader)
+    val countryDishes = CountryDishesRepository(loader)
+    val dishes = DishRepository(loader)
+    val dishSteps = DishStepsRepository(loader)
     val settings = SettingsRepository(loader)
     val passport = PassportRepository(loader)
     val passportCountry = PassportCountryRepository(loader)
