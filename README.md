@@ -82,6 +82,13 @@ One-time setup in the repository settings (**Settings → Secrets and variables 
 | `FIREBASE_APP_ID` | secret | Firebase Android app id of `com.crazyapps.mikhuy` (Project settings → Your apps), e.g. `1:123…:android:abc…` |
 | `FIREBASE_TESTER_GROUPS` | variable | Comma-separated tester group aliases from App Distribution → Testers & Groups |
 
+Google sign-in needs the upload key registered too, or tester builds fail with `TYPE_NO_CREDENTIAL`
+("No credentials available"). In the Google Cloud project of `mikhuy.googleWebClientId`, go to
+**APIs & Services → Credentials → Create credentials → OAuth client ID**, type **Android**, package
+`com.crazyapps.mikhuy`, and the upload key's SHA-1 from `keytool -list -v -keystore mikhuy-upload.jks -alias <alias>`
+(or `keytool -printcert -jarfile <tester APK>`). Keep the debug key's client for local builds. A new keystore, or
+Google Play's app signing key, needs its own Android client.
+
 The app does not use any Firebase SDK, so no `google-services.json` is needed. Keystores, `keystore.properties`
 and the service account file are git-ignored; keep the keystore safe, because builds signed with a new key do
 not install over old ones.
