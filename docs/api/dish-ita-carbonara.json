@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "id": "ita-carbonara",
+  "name": "Spaghetti carbonara",
+  "difficulty": "Easy",
+  "timeMinutes": 25,
+  "servings": 4,
+  "image": null,
+  "about": "Spaghetti tossed with crisp guanciale, egg yolks, pecorino and black pepper into a silky sauce, without cream.",
+  "history": "Carbonara appeared in Rome after the Second World War. One theory says it was inspired by the bacon and eggs of American soldiers' rations.",
+  "status": "cooked",
+  "bestScore": 82,
+  "ingredients": [
+    {
+      "id": "spaghetti",
+      "name": "Spaghetti",
+      "amount": 400,
+      "unit": "g",
+      "label": null
+    },
+    {
+      "id": "guanciale",
+      "name": "Guanciale, in strips",
+      "amount": 150,
+      "unit": "g",
+      "label": null
+    },
+    {
+      "id": "egg-yolks",
+      "name": "Egg yolks",
+      "amount": 4,
+      "unit": null,
+      "label": null
+    },
+    {
+      "id": "whole-egg",
+      "name": "Whole egg",
+      "amount": 1,
+      "unit": null,
+      "label": null
+    },
+    {
+      "id": "pecorino-romano",
+      "name": "Pecorino romano, grated",
+      "amount": 80,
+      "unit": "g",
+      "label": null
+    },
+    {
+      "id": "black-pepper",
+      "name": "Black pepper",
+      "amount": null,
+      "unit": null,
+      "label": "To taste"
+    }
+  ]
+}

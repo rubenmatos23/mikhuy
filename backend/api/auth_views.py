@@ -8,23 +8,12 @@ from rest_framework.views import APIView
 
 from accounts import provider_tokens, sessions
 from api import examples, payloads, serializers
+from api.errors import error_body, error_docs
 from api.throttling import AuthRateThrottle
 
 TOKEN_INVALID = "provider_token_invalid"
 PROVIDER_UNAVAILABLE = "provider_unavailable"
 SESSION_EXPIRED = "session_expired"
-
-
-def error_body(code):
-    return {"version": 1, "error": code}
-
-
-def error_docs(description, code):
-    return OpenApiResponse(
-        serializers.AuthErrorSerializer,
-        description,
-        [OpenApiExample(description, value=error_body(code))],
-    )
 
 
 SESSION = OpenApiResponse(

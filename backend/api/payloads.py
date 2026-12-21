@@ -1,9 +1,9 @@
 """Build the data of each payload. `api.serializers` turns it into JSON."""
 
 from accounts.models import Preferences
-from content.models import Continent
+from content.models import Continent, Dish
 from game.models import ManualReview
-from game.progress import country_progress, dish_status, score_stats, streak_weeks, totals
+from game.progress import country_progress, dish_result, score_stats, streak_weeks, totals
 
 DISH_ORDER = ["cooked", "tried", "not_cooked"]
 
@@ -85,8 +85,7 @@ def passport_country(player, country):
             {
                 "dishId": dish.pk,
                 "name": dish.name,
-                "status": dish_status(row),
-                "bestScore": row.best_score if row else None,
+                **dish_result(row),
                 "photoUrl": PHOTO_URL,
                 "cookedAt": row.cooked_at if row else None,
             }
@@ -101,6 +100,75 @@ def passport_country(player, country):
         "dishesTotal": len(dishes),
         "dishes": dishes,
     }
+
+
+def country_dishes(player, country, absolute_url):
+    """`country` is its CountryProgress, so state and counts are those of /home."""
+    progress = {row.dish_id: row for row in player.dish_progress.filter(dish__country=country.code)}
+    dishes = Dish.objects.available().filter(country=country.code).order_by("order", "pk")
+    return {
+        "version": 1,
+        "name": country.name,
+        **_country(country),
+        "dishes": [_dish_summary(dish, progress.get(dish.pk), absolute_url) for dish in dishes],
+    }
+
+
+def dish_detail(player, dish, absolute_url):
+    return {
+        "version": 1,
+        **_dish_summary(dish, player.dish_progress.filter(dish=dish).first(), absolute_url),
+        "about": dish.about,
+        "history": dish.history,
+        "ingredients": [
+            {
+                "id": ingredient.key,
+                "name": ingredient.name,
+                "amount": ingredient.amount,
+                "unit": ingredient.unit or None,
+                "label": ingredient.label or None,
+            }
+            for ingredient in dish.ingredients.all()
+        ],
+    }
+
+
+def dish_steps(dish, absolute_url):
+    return {
+        "version": 1,
+        "dishId": dish.pk,
+        "tools": [tool.name for tool in dish.tools.all()],
+        "serve": dish.serve,
+        "steps": [
+            {
+                "text": step.text,
+                "ingredients": [row.ingredient.key for row in step.step_ingredients.all()],
+                "tip": step.tip or None,
+                "image": _media_url(step.image, absolute_url),
+                "video": _media_url(step.video, absolute_url),
+            }
+            for step in dish.steps.all()
+        ],
+    }
+
+
+def _dish_summary(dish, progress, absolute_url):
+    return {
+        "id": dish.pk,
+        "name": dish.name,
+        "difficulty": dish.difficulty.capitalize(),  # Whatever the case in the database.
+        "timeMinutes": dish.minutes,
+        "servings": dish.servings,
+        "image": _media_url(dish.image, absolute_url),
+        **dish_result(progress),
+    }
+
+
+def _media_url(file, absolute_url):
+    """Full URL of an upload, or the URL itself when it came from the content files."""
+    if not file:
+        return None
+    return file.name if file.name.startswith("https://") else absolute_url(file.url)
 
 
 def attempt_result(player, attempt):

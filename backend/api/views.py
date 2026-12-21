@@ -9,8 +9,10 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from api import examples, payloads, serializers
-from content.models import Country
+from api.errors import error_body, error_docs
+from content.models import Country, Dish
 from game.models import Attempt
+from game.progress import country_progress
 from game.services import ReviewNotAllowed, request_review, submit_attempt
 
 TIME_ZONE_HEADER = OpenApiParameter(
@@ -37,6 +39,8 @@ def error(description, detail):
 
 
 REVIEW_CONFLICT = "A review is already pending, or this attempt was already reviewed."
+COUNTRY_NOT_FOUND = "country_not_found"
+DISH_NOT_FOUND = "dish_not_found"
 UNAUTHORIZED = error("No valid token", "Authentication credentials were not provided.")
 
 
@@ -114,6 +118,94 @@ class PassportCountryView(PlayerView):
         country = get_object_or_404(Country.objects.playable(), pk=code)
         data = payloads.passport_country(request.user, country)
         return Response(serializers.PassportCountrySerializer(data).data)
+
+
+def not_found(code):
+    return Response(error_body(code), status=status.HTTP_404_NOT_FOUND)
+
+
+class CountryDishesView(PlayerView):
+    @extend_schema(
+        operation_id="country_dishes",
+        summary="The 5 dishes of a country, in recipe order",
+        tags=["recipes"],
+        parameters=[
+            TIME_ZONE_HEADER,
+            OpenApiParameter(
+                "code",
+                str,
+                OpenApiParameter.PATH,
+                description="ISO 3166-1 alpha-3 code",
+                examples=[OpenApiExample("Italy", value="ITA")],
+            ),
+        ],
+        responses={
+            200: ok(serializers.CountryDishesSerializer, examples.COUNTRY_DISHES),
+            401: UNAUTHORIZED,
+            404: error_docs("Unknown or unpublished country", COUNTRY_NOT_FOUND),
+        },
+    )
+    def get(self, request, code):
+        countries = country_progress(request.user, code)
+        if not countries:
+            return not_found(COUNTRY_NOT_FOUND)
+        data = payloads.country_dishes(request.user, countries[0], request.build_absolute_uri)
+        return Response(serializers.CountryDishesSerializer(data).data)
+
+
+DISH_ID = OpenApiParameter(
+    "dishId",
+    str,
+    OpenApiParameter.PATH,
+    examples=[OpenApiExample("Carbonara", value="ita-carbonara")],
+)
+
+
+class DishView(PlayerView):
+    @extend_schema(
+        operation_id="dish",
+        summary="Dish detail with its ingredients",
+        description="An ingredient has an `amount` for `servings` people, or a `label`.",
+        tags=["recipes"],
+        parameters=[TIME_ZONE_HEADER, DISH_ID],
+        responses={
+            200: ok(serializers.DishSerializer, examples.DISH),
+            401: UNAUTHORIZED,
+            404: error_docs("Unknown or unpublished dish", DISH_NOT_FOUND),
+        },
+    )
+    def get(self, request, dishId):
+        dish = Dish.objects.available().prefetch_related("ingredients").filter(pk=dishId).first()
+        if dish is None:
+            return not_found(DISH_NOT_FOUND)
+        data = payloads.dish_detail(request.user, dish, request.build_absolute_uri)
+        return Response(serializers.DishSerializer(data).data)
+
+
+class DishStepsView(PlayerView):
+    @extend_schema(
+        operation_id="dish_steps",
+        summary="Cook mode: tools and steps",
+        description="`ingredients` of a step are ingredient ids of the same dish.",
+        tags=["recipes"],
+        parameters=[TIME_ZONE_HEADER, DISH_ID],
+        responses={
+            200: ok(serializers.DishStepsSerializer, examples.DISH_STEPS),
+            401: UNAUTHORIZED,
+            404: error_docs("Unknown or unpublished dish", DISH_NOT_FOUND),
+        },
+    )
+    def get(self, request, dishId):
+        dish = (
+            Dish.objects.available()
+            .prefetch_related("tools", "steps__step_ingredients__ingredient")
+            .filter(pk=dishId)
+            .first()
+        )
+        if dish is None:
+            return not_found(DISH_NOT_FOUND)
+        data = payloads.dish_steps(dish, request.build_absolute_uri)
+        return Response(serializers.DishStepsSerializer(data).data)
 
 
 class AttemptCreateView(PlayerView):

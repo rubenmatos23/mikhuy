@@ -23,7 +23,7 @@ uv run manage.py runserver
 ```
 
 - **Demo data:** `seed_demo` imports the recipes if needed, creates the player of `docs/api` and prints its API token. Run it again to reset that player. France gets placeholder dishes, because it has no recipes yet.
-- **Recipes only:** `manage.py import_content`. Running it again overwrites recipe text with the app's files, and keeps `published` flags and images.
+- **Recipes only:** `manage.py import_content`. Running it again overwrites recipe text with the app's files, and keeps `published` flags, and keeps images and videos where the files have `null`.
 - **Admin:** `manage.py createsuperuser`, then http://localhost:8000/admin/. Manual reviews are under Game.
 - **Swagger:** http://localhost:8000/api/docs/ . Press Authorize and enter `Token <the printed token>`. ReDoc is at `/api/redoc/`, the schema at `/api/schema/`.
 - **Token for another player:** `manage.py drf_create_token <username>`.
@@ -65,7 +65,7 @@ uv run manage.py spectacular --validate --fail-on-warn --file schema.tmp.yml
 | `game` | Attempts, progress, reviews, streak, scoring. All changes go through `services.py` |
 | `api` | Endpoints: `serializers.py` is the JSON shape, `payloads.py` fills it |
 
-A country is in the app when it is published and has exactly 5 published dishes (the "in the app" column in the admin).
+A country is in the app when it is published and has exactly 5 published dishes (the "in the app" column in the admin). The ingredients of a step, in order, are edited on the step's own page: press Change next to the step on the dish page.
 
 ## Deploying
 

@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "code": "ITA",
+  "name": "Italy",
+  "state": "in_progress",
+  "dishesCooked": 2,
+  "dishesTotal": 5,
+  "dishes": [
+    {
+      "id": "ita-carbonara",
+      "name": "Spaghetti carbonara",
+      "difficulty": "Easy",
+      "timeMinutes": 25,
+      "servings": 4,
+      "image": null,
+      "status": "cooked",
+      "bestScore": 82
+    },
+    {
+      "id": "ita-pizza-margherita",
+      "name": "Pizza margherita",
+      "difficulty": "Medium",
+      "timeMinutes": 120,
+      "servings": 4,
+      "image": null,
+      "status": "not_cooked",
+      "bestScore": null
+    },
+    {
+      "id": "ita-risotto-milanese",
+      "name": "Risotto alla milanese",
+      "difficulty": "Medium",
+      "timeMinutes": 40,
+      "servings": 4,
+      "image": null,
+      "status": "tried",
+      "bestScore": 42
+    },
+    {
+      "id": "ita-lasagne",
+      "name": "Lasagne alla bolognese",
+      "difficulty": "Hard",
+      "timeMinutes": 180,
+      "servings": 6,
+      "image": null,
+      "status": "not_cooked",
+      "bestScore": null
+    },
+    {
+      "id": "ita-tiramisu",
+      "name": "Tiramisù",
+      "difficulty": "Easy",
+      "timeMinutes": 30,
+      "servings": 6,
+      "image": null,
+      "status": "cooked",
+      "bestScore": 76
+    }
+  ]
+}

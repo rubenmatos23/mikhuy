@@ -6,7 +6,7 @@ from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
-from content.models import Continent, Country, Dish, Pack
+from content.models import Continent, Country, Dish, Pack, StepIngredient
 
 # In passport order. Antarctica is left out on purpose.
 CONTINENTS = [
@@ -22,7 +22,8 @@ CONTINENTS = [
 class Command(BaseCommand):
     help = (
         "Load continents, countries and recipes from the app's bundled content. Safe to run "
-        "again: text is overwritten by the files; published flags and images are kept."
+        "again: text is overwritten by the files; published flags are kept, and so are images "
+        "and videos where the files have none."
     )
 
     def add_arguments(self, parser):
@@ -75,6 +76,7 @@ def import_dish(country, pack, order, recipe, guide):
         "about": recipe["about"],
         "history": recipe["history"],
         "serve": guide["serve"],
+        **media(recipe, "image"),
     }
     dish, _ = Dish.objects.update_or_create(
         pk=recipe["id"],
@@ -100,10 +102,30 @@ def import_dish(country, pack, order, recipe, guide):
     sync_rows(dish.tools, [{"name": name} for name in guide["tools"]])
     steps = sync_rows(
         dish.steps,
-        [{"text": step["text"], "tip": step.get("tip") or ""} for step in guide["steps"]],
+        [
+            {
+                "text": step["text"],
+                "tip": step.get("tip") or "",
+                **media(step, "image", "video"),
+            }
+            for step in guide["steps"]
+        ],
     )
-    for row, step in zip(steps, guide["steps"], strict=True):
-        row.ingredients.set([ingredients[key] for key in step["ingredients"]])
+    StepIngredient.objects.filter(step__dish=dish).delete()
+    StepIngredient.objects.bulk_create(
+        StepIngredient(step=row, ingredient=ingredients[key], order=position)
+        for row, step in zip(steps, guide["steps"], strict=True)
+        for position, key in enumerate(step["ingredients"], start=1)
+    )
+
+
+def media(item, *fields):
+    """The URLs in the file. A null is left out, so that an upload in the admin is kept."""
+    values = {field: item[field] for field in fields if item.get(field)}
+    for field, url in values.items():
+        if not url.startswith("https://"):
+            raise CommandError(f"{field} must be a full https URL or null, not {url!r}.")
+    return values
 
 
 def sync_rows(manager, items):

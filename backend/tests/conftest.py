@@ -3,6 +3,7 @@ from io import BytesIO
 import pytest
 from django.core.cache import cache
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
 from django.utils import timezone
 from PIL import Image
 from rest_framework.test import APIClient
@@ -31,6 +32,11 @@ def sign_in_settings(settings):
 @pytest.fixture
 def player(db):
     return PlayerFactory()
+
+
+@pytest.fixture
+def imported(db):
+    call_command("import_content", verbosity=0)
 
 
 @pytest.fixture
