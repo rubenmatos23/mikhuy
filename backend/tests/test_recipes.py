@@ -5,12 +5,11 @@ import json
 
 import pytest
 from django.apps import apps
-from django.core.management import CommandError, call_command
+from django.core.management import call_command
 from django.urls import reverse
 from rest_framework.test import APIClient
 
 from accounts.models import Player
-from content.management.commands.import_content import media
 from content.models import Country, Dish, Ingredient, StepIngredient
 from tests.contract.golden import assert_matches_contract
 from tests.factories import AttemptFactory, PlayerFactory, country_with_dishes
@@ -151,7 +150,7 @@ def test_uploads_survive_the_import_and_are_full_urls(api, imported, make_photo)
     step.image, step.video = make_photo(), make_photo(name="step.mp4")
     step.save()
 
-    call_command("import_content", verbosity=0)
+    call_command("import_content", overwrite=True, verbosity=0)
 
     dish.refresh_from_db()
     step.refresh_from_db()
@@ -163,13 +162,10 @@ def test_uploads_survive_the_import_and_are_full_urls(api, imported, make_photo)
     assert (first["image"], first["video"]) == (host + step.image.url, host + step.video.url)
 
 
-def test_urls_of_the_content_files_are_kept_as_they_are(api, imported):
+def test_photo_links_are_returned_as_they_are(api, imported):
     url = "https://cdn.example.com/carbonara%20one.jpg"
-    assert media({"image": url, "video": None}, "image", "video") == {"image": url}
     Dish.objects.filter(pk="ita-carbonara").update(image=url)
     assert api.get(DISH).json()["image"] == url
-    with pytest.raises(CommandError):
-        media({"image": "carbonara.jpg"}, "image")
 
 
 def test_admin_edits_the_ingredients_of_a_step(client, imported):

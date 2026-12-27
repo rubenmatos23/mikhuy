@@ -255,7 +255,7 @@ The passport-country `status` is derived: `cooked` if `best_score >= 50`, `tried
 
 Serializers are written per payload (not `ModelSerializer` dumps), so the JSON is exactly the contract: camelCase keys, `null` for missing optionals, dates as ISO 8601, `version` on every payload. All endpoints require authentication; `/api/v1/` prefix in the URL config, with the paths of `docs/api` below it.
 
-Later content endpoints (`GET /countries`, `/countries/{code}/dishes`, `/dishes/{id}/steps`) return the shape of today's bundled content files. A `manage.py import_content` command seeds the database from `shared/src/commonMain/composeResources/files/content`, so the 25 sample recipes are not typed in twice.
+Later content endpoints (`GET /countries`, `/countries/{code}/dishes`, `/dishes/{id}/steps`) return the shape of today's bundled content files. A `manage.py import_content` command seeds the database from `shared/src/commonMain/composeResources/files/content`, so the 25 sample recipes are not typed in twice. After that the database is the source of truth: `export_content` and `import_content --from <folder> --overwrite` take content out and back in the same format (`backend/README.md`, "Editing content in files").
 
 ### 2.4 Django admin
 

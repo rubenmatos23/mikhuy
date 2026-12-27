@@ -23,7 +23,7 @@ uv run manage.py runserver
 ```
 
 - **Demo data:** `seed_demo` imports the recipes if needed, creates the player of `docs/api` and prints its API token. Run it again to reset that player. France gets placeholder dishes, because it has no recipes yet.
-- **Recipes only:** `manage.py import_content`. Running it again overwrites recipe text with the app's files, and keeps `published` flags, and keeps images and videos uploaded in the admin.
+- **Recipes only:** `manage.py import_content` adds the app's bundled recipes that the database does not have. It never changes existing ones, see [Editing content in files](#editing-content-in-files).
 - **Admin:** `manage.py createsuperuser`, then http://localhost:8000/admin/. Manual reviews are under Game.
 - **Swagger:** http://localhost:8000/api/docs/ . Press Authorize and enter `Token <the printed token>`. ReDoc is at `/api/redoc/`, the schema at `/api/schema/`.
 - **Token for another player:** `manage.py drf_create_token <username>`.
@@ -52,9 +52,29 @@ Two storages, set up in `mikhuy/settings.py`: `content` for the recipe photos (p
 - **`manage.py check_r2`:** saves, reads, fetches and deletes a test file in both buckets, and checks that `attempts` refuses unsigned URLs.
   - `NoSuchBucket` although the bucket exists: buckets in the EU jurisdiction need the endpoint `https://<account id>.eu.r2.cloudflarestorage.com`.
   - `CERTIFICATE_VERIFY_FAILED`: an antivirus such as Norton is probably scanning HTTPS with its own certificate. Exclude the R2 hosts there, or point `AWS_CA_BUNDLE` and `REQUESTS_CA_BUNDLE` at a file that also contains its root certificate. Do not turn verification off.
-- **`manage.py import_images <folder> [--dry-run]`:** uploads `<dishId>.jpg`, `<dishId>-step-<n>.jpg` and `<dishId>-ref-<n>.jpg` (also `.png` and `.webp`). It replaces current photos, skips unchanged ones, and lists the files it cannot place.
+- **`manage.py import_images <folder> [--dry-run]`:** uploads `<dishId>.jpg`, `<dishId>-step-<n>.jpg` and `<dishId>-ref-<n>.jpg` (also `.png` and `.webp`). It replaces current photos, skips unchanged ones (also those of `export_images`), and lists the files it cannot place. `<n>` counts from 1 in the order of the dish page.
 - **`manage.py clean_images [--delete]`:** a replaced photo stays in the bucket, because apps may still show its old URL. This lists the unused ones, and deletes them with `--delete`. It only looks at its own database: **never use `--delete` on a bucket that another environment also uses.** Give staging, production and local development their own buckets.
 - Step videos are not on R2 yet: they use the local disk.
+
+## Editing content in files
+
+The database is the source of truth for recipes. The files bundled with the app are only for its Local mode, the tests and a new database. To edit content in files, export it, edit it, and import it again:
+
+```sh
+uv run manage.py export_content --out ../../content-export
+uv run manage.py export_images --out ../../photos-export
+uv run manage.py import_content --from ../../content-export --overwrite --dry-run
+uv run manage.py import_content --from ../../content-export --overwrite
+uv run manage.py import_images ../../photos-export
+```
+
+- All four take `--country ITA` and `--dish ita-carbonara`. The two imports take `--dry-run`.
+- **Check the first lines of the output:** the database host, and for images the bucket. `DATABASE_URL` and the `R2_*` variables must belong to the same environment. Imports ask before writing to a host other than localhost, unless `--yes` is given.
+- **`import_content`** only adds what is missing. With `--overwrite` it also updates existing content, and removes the steps, ingredients and tools that are no longer in the file: `--dry-run` lists them as `REMOVE`. It never deletes a dish or a photo. All files are checked first, and one mistake changes nothing.
+- **Optional keys:** fields that the bundled files do not have, such as `published`, `order` or `localName`. A missing key leaves the value as it is. The order of dishes is their `order`, not their place in the file.
+- **Do not change ids:** a dish `id` or ingredient `id` that is not in the database is a new one.
+- **Photos:** `image` is `null` for a photo uploaded to the storage; `export_images` has the file. Uploaded step videos are not exported.
+- Exports refuse to write over existing files. Keep them out of the repository.
 
 ## Tests and checks
 
@@ -73,7 +93,7 @@ uv run manage.py spectacular --validate --fail-on-warn --file schema.tmp.yml
 | Folder | What |
 | --- | --- |
 | `accounts` | Player (the user model), identities, preferences, public ids |
-| `content` | Countries, dishes and recipes, `import_content` |
+| `content` | Countries, dishes and recipes, export and import (`recipe_files.py` is the file format) |
 | `game` | Attempts, progress, reviews, streak, scoring. All changes go through `services.py` |
 | `api` | Endpoints: `serializers.py` is the JSON shape, `payloads.py` fills it |
 
