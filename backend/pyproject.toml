@@ -30,7 +30,7 @@ dev = ["factory-boy", "pytest", "pytest-django", "ruff"]
 package = false
 
 [tool.pytest.ini_options]
-DJANGO_SETTINGS_MODULE = "mikhuy.settings"
+DJANGO_SETTINGS_MODULE = "tests.settings"
 testpaths = ["tests"]
 
 [tool.ruff]

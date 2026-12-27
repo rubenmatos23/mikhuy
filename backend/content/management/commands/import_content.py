@@ -6,6 +6,7 @@ from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
+from content.images import is_upload
 from content.models import Continent, Country, Dish, Pack, StepIngredient
 
 # In passport order. Antarctica is left out on purpose.
@@ -23,7 +24,7 @@ class Command(BaseCommand):
     help = (
         "Load continents, countries and recipes from the app's bundled content. Safe to run "
         "again: text is overwritten by the files; published flags are kept, and so are images "
-        "and videos where the files have none."
+        "and videos uploaded in the admin."
     )
 
     def add_arguments(self, parser):
@@ -78,6 +79,7 @@ def import_dish(country, pack, order, recipe, guide):
         "serve": guide["serve"],
         **media(recipe, "image"),
     }
+    keep_uploads(Dish.objects.filter(pk=recipe["id"]).first(), values)
     dish, _ = Dish.objects.update_or_create(
         pk=recipe["id"],
         defaults=values,
@@ -128,6 +130,13 @@ def media(item, *fields):
     return values
 
 
+def keep_uploads(row, values):
+    """An upload in the admin wins over a URL in the files."""
+    for field in ("image", "video"):
+        if field in values and is_upload(getattr(row, field, None)):
+            del values[field]
+
+
 def sync_rows(manager, items):
     """Match rows to items by position, so that images added in the admin stay on their row."""
     existing = list(manager.all())
@@ -136,6 +145,7 @@ def sync_rows(manager, items):
         values = {**item, "order": index + 1}
         if index < len(existing):
             row = existing[index]
+            keep_uploads(row, values)
             for field, value in values.items():
                 setattr(row, field, value)
             row.save()

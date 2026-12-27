@@ -2,6 +2,7 @@ from datetime import timedelta
 from pathlib import Path
 
 from django.conf import settings
+from django.core.files.storage import storages
 from django.db import models, transaction
 from django.db.models import Q
 from django.db.models.signals import post_delete
@@ -10,6 +11,11 @@ from django.utils import timezone
 
 from accounts.public_ids import PublicIdModel
 from game.weeks import week_start
+
+
+def attempts_storage():
+    """A callable, so that migrations name this function and not the storage's credentials."""
+    return storages["attempts"]
 
 
 def attempt_photo_path(attempt, filename):
@@ -24,7 +30,7 @@ class Attempt(PublicIdModel):
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="attempts"
     )
     dish = models.ForeignKey("content.Dish", on_delete=models.PROTECT, related_name="attempts")
-    photo = models.ImageField(upload_to=attempt_photo_path, blank=True)
+    photo = models.ImageField(storage=attempts_storage, upload_to=attempt_photo_path, blank=True)
     photo_hash = models.CharField(
         max_length=64, blank=True, help_text="Perceptual hash, for the later duplicate check."
     )

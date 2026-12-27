@@ -2,6 +2,7 @@ from io import BytesIO
 
 import pytest
 from django.core.cache import cache
+from django.core.files.storage import FileSystemStorage
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.utils import timezone
@@ -10,13 +11,32 @@ from rest_framework.test import APIClient
 from rest_framework_simplejwt.tokens import AccessToken
 
 from accounts import provider_tokens
+from content.models import Dish, ReferencePhoto, Step
+from game.models import Attempt
 from tests import provider_keys as keys
 from tests.factories import PlayerFactory
 
 
 @pytest.fixture(autouse=True)
-def media_root(settings, tmp_path):
+def media_root(settings, tmp_path, monkeypatch):
     settings.MEDIA_ROOT = tmp_path
+    local = settings.STORAGES
+    settings.STORAGES = {
+        **local,
+        **{
+            alias: {
+                **local[alias],
+                "OPTIONS": {**local[alias]["OPTIONS"], "location": tmp_path / alias},
+            }
+            for alias in ("content", "attempts")
+        },
+    }
+    # The fields took their storage when the models were loaded.
+    for field in (Dish.image, Step.image, ReferencePhoto.image, Attempt.photo):
+        storage = field.field.storage
+        assert isinstance(storage, FileSystemStorage)
+        folder = "attempts" if field is Attempt.photo else "content"
+        monkeypatch.setattr(storage, "location", str(tmp_path / folder))
     return tmp_path
 
 
