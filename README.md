@@ -64,7 +64,7 @@ contract's golden files: `ContractTest` parses them (embedded at build time by `
 with a version name (e.g. `0.3.0`), the build type and optional release notes. The version code is the
 workflow run number, so every build installs over the previous one.
 
-- `debug` (default) keeps the debug tools, such as the sample score after "Take photo"; `release` does not.
+- `debug` (default) keeps the debug tools, such as the score picker behind "Take photo"; `release` does not.
 - Both are signed with the same upload key from the secrets below. Local builds are unchanged: without
   `keystore.properties` they use the usual debug key. A phone with a local debug build must uninstall it before
   installing a tester build (different keys).

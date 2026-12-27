@@ -16,6 +16,7 @@ import com.crazyapps.mikhuy.data.source.AttemptsSource
 import com.crazyapps.mikhuy.data.source.EndpointLoader
 import com.crazyapps.mikhuy.data.source.ReviewResponse
 import com.crazyapps.mikhuy.data.source.ReviewSource
+import com.crazyapps.mikhuy.data.source.SimulatedAttemptsSource
 import com.crazyapps.mikhuy.model.AttemptResult
 import com.crazyapps.mikhuy.model.CountryCode
 import com.crazyapps.mikhuy.model.CountryDishes
@@ -133,6 +134,12 @@ class DishStepsRepository(private val loader: EndpointLoader) {
 class AttemptsRepository(private val source: AttemptsSource, private val logger: ApiLogger? = null) {
     suspend fun submit(dishId: DishId, photo: ByteArray): Loaded<AttemptResult> =
         loading("POST attempts ($dishId)", logger) { source.submit(dishId, photo).toDomain() }
+}
+
+/** `POST /attempts` with a score chosen by a tester. Exists in debug builds only (AppContainer). */
+class SimulatedAttemptsRepository(private val source: SimulatedAttemptsSource, private val logger: ApiLogger? = null) {
+    suspend fun submit(dishId: DishId, score: Int): Loaded<AttemptResult> =
+        loading("POST attempts ($dishId, simulated score $score)", logger) { source.submitScore(dishId, score).toDomain() }
 }
 
 /** `POST /attempts/{attemptId}/review`. */

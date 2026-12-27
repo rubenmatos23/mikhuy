@@ -24,14 +24,19 @@ import com.crazyapps.mikhuy.data.repo.PassportCountryRepository
 import com.crazyapps.mikhuy.data.repo.PassportRepository
 import com.crazyapps.mikhuy.data.repo.ReviewRepository
 import com.crazyapps.mikhuy.data.repo.SettingsRepository
+import com.crazyapps.mikhuy.data.repo.SimulatedAttemptsRepository
 import com.crazyapps.mikhuy.data.source.EndpointLoader
 import com.crazyapps.mikhuy.data.source.FileJsonCache
 import com.crazyapps.mikhuy.data.source.LocalAttemptSimulation
 import com.crazyapps.mikhuy.data.source.LocalJsonSource
+import com.crazyapps.mikhuy.data.source.LocalProgressSource
 import com.crazyapps.mikhuy.data.source.LocalRecipeSource
+import com.crazyapps.mikhuy.data.source.LocalScores
 import com.crazyapps.mikhuy.data.source.RemoteAttemptsSource
 import com.crazyapps.mikhuy.data.source.RemoteJsonSource
 import com.crazyapps.mikhuy.data.source.RemoteReviewSource
+import com.crazyapps.mikhuy.data.source.RemoteSimulatedAttemptsSource
+import com.crazyapps.mikhuy.data.source.ScoredGameRepository
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
 import kotlinx.coroutines.cancel
@@ -117,9 +122,18 @@ class AppContainer(
     }
     private val http: HttpClient by lazyHttp
 
+    /** Local mode: scores chosen in this session, shown on every screen like the backend would. */
+    private val localScores = LocalScores()
+
     private val loader: EndpointLoader = when (dataMode) {
         // The recipe endpoints from the bundled content; the other endpoints from their sample files.
-        DataMode.Local -> EndpointLoader(LocalRecipeSource(game, LocalJsonSource(localRead)), logger = apiLogger)
+        DataMode.Local -> {
+            val scored = ScoredGameRepository(game, localScores)
+            EndpointLoader(
+                LocalRecipeSource(scored, LocalProgressSource(LocalJsonSource(localRead), scored, localScores)),
+                logger = apiLogger,
+            )
+        }
         DataMode.Remote -> EndpointLoader(RemoteJsonSource(http), cache, apiLogger)
     }
 
@@ -129,6 +143,7 @@ class AppContainer(
             store = deviceStore,
             sampleResult = { localRead(ATTEMPT_SAMPLE_FILE) },
             dishName = { id -> game.countries().firstNotNullOfOrNull { c -> c.dishes.firstOrNull { it.id == id } }?.name },
+            scores = localScores,
         )
     } else {
         null
@@ -148,6 +163,13 @@ class AppContainer(
     val passport = PassportRepository(loader)
     val passportCountry = PassportCountryRepository(loader)
     val attempts = AttemptsRepository(localSimulation ?: RemoteAttemptsSource(http), apiLogger)
+
+    /** Attempts with a chosen score (the score picker). Null in release builds, which never send one. */
+    val simulatedAttempts: SimulatedAttemptsRepository? = if (config.debugTools) {
+        SimulatedAttemptsRepository(localSimulation ?: RemoteSimulatedAttemptsSource(http), apiLogger)
+    } else {
+        null
+    }
     val review = ReviewRepository(localSimulation ?: RemoteReviewSource(http), apiLogger)
 
     init {

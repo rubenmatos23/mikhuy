@@ -8,11 +8,9 @@ import com.crazyapps.mikhuy.data.api.dto.DishStepsDto
 import com.crazyapps.mikhuy.data.api.dto.DishSummaryDto
 import com.crazyapps.mikhuy.data.api.dto.IngredientDto
 import com.crazyapps.mikhuy.data.api.dto.StepDto
-import com.crazyapps.mikhuy.game.CountryState
 import com.crazyapps.mikhuy.game.ProgressRules
 import com.crazyapps.mikhuy.model.Amount
 import com.crazyapps.mikhuy.model.Dish
-import com.crazyapps.mikhuy.model.PlayerProgress
 
 /**
  * Local data mode: answers the three recipe endpoints from the bundled content files and the
@@ -40,7 +38,7 @@ class LocalRecipeSource(private val content: GameRepository, private val files: 
             dishesCooked = cooked,
             dishesTotal = country.dishes.size,
             dishes = country.dishes.map { dish ->
-                DishSummaryDto(dish.id, dish.name, dish.difficulty?.label.orEmpty(), dish.timeMinutes, dish.servings, dish.image, status(dish, progress), progress.bestScores[dish.id])
+                DishSummaryDto(dish.id, dish.name, dish.difficulty?.label.orEmpty(), dish.timeMinutes, dish.servings, dish.image, statusName(progress.bestScores[dish.id]), progress.bestScores[dish.id])
             },
         )
     }
@@ -58,7 +56,7 @@ class LocalRecipeSource(private val content: GameRepository, private val files: 
             image = dish.image,
             about = dish.about,
             history = dish.history,
-            status = status(dish, progress),
+            status = statusName(progress.bestScores[dish.id]),
             bestScore = progress.bestScores[dish.id],
             ingredients = dish.ingredients.map {
                 when (val amount = it.amount) {
@@ -76,17 +74,6 @@ class LocalRecipeSource(private val content: GameRepository, private val files: 
 
     private suspend fun find(id: String): Dish =
         content.countries().firstNotNullOfOrNull { c -> c.dishes.firstOrNull { it.id == id } } ?: throw NoSuchElementException("no bundled dish $id")
-
-    private fun status(dish: Dish, progress: PlayerProgress): String {
-        val best = progress.bestScores[dish.id] ?: return "not_cooked"
-        return if (ProgressRules.isPassing(best)) "cooked" else "tried"
-    }
-
-    private fun stateName(state: CountryState) = when (state) {
-        CountryState.Conquered -> "conquered"
-        CountryState.InProgress -> "in_progress"
-        CountryState.NotStarted, CountryState.Locked -> "not_started"
-    }
 
     private companion object {
         val COUNTRY_DISHES = Regex("countries/([^/]+)/dishes")

@@ -21,6 +21,11 @@ fun interface AttemptsSource {
     suspend fun submit(dishId: DishId, photo: ByteArray): AttemptResultDto
 }
 
+/** `POST /attempts` with a chosen score instead of a photo. Debug builds only. */
+fun interface SimulatedAttemptsSource {
+    suspend fun submitScore(dishId: DishId, score: Int): AttemptResultDto
+}
+
 /** `POST /attempts/{attemptId}/review`. */
 fun interface ReviewSource {
     suspend fun request(attemptId: String): ReviewResponse
@@ -47,6 +52,22 @@ class RemoteAttemptsSource(private val client: HttpClient) : AttemptsSource {
                         append(HttpHeaders.ContentDisposition, "filename=\"photo.jpg\"")
                     },
                 )
+            },
+        ) {
+            timeout { requestTimeoutMillis = HttpClientFactory.SCORING_TIMEOUT_MS }
+        }
+        return ApiJson.decodeFromString(response.bodyAsText())
+    }
+}
+
+/** Needs ALLOW_SIMULATED_SCORE on the backend, which otherwise answers 400. */
+class RemoteSimulatedAttemptsSource(private val client: HttpClient) : SimulatedAttemptsSource {
+    override suspend fun submitScore(dishId: DishId, score: Int): AttemptResultDto {
+        val response = client.submitFormWithBinaryData(
+            url = "attempts",
+            formData = formData {
+                append("dishId", dishId)
+                append("simulatedScore", score)
             },
         ) {
             timeout { requestTimeoutMillis = HttpClientFactory.SCORING_TIMEOUT_MS }

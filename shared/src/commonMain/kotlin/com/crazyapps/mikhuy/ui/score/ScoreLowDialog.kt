@@ -53,7 +53,7 @@ import com.crazyapps.mikhuy.ui.theme.MikhuyColors
 import com.crazyapps.mikhuy.ui.theme.MikhuyTheme
 
 /** rgba(10, 6, 24, 0.72) */
-private val Scrim = Color(0xB80A0618)
+internal val DialogScrim = Color(0xB80A0618)
 
 /** rgba(46, 196, 182, 0.1) and 0.4 */
 private val TipFill = Color(0x1A2EC4B6)
@@ -76,7 +76,7 @@ fun ScoreLowDialog(
     Box(
         Modifier
             .fillMaxSize()
-            .background(Scrim)
+            .background(DialogScrim)
             // Taps on the scrim do nothing; OK or Back closes.
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = {}),
         contentAlignment = Alignment.Center,

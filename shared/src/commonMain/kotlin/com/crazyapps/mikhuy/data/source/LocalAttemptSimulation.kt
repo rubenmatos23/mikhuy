@@ -2,10 +2,12 @@ package com.crazyapps.mikhuy.data.source
 
 import com.crazyapps.mikhuy.data.api.ApiJson
 import com.crazyapps.mikhuy.data.api.dto.AttemptResultDto
+import com.crazyapps.mikhuy.data.api.dto.BreakdownDto
 import com.crazyapps.mikhuy.data.api.dto.ManualReviewDto
 import com.crazyapps.mikhuy.data.api.dto.PendingReviewDto
 import com.crazyapps.mikhuy.data.api.dto.ReviewCreatedDto
 import com.crazyapps.mikhuy.data.device.DeviceStore
+import com.crazyapps.mikhuy.game.ProgressRules
 import com.crazyapps.mikhuy.model.DishId
 import kotlin.time.Clock
 import kotlinx.datetime.TimeZone
@@ -13,17 +15,18 @@ import kotlinx.datetime.todayIn
 
 /**
  * Local stand-in for `POST /attempts` and `POST /attempts/{id}/review` until the camera, the AI
- * and the backend exist. Every attempt gets the bundled sample result (`attempt-result.json`, a
- * score below 50) for the dish given. The one-pending-review rule is kept as the backend will:
+ * and the backend exist. A photo gets the bundled sample result (`attempt-result.json`, a score
+ * below 50) for the dish given; a chosen score replaces the sample's and is kept in [scores]. The one-pending-review rule is kept as the backend will:
  * a request while one is pending is a conflict. The pending review is stored on the device.
  */
 class LocalAttemptSimulation(
     private val store: DeviceStore,
     private val sampleResult: suspend () -> String,
     private val dishName: suspend (DishId) -> String?,
+    private val scores: LocalScores = LocalScores(),
     private val clock: Clock = Clock.System,
     private val timeZone: () -> TimeZone = { TimeZone.currentSystemDefault() },
-) : AttemptsSource, ReviewSource {
+) : AttemptsSource, SimulatedAttemptsSource, ReviewSource {
 
     /** Attempts of this session, by id, so a review request knows its dish. */
     private val attempts = mutableMapOf<String, DishId>()
@@ -37,6 +40,16 @@ class LocalAttemptSimulation(
             attemptId = attemptId,
             dishId = dishId,
             manualReview = ManualReviewDto(canRequest = pending == null, pending = pending),
+        )
+    }
+
+    override suspend fun submitScore(dishId: DishId, score: Int): AttemptResultDto {
+        val result = submit(dishId, ByteArray(0))
+        scores.record(dishId, score, clock.todayIn(timeZone()))
+        return result.copy(
+            score = score,
+            counts = ProgressRules.isPassing(score),
+            breakdown = BreakdownDto(score, score, score),
         )
     }
 
