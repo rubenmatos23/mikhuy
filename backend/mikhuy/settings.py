@@ -28,6 +28,8 @@ ALLOW_DEV_TOKENS = env.bool("ALLOW_DEV_TOKENS", default=False)
 ADMIN_PATH = env("DJANGO_ADMIN_PATH", default="admin/").strip("/") + "/"
 DOCS_PUBLIC = env.bool("DOCS_PUBLIC", default=False)
 SCORER = env("SCORER", default="fake")
+# Testers may choose the score of an attempt (`simulatedScore`). Off in production.
+ALLOW_SIMULATED_SCORE = env.bool("ALLOW_SIMULATED_SCORE", default=False)
 PASSING_SCORE = 50
 DISHES_PER_COUNTRY = 5
 MAX_PHOTO_BYTES = 10 * 1024 * 1024

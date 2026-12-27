@@ -21,9 +21,10 @@ def media_root(settings, tmp_path):
 
 
 @pytest.fixture(autouse=True)
-def sign_in_settings(settings):
+def env_settings(settings):
     """The same for everyone, whatever the local .env says."""
     settings.ALLOW_DEV_TOKENS = False
+    settings.ALLOW_SIMULATED_SCORE = False
     settings.GOOGLE_CLIENT_IDS = ["google-web", "google-ios"]
     settings.APPLE_CLIENT_IDS = ["com.crazyapps.mikhuy", "com.crazyapps.mikhuy.signin"]
     cache.clear()  # The rate limit counts in the cache.

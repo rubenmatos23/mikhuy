@@ -210,7 +210,25 @@ class AttemptRequestSerializer(serializers.Serializer):
     dishId = serializers.PrimaryKeyRelatedField(
         queryset=Dish.objects.available(),
     )
-    photo = serializers.ImageField(help_text="JPEG, PNG or WebP, at most 10 MB.")
+    photo = serializers.ImageField(
+        required=False,
+        help_text="JPEG, PNG or WebP, at most 10 MB. Required unless `simulatedScore` is sent.",
+    )
+    simulatedScore = serializers.IntegerField(
+        required=False,
+        min_value=0,
+        max_value=100,
+        help_text="Testing only: the score to give, without AI. The photo is then optional. "
+        "Refused with `simulated_score_disabled` where the server does not allow it.",
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if hasattr(self, "initial_data"):
+            simulated = "simulatedScore" in self.initial_data
+            self.fields["photo"].required = not simulated
+            # Required once sent: an empty form value of an optional field counts as not sent.
+            self.fields["simulatedScore"].required = simulated
 
     def validate_photo(self, photo):
         if photo.size > settings.MAX_PHOTO_BYTES:

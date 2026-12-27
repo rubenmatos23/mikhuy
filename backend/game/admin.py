@@ -11,8 +11,58 @@ from django.template.response import TemplateResponse
 from django.urls import path, reverse
 from django.utils.html import format_html, format_html_join
 
-from game.models import ManualReview
-from game.services import ReviewAlreadyDecided, approve_review, reject_review
+from game.models import Attempt, ManualReview
+from game.services import ReviewAlreadyDecided, approve_review, delete_attempts, reject_review
+
+
+@admin.register(Attempt)
+class AttemptAdmin(admin.ModelAdmin):
+    """Read-only, except for deleting. Simulated attempts have the AI model "simulated"."""
+
+    list_display = [
+        "public_id",
+        "created_at",
+        "player",
+        "dish",
+        "ai_score",
+        "final_score",
+        "ai_model",
+        "has_photo",
+    ]
+    list_filter = ["ai_model"]
+    list_select_related = ["player", "dish"]
+    search_fields = ["public_id", "player__public_id"]
+    fields = [
+        "public_id",
+        "player",
+        "dish",
+        "has_photo",
+        "ai_score",
+        "final_score",
+        "breakdown",
+        "compliment",
+        "tip",
+        "ai_model",
+        "created_at",
+        "local_date",
+    ]
+    readonly_fields = fields
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    @admin.display(description="photo", boolean=True)
+    def has_photo(self, attempt):
+        return bool(attempt.photo)
+
+    def delete_model(self, request, obj):
+        delete_attempts(Attempt.objects.filter(pk=obj.pk))
+
+    def delete_queryset(self, request, queryset):
+        delete_attempts(queryset)
 
 
 class StatusFilter(admin.SimpleListFilter):
