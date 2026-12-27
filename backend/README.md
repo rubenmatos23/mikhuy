@@ -73,6 +73,7 @@ Build `Dockerfile` with `backend/` as the context, set the variables of `.env.ex
 
 - `JWT_SIGNING_KEY` is required: without it the server does not start.
 - `ALLOW_DEV_TOKENS`: `True` on staging to keep `seed_demo` tokens working, `False` in production.
+- `ALLOW_SIMULATED_SCORE`: `True` on staging to let testers send `simulatedScore` in `POST /attempts`, `False` in production. These attempts have the AI model `simulated`: filter and delete them in the admin, under Game > Attempts. Deleting them corrects the dish progress, but not the weekly streak.
 - `DJANGO_ALLOWED_HOSTS` must include the host name that the platform's health check sends to `/healthz`.
 - The image has no recipe files. Run `import_content` from a checkout with `DATABASE_URL` pointing at the target database.
 - Photos are saved on the local disk, which most platforms erase on each deploy. Set up the S3 bucket before real players upload photos.

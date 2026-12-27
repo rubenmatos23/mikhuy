@@ -10,7 +10,7 @@ on:
         required: true
         type: string
       build_type:
-        description: debug keeps the debug tools (sample score); release does not
+        description: debug keeps the debug tools (score picker); release does not
         required: true
         type: choice
         default: debug

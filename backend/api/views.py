@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import connection
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
@@ -41,6 +42,7 @@ def error(description, detail):
 REVIEW_CONFLICT = "A review is already pending, or this attempt was already reviewed."
 COUNTRY_NOT_FOUND = "country_not_found"
 DISH_NOT_FOUND = "dish_not_found"
+SIMULATED_SCORE_DISABLED = "simulated_score_disabled"
 UNAUTHORIZED = error("No valid token", "Authentication credentials were not provided.")
 
 
@@ -222,17 +224,29 @@ class AttemptCreateView(PlayerView):
             200: ok(serializers.AttemptResultSerializer, examples.ATTEMPT_RESULT),
             400: OpenApiResponse(
                 OpenApiTypes.OBJECT,
-                "Unknown dish or unusable photo",
-                [OpenApiExample("No photo", value={"photo": ["No file was submitted."]})],
+                "Unknown dish, unusable photo, or a simulated score that is invalid or not allowed",
+                [
+                    OpenApiExample("No photo", value={"photo": ["No file was submitted."]}),
+                    OpenApiExample(
+                        "Simulated scores are off", value=error_body(SIMULATED_SCORE_DISABLED)
+                    ),
+                ],
             ),
             401: UNAUTHORIZED,
         },
     )
     def post(self, request):
+        if "simulatedScore" in request.data and not settings.ALLOW_SIMULATED_SCORE:
+            return Response(
+                error_body(SIMULATED_SCORE_DISABLED), status=status.HTTP_400_BAD_REQUEST
+            )
         form = serializers.AttemptRequestSerializer(data=request.data)
         form.is_valid(raise_exception=True)
         attempt = submit_attempt(
-            request.user, form.validated_data["dishId"], form.validated_data["photo"]
+            request.user,
+            form.validated_data["dishId"],
+            photo=form.validated_data.get("photo"),
+            simulated_score=form.validated_data.get("simulatedScore"),
         )
         data = payloads.attempt_result(request.user, attempt)
         return Response(serializers.AttemptResultSerializer(data).data)

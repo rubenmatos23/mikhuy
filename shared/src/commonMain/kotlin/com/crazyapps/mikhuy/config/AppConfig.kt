@@ -48,7 +48,7 @@ data class AppConfig(
     val userAgent: String = "Mikhuy",
     /** Shown in Settings → About. */
     val appVersion: String = "",
-    /** Debug builds: developer entries such as a sample score from "Take photo". */
+    /** Debug builds: developer entries such as the score picker behind "Take photo". */
     val debugTools: Boolean = false,
 ) {
     /** This build can sign players in to a backend. */

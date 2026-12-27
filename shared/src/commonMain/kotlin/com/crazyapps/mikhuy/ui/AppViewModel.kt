@@ -2,18 +2,19 @@ package com.crazyapps.mikhuy.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.crazyapps.mikhuy.data.DataError
 import com.crazyapps.mikhuy.data.GameRepository
 import com.crazyapps.mikhuy.data.Loaded
 import com.crazyapps.mikhuy.data.auth.AuthRepository
 import com.crazyapps.mikhuy.data.auth.GoogleSignIn
 import com.crazyapps.mikhuy.data.auth.GoogleSignInResult
 import com.crazyapps.mikhuy.data.device.DeviceStore
-import com.crazyapps.mikhuy.data.repo.AttemptsRepository
 import com.crazyapps.mikhuy.data.repo.CountryDishesRepository
 import com.crazyapps.mikhuy.data.repo.DishRepository
 import com.crazyapps.mikhuy.data.repo.DishStepsRepository
 import com.crazyapps.mikhuy.data.repo.HomeRepository
 import com.crazyapps.mikhuy.data.repo.ReviewRepository
+import com.crazyapps.mikhuy.data.repo.SimulatedAttemptsRepository
 import com.crazyapps.mikhuy.game.CountryState
 import com.crazyapps.mikhuy.game.ProgressRules
 import com.crazyapps.mikhuy.game.Servings
@@ -91,6 +92,18 @@ sealed interface ReviewRequestState {
     data object Failed : ReviewRequestState
 }
 
+/** Debug builds: the score wheel that stands in for the camera. */
+data class ScorePicker(
+    val score: Int = INITIAL_SCORE,
+    /** Why the last try failed; the score is kept for Try again. */
+    val error: DataError? = null,
+) {
+    companion object {
+        const val INITIAL_SCORE = 75
+        val SCORES = 0..100
+    }
+}
+
 data class AppUiState(
     val screen: Screen = Screen.Splash,
     val session: SessionState = SessionState.Active,
@@ -110,8 +123,10 @@ data class AppUiState(
     val homeLoaded: Boolean = false,
     /** `GET /home` is on its way (Try again on the map shows a loading circle meanwhile). */
     val homeLoading: Boolean = false,
-    /** A photo is being scored (`POST /attempts`). */
+    /** An attempt is being scored (`POST /attempts`). */
     val scoring: Boolean = false,
+    /** Open over the cooking finish page; debug builds only. */
+    val scorePicker: ScorePicker? = null,
     /** Kept while the dish detail is open, so Back returns to the same selection. */
     val selectedCountry: CountryCode? = null,
     /** The panel of [selectedCountry] (`GET /countries/{code}/dishes`). */
@@ -233,6 +248,8 @@ data class AppUiState(
             else -> null
         }
         if (open != id) return this
+        // Cooking goes on with the dish it has when a reload fails.
+        if (loaded is LoadState.Failed && screen is Screen.Cooking && dishDetail(id) != null) return this
         val first = loaded is LoadState.Ready && dishDetail(id) == null
         val servings = if (first) Servings.clamp((loaded as LoadState.Ready).value.dish.servings) else servings
         return copy(dishDetail = loaded, servings = servings)
@@ -302,6 +319,32 @@ data class AppUiState(
         return copy(screen = Screen.DishDetail(cooking.dishId), cookingSteps = null, leftPrep = false)
     }
 
+    // --- Score picker (debug builds) ---
+
+    /** "Take photo" on the finish page. */
+    fun openingScorePicker(): AppUiState {
+        val cooking = screen as? Screen.Cooking ?: return this
+        if (cooking.page != lastCookingPage || scorePicker != null || scoring) return this
+        return copy(scorePicker = ScorePicker())
+    }
+
+    /** Ignored while sending: the score on its way stays the one shown. */
+    fun choosingScore(score: Int): AppUiState {
+        if (scorePicker == null || scoring) return this
+        return copy(scorePicker = scorePicker.copy(score = score.coerceIn(ScorePicker.SCORES)))
+    }
+
+    /** "Send score" or Try again; returns this same state when there is nothing to send, or it is already on its way. */
+    fun sendingScore(): AppUiState {
+        if (scorePicker == null || scoring) return this
+        return copy(scoring = true, scorePicker = scorePicker.copy(error = null))
+    }
+
+    fun scoreNotSent(error: DataError): AppUiState = copy(scoring = false, scorePicker = scorePicker?.copy(error = error))
+
+    /** Cancel or Back. Not while sending: the attempt may already be saved, so its result has to show. */
+    fun closingScorePicker(): AppUiState = if (scoring) this else copy(scorePicker = null)
+
     // --- Score below 50 (ScoreLow / ScoreLowPending) ---
 
     /** The popup shows over the finish page while the last result does not count. */
@@ -343,7 +386,13 @@ data class AppUiState(
      * selected (or the passport country it was opened from); map with a selection → full map;
      * settings → map; passport → settings; passport country → passport on the same continent.
      */
-    fun back(): AppUiState = if (showsLowScore) closingScore() else when (val s = screen) {
+    fun back(): AppUiState = when {
+        scorePicker != null -> closingScorePicker()
+        showsLowScore -> closingScore()
+        else -> previousScreen()
+    }
+
+    private fun previousScreen(): AppUiState = when (val s = screen) {
         is Screen.Cooking -> if (s.page == 0) exitingCooking() else cookPrevious()
         is Screen.DishDetail -> copy(screen = dishReturn ?: Screen.Map, dishReturn = null)
         Screen.Settings -> copy(screen = Screen.Map)
@@ -366,17 +415,17 @@ class AppViewModel(
     private val dishRepository: DishRepository,
     private val stepsRepository: DishStepsRepository,
     private val deviceStore: DeviceStore,
-    private val attempts: AttemptsRepository,
     private val reviews: ReviewRepository,
     /**
-     * Debug builds with local data: "Take photo" scores a sample attempt, since the camera and the AI
-     * do not exist yet. Otherwise it stays a stub.
+     * Debug builds: "Take photo" opens the score picker, since the camera and the AI do not exist yet.
+     * Null in release builds, where it stays a stub.
      */
-    private val sampleScoring: Boolean = false,
+    private val simulatedAttempts: SimulatedAttemptsRepository? = null,
     /** Emits when any request is answered with a 401: the home data on screen is dropped. */
     unauthorized: Flow<Unit> = emptyFlow(),
     /** Null when nobody has to sign in (local data, debug API token). */
     private val auth: AuthRepository? = null,
+    private val loadWorld: suspend () -> WorldMap = ::bundledWorld,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(
@@ -393,6 +442,7 @@ class AppViewModel(
     private var loadingPanel: Job? = null
     private var loadingDish: Job? = null
     private var loadingSteps: Job? = null
+    private var sendingScore: Job? = null
 
     init {
         localContent?.let { content ->
@@ -401,15 +451,15 @@ class AppViewModel(
                 _state.update { it.copy(countries = countries, contentLoaded = true).leaveSplashIfReady() }
             }
         }
-        // The payloads in memory are old data too, like the deleted cache. Steps already loaded stay:
-        // cooking goes on.
+        // The payloads in memory are old data too, like the deleted cache. The dish and steps being
+        // cooked stay: cooking goes on.
         viewModelScope.launch {
             unauthorized.collect {
                 _state.update { s ->
                     s.copy(
                         home = null,
                         countryDishes = s.countryDishes?.let { LoadState.Failed },
-                        dishDetail = LoadState.Failed,
+                        dishDetail = if (s.screen is Screen.Cooking) s.dishDetail else LoadState.Failed,
                     )
                 }
             }
@@ -419,9 +469,7 @@ class AppViewModel(
         }
         if (_state.value.session == SessionState.Active) refreshHome()
         viewModelScope.launch {
-            val world = withContext(Dispatchers.Default) {
-                WorldMap.parse(Res.readBytes(WORLD_MAP_FILE).decodeToString())
-            }
+            val world = loadWorld()
             _state.update { it.copy(world = world).leaveSplashIfReady() }
         }
     }
@@ -458,7 +506,7 @@ class AppViewModel(
     }
 
     private fun endSession(session: SessionState) {
-        listOf(loadingHome, loadingPanel, loadingDish, loadingSteps).forEach { it?.cancel() }
+        listOf(loadingHome, loadingPanel, loadingDish, loadingSteps, sendingScore).forEach { it?.cancel() }
         _state.update { it.endingSession(session) }
     }
 
@@ -575,28 +623,46 @@ class AppViewModel(
 
     /**
      * The in-app camera and AI scoring are not built yet (camera screen not designed): a stub, except
-     * in debug builds with local data, where it submits a sample attempt (no photo) for the dish.
+     * in debug builds, where it opens the score picker.
      */
     fun onTakePhoto() {
-        if (!sampleScoring) return
-        val cooking = _state.value.screen as? Screen.Cooking ?: return
-        if (_state.value.scoring) return
-        _state.update { it.copy(scoring = true) }
-        viewModelScope.launch {
-            val result = attempts.submit(cooking.dishId, ByteArray(0))
-            _state.update { it.copy(scoring = false) }
-            when (result) {
-                is Loaded.Failed -> println("Mikhuy: scoring failed (${result.error})")
-                else -> {
-                    _state.update { it.showingScore(result.valueOrNull!!) }
-                    // The new score shows at once on dish detail and in the country panel.
-                    loadDish()
-                    loadCountryDishes()
+        if (simulatedAttempts == null) return
+        _state.update { it.openingScorePicker() }
+    }
+
+    fun chooseScore(score: Int) = _state.update { it.choosingScore(score) }
+
+    fun closeScorePicker() = _state.update { it.closingScorePicker() }
+
+    /** "Send score" and Try again: one attempt with the chosen score, however often it is tapped. */
+    fun sendScore() {
+        val attempts = simulatedAttempts ?: return
+        val before = _state.value
+        val cooking = before.screen as? Screen.Cooking ?: return
+        val after = before.sendingScore()
+        val score = after.scorePicker?.score
+        if (after === before || score == null) return
+        _state.value = after
+        sendingScore = viewModelScope.launch {
+            when (val result = attempts.submit(cooking.dishId, score)) {
+                is Loaded.Failed -> {
+                    println("Mikhuy: scoring failed (${result.error})")
+                    _state.update { it.scoreNotSent(result.error) }
                 }
+                else -> showScore(result.valueOrNull!!)
             }
-            // Every attempt can change the map, the streak and the stats.
-            refreshHome()
         }
+    }
+
+    /**
+     * The result of a scored attempt, and everything it changes. Settings and the passport are not
+     * loaded here: they load on every visit.
+     */
+    private fun showScore(result: AttemptResult) {
+        _state.update { it.copy(scoring = false, scorePicker = null).showingScore(result) }
+        loadDish()
+        loadCountryDishes()
+        refreshHome()
     }
 
     fun requestReview() {
@@ -616,8 +682,10 @@ class AppViewModel(
     fun closeScore() = _state.update { it.closingScore() }
 
     private fun <T : Any> Loaded<T>.toLoadState(): LoadState<T> = valueOrNull?.let { LoadState.Ready(it) } ?: LoadState.Failed
+}
 
-    private companion object {
-        const val WORLD_MAP_FILE = "files/world_110m.txt"
-    }
+private const val WORLD_MAP_FILE = "files/world_110m.txt"
+
+private suspend fun bundledWorld(): WorldMap = withContext(Dispatchers.Default) {
+    WorldMap.parse(Res.readBytes(WORLD_MAP_FILE).decodeToString())
 }

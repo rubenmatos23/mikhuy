@@ -17,6 +17,7 @@ import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
@@ -28,6 +29,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.crazyapps.mikhuy.ui.theme.MikhuyColors
 import com.crazyapps.mikhuy.ui.theme.MikhuyTheme
+
+private const val DISABLED_ALPHA = 0.45f
 
 /**
  * Saffron main-action pill, raised: a darker 4 dp edge below, like the mockups' box-shadow.
@@ -44,9 +47,10 @@ fun PrimaryButton(
     trailingIcon: ImageVector? = null,
     iconSize: Dp = 18.dp,
     contentPadding: PaddingValues = PaddingValues(horizontal = 24.dp),
+    enabled: Boolean = true,
 ) {
     val shape = RoundedCornerShape(height / 2)
-    Box(modifier.padding(bottom = 4.dp)) {
+    Box(modifier.alpha(if (enabled) 1f else DISABLED_ALPHA).padding(bottom = 4.dp)) {
         Row(
             Modifier
                 .height(height)
@@ -61,7 +65,7 @@ fun PrimaryButton(
                 }
                 .clip(shape)
                 .background(MikhuyColors.saffron)
-                .clickable(role = Role.Button, onClick = onClick, indication = ripple(), interactionSource = null)
+                .clickable(enabled = enabled, role = Role.Button, onClick = onClick, indication = ripple(), interactionSource = null)
                 .padding(contentPadding),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -80,14 +84,16 @@ fun SecondaryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     leadingIcon: ImageVector? = null,
+    enabled: Boolean = true,
 ) {
     val shape = RoundedCornerShape(23.dp)
     Row(
         modifier
+            .alpha(if (enabled) 1f else DISABLED_ALPHA)
             .height(46.dp)
             .clip(shape)
             .border(2.dp, MikhuyColors.borderStrong, shape)
-            .clickable(role = Role.Button, onClick = onClick, indication = ripple(), interactionSource = null)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick, indication = ripple(), interactionSource = null)
             .padding(start = if (leadingIcon != null) 16.dp else 22.dp, end = 22.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),

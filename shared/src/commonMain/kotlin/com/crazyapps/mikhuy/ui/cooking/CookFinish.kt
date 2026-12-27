@@ -85,7 +85,7 @@ internal fun CookFinishPage(
             SecondaryButton("Back to steps", onBackToSteps, leadingIcon = MikhuyIcons.ArrowLeft)
             Spacer(Modifier.weight(1f))
             if (scoring) LoadingIndicator(size = 22.dp)
-            // Stub until the in-app camera and AI scoring exist.
+            // Until the in-app camera and AI scoring exist: a stub, or the score picker in debug builds.
             PrimaryButton(
                 text = "Take photo",
                 onClick = onTakePhoto,

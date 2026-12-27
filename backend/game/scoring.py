@@ -48,6 +48,26 @@ class FakeScorer:
         )
 
 
+class SimulatedScorer:
+    """Gives the score that a tester chose. The photo is not looked at and may be empty."""
+
+    MODEL = "simulated"
+
+    def __init__(self, chosen_score: int):
+        self.chosen_score = chosen_score
+
+    def score(self, photo: bytes, dish: Dish, references: list[ReferencePhoto]) -> ScoreResult:
+        return ScoreResult(
+            score=self.chosen_score,
+            resemblance=self.chosen_score,
+            presentation=self.chosen_score,
+            doneness=self.chosen_score,
+            compliment="This is a simulated compliment.",
+            tip="This is a simulated tip.",
+            model=self.MODEL,
+        )
+
+
 SCORERS = {"fake": FakeScorer}
 
 

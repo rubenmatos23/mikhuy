@@ -10,7 +10,7 @@ from django.utils import timezone
 
 from accounts.models import Player
 from game.models import Attempt, DishProgress, ManualReview, ScoringUsage, Streak
-from game.scoring import get_scorer
+from game.scoring import SimulatedScorer, get_scorer
 
 
 class ReviewNotAllowed(Exception):
@@ -21,12 +21,20 @@ class ReviewAlreadyDecided(Exception):
     pass
 
 
-def submit_attempt(player, dish, photo) -> Attempt:
-    """Score a photo and record the attempt. `photo` is an uploaded file."""
+def submit_attempt(player, dish, photo=None, simulated_score=None) -> Attempt:
+    """Score a photo and record the attempt. `photo` is an uploaded file.
+
+    With a `simulated_score` (testing only) there is no AI call and the photo is optional.
+    """
+    simulated = simulated_score is not None
+    if photo is None and not simulated:
+        raise ValueError("Only a simulated attempt can do without a photo.")
     created_at = timezone.now()
     # Scoring is slow, so it runs before the transaction.
-    result = get_scorer().score(photo.read(), dish, list(dish.reference_photos.all()))
-    photo.seek(0)
+    scorer = SimulatedScorer(simulated_score) if simulated else get_scorer()
+    result = scorer.score(photo.read() if photo else b"", dish, list(dish.reference_photos.all()))
+    if photo:
+        photo.seek(0)
 
     attempt = Attempt(
         player=player,
@@ -55,15 +63,35 @@ def submit_attempt(player, dish, photo) -> Attempt:
             streak.record(attempt.local_date)
             streak.save()
 
-            usage, _ = ScoringUsage.objects.get_or_create(
-                player=player, month=attempt.local_date.replace(day=1)
-            )
-            ScoringUsage.objects.filter(pk=usage.pk).update(count=F("count") + 1)
+            if not simulated:
+                usage, _ = ScoringUsage.objects.get_or_create(
+                    player=player, month=attempt.local_date.replace(day=1)
+                )
+                ScoringUsage.objects.filter(pk=usage.pk).update(count=F("count") + 1)
     except Exception:
-        if attempt.photo._committed:  # The file was written but its row was rolled back.
+        if (
+            attempt.photo and attempt.photo._committed
+        ):  # The file was written but its row was rolled back.
             attempt.photo.storage.delete(attempt.photo.name)
         raise
     return attempt
+
+
+@transaction.atomic
+def delete_attempts(attempts) -> None:
+    """Delete a queryset of attempts; the best attempt that is left becomes the dish progress.
+
+    The streak stays: it does not keep the weeks it was made of.
+    """
+    attempts = list(attempts.select_related("dish"))
+    players = {pk: lock_player(pk) for pk in sorted({a.player_id for a in attempts})}
+    dishes = {(attempt.player_id, attempt.dish_id): attempt.dish for attempt in attempts}
+    # Takes the progress along where one of these was the best attempt.
+    Attempt.objects.filter(pk__in=[attempt.pk for attempt in attempts]).delete()
+    for (player_id, _), dish in dishes.items():
+        player = players[player_id]
+        if player.attempts.filter(dish=dish).exists():
+            refresh_dish_progress(player, dish)
 
 
 def request_review(attempt: Attempt) -> ManualReview:

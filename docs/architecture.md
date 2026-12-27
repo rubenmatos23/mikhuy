@@ -381,7 +381,7 @@ Not guessed; listed for a decision.
 
 ### Decided 2026-12-06
 
-- Score popup debug entry: in debug builds, "Take photo" on the cooking finish screen returns a sample score (42) for the dish being cooked.
+- Score popup debug entry: in debug builds, "Take photo" on the cooking finish screen opens a score picker (0-100) and sends the chosen score: `POST /attempts` with `simulatedScore` in `Remote` mode (the backend needs `ALLOW_SIMULATED_SCORE=True`), the local simulation in `Local` mode. Release builds have no picker (`AppContainer.simulatedAttempts` is null).
 - Local sample data uses XP 95 and level 2 (the contract example), replacing 1,240 / level 4 from the mockups.
 - A country listed in home.json without recipe content in the app is drawn with the payload's state, but tapping it shows the "Coming soon" hint.
 
