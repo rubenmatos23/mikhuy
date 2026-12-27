@@ -266,7 +266,9 @@ Later content endpoints (`GET /countries`, `/countries/{code}/dishes`, `/dishes/
 ### 2.5 Photo storage
 
 - S3-compatible bucket through `django-storages` (Cloudflare R2, Backblaze B2, Hetzner Object Storage or AWS S3; the code does not change between them).
-- Private bucket. Keys `attempts/<player public id>/<attempt id>.jpg`. The API returns pre-signed GET URLs valid ~1 hour.
+- Chosen: Cloudflare R2, with two buckets. Setup and commands: `backend/README.md`, "Images".
+- Private bucket for the players' photos. Keys `attempts/<player public id>/<attempt id>.jpg`. The API returns pre-signed GET URLs valid ~1 hour.
+- Public bucket for the recipe photos. Keys `content/<country code>/<dish id>/<name>-<content hash>.webp`: a new photo gets a new URL, so each URL is cached forever.
 - The app resizes to ~1600 px and JPEG-compresses before upload, so a multipart upload straight to the backend is fine for the MVP (the backend needs the bytes for the AI call anyway). Pre-signed direct uploads are an option if upload traffic grows.
 - `photo_hash` (perceptual hash) to reject duplicate photos, as the spec's anti-cheating note asks; checking it can come after the MVP loop works.
 - Account deletion deletes the player's photos (GDPR, store rules).

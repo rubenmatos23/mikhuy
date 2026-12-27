@@ -237,6 +237,7 @@ class AttemptRequestSerializer(serializers.Serializer):
         if extension is None:
             raise serializers.ValidationError("Send a JPEG, PNG or WebP photo.")
         photo.name = f"photo{extension}"  # What the file is, not what the client called it.
+        photo.content_type = photo.image.get_format_mimetype()  # Kept by the storage.
         return photo
 
 

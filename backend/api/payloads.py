@@ -1,15 +1,12 @@
 """Build the data of each payload. `api.serializers` turns it into JSON."""
 
 from accounts.models import Preferences
+from content.images import file_url
 from content.models import Continent, Dish
 from game.models import ManualReview
 from game.progress import country_progress, dish_result, score_stats, streak_weeks, totals
 
 DISH_ORDER = ["cooked", "tried", "not_cooked"]
-
-# The player's own photo comes with the private bucket and its signed URLs
-# (docs/architecture.md 2.5).
-PHOTO_URL = None
 
 
 def home(player):
@@ -76,8 +73,9 @@ def passport(player):
     return {"version": 1, "summary": _summary(totals(countries)), "continents": continents}
 
 
-def passport_country(player, country):
-    progress = {row.dish_id: row for row in player.dish_progress.filter(dish__country=country)}
+def passport_country(player, country, absolute_url):
+    rows = player.dish_progress.filter(dish__country=country).select_related("best_attempt")
+    progress = {row.dish_id: row for row in rows}
     dishes = []
     for dish in country.dishes.filter(published=True).order_by("order", "pk"):
         row = progress.get(dish.pk)
@@ -86,7 +84,8 @@ def passport_country(player, country):
                 "dishId": dish.pk,
                 "name": dish.name,
                 **dish_result(row),
-                "photoUrl": PHOTO_URL,
+                # Signed: works for an hour.
+                "photoUrl": _media_url(row.best_attempt.photo, absolute_url) if row else None,
                 "cookedAt": row.cooked_at if row else None,
             }
         )
@@ -165,10 +164,9 @@ def _dish_summary(dish, progress, absolute_url):
 
 
 def _media_url(file, absolute_url):
-    """Full URL of an upload, or the URL itself when it came from the content files."""
-    if not file:
-        return None
-    return file.name if file.name.startswith("https://") else absolute_url(file.url)
+    """A full URL: files on the local disk have only a path."""
+    url = file_url(file)
+    return url and absolute_url(url)
 
 
 def attempt_result(player, attempt):
@@ -186,7 +184,7 @@ def attempt_result(player, attempt):
         "breakdown": attempt.breakdown,
         "compliment": attempt.compliment,
         "tip": attempt.tip,
-        "photoUrl": PHOTO_URL,
+        "photoUrl": None,  # In the contract; the passport has the photo.
         "streakWeeks": streak_weeks(player),
         "manualReview": {
             "canRequest": review is None,

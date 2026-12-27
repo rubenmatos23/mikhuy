@@ -1,5 +1,7 @@
 """Settings for every environment. Anything that differs comes from environment variables."""
 
+import mimetypes
+import os
 from datetime import timedelta
 from pathlib import Path
 
@@ -33,6 +35,7 @@ ALLOW_SIMULATED_SCORE = env.bool("ALLOW_SIMULATED_SCORE", default=False)
 PASSING_SCORE = 50
 DISHES_PER_COUNTRY = 5
 MAX_PHOTO_BYTES = 10 * 1024 * 1024
+MAX_CONTENT_IMAGE_BYTES = 15 * 1024 * 1024  # Recipe photos, uploaded by staff.
 # Bundled recipes of the app, read by `manage.py import_content`.
 CONTENT_DIR = BASE_DIR.parent / "shared/src/commonMain/composeResources/files/content"
 
@@ -127,7 +130,6 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 STORAGES = {
-    # Later: storages.backends.s3.S3Storage with a private bucket (docs/architecture.md 2.5).
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {
         "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
@@ -135,6 +137,47 @@ STORAGES = {
         else "whitenoise.storage.CompressedManifestStaticFilesStorage"
     },
 }
+mimetypes.add_type("image/webp", ".webp")  # Python 3.12 does not know it.
+
+# Images (docs/architecture.md 2.5): "content" is public, "attempts" holds the players' photos.
+# Cloudflare R2 when it is configured, folders on the local disk otherwise.
+R2_ENABLED = bool(os.environ.get("R2_ACCESS_KEY_ID"))
+if R2_ENABLED:
+    _r2 = {
+        "access_key": os.environ["R2_ACCESS_KEY_ID"],
+        "secret_key": os.environ["R2_SECRET_ACCESS_KEY"],
+        "endpoint_url": os.environ["R2_ENDPOINT_URL"],
+        "region_name": "auto",
+        "signature_version": "s3v4",
+        "file_overwrite": False,
+    }
+    STORAGES["content"] = {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            **_r2,
+            "bucket_name": os.environ["R2_CONTENT_BUCKET"],
+            "custom_domain": os.environ["R2_CONTENT_PUBLIC_URL"]
+            .removeprefix("https://")
+            .rstrip("/"),
+            "querystring_auth": False,
+            "object_parameters": {"CacheControl": "public, max-age=31536000, immutable"},
+        },
+    }
+    STORAGES["attempts"] = {
+        "BACKEND": "storages.backends.s3.S3Storage",
+        "OPTIONS": {
+            **_r2,
+            "bucket_name": os.environ["R2_ATTEMPTS_BUCKET"],
+            "querystring_auth": True,
+            "querystring_expire": 3600,
+        },
+    }
+else:
+    for _alias in ("content", "attempts"):
+        STORAGES[_alias] = {
+            "BACKEND": "django.core.files.storage.FileSystemStorage",
+            "OPTIONS": {"location": MEDIA_ROOT / _alias, "base_url": f"{MEDIA_URL}{_alias}/"},
+        }
 
 REST_FRAMEWORK = {
     # "Bearer <access token>" (the app). Development tokens, as "Token <token>" or

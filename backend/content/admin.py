@@ -3,8 +3,10 @@ import json
 from django import forms
 from django.conf import settings
 from django.contrib import admin
+from django.db import models
 from django.utils.html import format_html
 
+from content.images import file_url
 from content.models import (
     Continent,
     Country,
@@ -16,6 +18,9 @@ from content.models import (
     StepIngredient,
     Tool,
 )
+from content.widgets import PhotoField, PhotoWidget
+
+PHOTO_UPLOADS = {models.ImageField: {"form_class": PhotoField, "widget": PhotoWidget}}
 
 admin.site.register([Continent, Pack])
 
@@ -67,6 +72,7 @@ class ToolInline(admin.TabularInline):
 
 class StepInline(admin.StackedInline):
     model = Step
+    formfield_overrides = PHOTO_UPLOADS
     extra = 0
     show_change_link = True  # The step's own page has its ingredients.
     verbose_name_plural = "steps (press Change on a step to edit its ingredients)"
@@ -93,6 +99,7 @@ class StepAdmin(admin.ModelAdmin):
     list_filter = ["dish"]
     search_fields = ["dish__id", "text"]
     inlines = [StepIngredientInline]
+    formfield_overrides = PHOTO_UPLOADS
 
     def get_readonly_fields(self, request, obj=None):
         return ["dish"] if obj else []  # The ingredients belong to the dish.
@@ -103,21 +110,40 @@ class StepAdmin(admin.ModelAdmin):
 
 class ReferencePhotoInline(admin.TabularInline):
     model = ReferencePhoto
+    formfield_overrides = PHOTO_UPLOADS
     extra = 0
+
+
+class HasPhotoFilter(admin.SimpleListFilter):
+    title = "has photo"
+    parameter_name = "has_photo"
+
+    def lookups(self, request, model_admin):
+        return [("yes", "Yes"), ("no", "No")]
+
+    def queryset(self, request, queryset):
+        if self.value() == "yes":
+            return queryset.exclude(image="")
+        return queryset.filter(image="") if self.value() == "no" else queryset
 
 
 @admin.register(Dish)
 class DishAdmin(admin.ModelAdmin):
-    list_display = ["id", "name", "country", "order", "difficulty", "published"]
+    list_display = ["id", "name", "country", "order", "difficulty", "has_photo", "published"]
     list_editable = ["order", "published"]
-    list_filter = ["published", "country"]
+    list_filter = ["published", HasPhotoFilter, "country"]
     search_fields = ["id", "name", "local_name"]
     readonly_fields = ["steps_json"]
     inlines = [IngredientInline, ToolInline, StepInline, ReferencePhotoInline]
+    formfield_overrides = PHOTO_UPLOADS
 
     def get_readonly_fields(self, request, obj=None):
         # Changing a primary key would create a second dish.
         return [*self.readonly_fields, "id"] if obj else self.readonly_fields
+
+    @admin.display(boolean=True, description="has photo", ordering="image")
+    def has_photo(self, dish):
+        return bool(dish.image)
 
     @admin.display(description="steps JSON (as last saved)")
     def steps_json(self, dish):
@@ -128,8 +154,8 @@ class DishAdmin(admin.ModelAdmin):
                 "text": step.text,
                 "ingredients": [row.ingredient.key for row in step.step_ingredients.all()],
                 "tip": step.tip or None,
-                "image": step.image.name or None,
-                "video": step.video.name or None,
+                "image": file_url(step.image),
+                "video": file_url(step.video),
             }
             for step in dish.steps.prefetch_related("step_ingredients__ingredient")
         ]

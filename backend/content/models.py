@@ -2,6 +2,8 @@ from django.conf import settings
 from django.db import models
 from django.db.models import Count, Q
 
+from content.images import content_image_path, content_storage
+
 
 class Pack(models.Model):
     id = models.SlugField(primary_key=True)
@@ -76,7 +78,9 @@ class Dish(models.Model):
     difficulty = models.CharField(max_length=10, choices=Difficulty, default=Difficulty.EASY)
     minutes = models.PositiveSmallIntegerField(default=30)
     servings = models.PositiveSmallIntegerField(default=4)
-    image = models.ImageField(upload_to="dishes/", blank=True, max_length=500)
+    image = models.ImageField(
+        storage=content_storage, upload_to=content_image_path, blank=True, max_length=500
+    )
     about = models.TextField(blank=True)
     history = models.TextField(blank=True)
     serve = models.TextField(blank=True, help_text="Shown at the end, before taking the photo.")
@@ -88,6 +92,8 @@ class Dish(models.Model):
     published = models.BooleanField(default=False)
 
     objects = DishQuerySet.as_manager()
+
+    image_name = "dish"  # In the file name of the photo.
 
     class Meta:
         ordering = ["country", "order", "id"]
@@ -136,7 +142,9 @@ class Step(models.Model):
     order = models.PositiveSmallIntegerField(default=0)
     text = models.TextField()
     tip = models.TextField(blank=True)
-    image = models.ImageField(upload_to="steps/", blank=True, max_length=500)
+    image = models.ImageField(
+        storage=content_storage, upload_to=content_image_path, blank=True, max_length=500
+    )
     video = models.FileField(upload_to="steps/", blank=True, max_length=500)
     ingredients = models.ManyToManyField(
         Ingredient, through="StepIngredient", blank=True, related_name="steps"
@@ -147,6 +155,10 @@ class Step(models.Model):
 
     def __str__(self):
         return f"{self.dish_id} step {self.order}"
+
+    @property
+    def image_name(self):
+        return f"step-{self.order}"
 
 
 class StepIngredient(models.Model):
@@ -171,7 +183,9 @@ class ReferencePhoto(models.Model):
     """What the dish should look like, for the AI, the reviewers and recipe QA."""
 
     dish = models.ForeignKey(Dish, on_delete=models.CASCADE, related_name="reference_photos")
-    image = models.ImageField(upload_to="references/")
+    image = models.ImageField(storage=content_storage, upload_to=content_image_path)
+
+    image_name = "ref"
 
     def __str__(self):
         return f"Reference photo of {self.dish_id}"

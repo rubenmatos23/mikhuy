@@ -118,7 +118,7 @@ class PassportCountryView(PlayerView):
     )
     def get(self, request, code):
         country = get_object_or_404(Country.objects.playable(), pk=code)
-        data = payloads.passport_country(request.user, country)
+        data = payloads.passport_country(request.user, country, request.build_absolute_uri)
         return Response(serializers.PassportCountrySerializer(data).data)
 
 

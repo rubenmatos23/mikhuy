@@ -26,7 +26,7 @@ def test_attempt_updates_progress_and_usage_and_stores_the_photo(
     best = max(first.json()["score"], second.json()["score"])
     assert DishProgress.objects.get(player=player, dish=dish).best_score == best
     assert ScoringUsage.objects.get(player=player).count == 2
-    assert files_in(media_root / "attempts" / player.public_id) == {
+    assert files_in(media_root / "attempts" / "attempts" / player.public_id) == {
         f"{first.json()['attemptId']}.jpg",
         f"{second.json()['attemptId']}.png",
     }

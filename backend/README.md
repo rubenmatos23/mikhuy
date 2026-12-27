@@ -23,7 +23,7 @@ uv run manage.py runserver
 ```
 
 - **Demo data:** `seed_demo` imports the recipes if needed, creates the player of `docs/api` and prints its API token. Run it again to reset that player. France gets placeholder dishes, because it has no recipes yet.
-- **Recipes only:** `manage.py import_content`. Running it again overwrites recipe text with the app's files, and keeps `published` flags, and keeps images and videos where the files have `null`.
+- **Recipes only:** `manage.py import_content`. Running it again overwrites recipe text with the app's files, and keeps `published` flags, and keeps images and videos uploaded in the admin.
 - **Admin:** `manage.py createsuperuser`, then http://localhost:8000/admin/. Manual reviews are under Game.
 - **Swagger:** http://localhost:8000/api/docs/ . Press Authorize and enter `Token <the printed token>`. ReDoc is at `/api/redoc/`, the schema at `/api/schema/`.
 - **Token for another player:** `manage.py drf_create_token <username>`.
@@ -44,9 +44,21 @@ curl -H "Authorization: Token <token>" -F dishId=mex-pozole-rojo -F photo=@dish.
 - **Beyond the contract:** 503 `provider_unavailable` when Google's or Apple's keys cannot be fetched, and 429 above 20 requests a minute per IP address (counted in each server process). Neither means the session has ended.
 - **Cleanup:** `manage.py flushexpiredtokens` deletes expired refresh tokens from the database. Run it daily.
 
+## Images
+
+Two storages, set up in `mikhuy/settings.py`: `content` for the recipe photos (public) and `attempts` for the players' photos (private, signed URLs that work for an hour). With `R2_ACCESS_KEY_ID` set they are two Cloudflare R2 buckets, and the other `R2_*` variables of `.env.example` are required too. Without it they are the folders `media/content` and `media/attempts`.
+
+- **Uploading:** on the dish and step pages of the admin, or many at once with `import_images`. Both turn the photo upright, resize it to at most 1600 px, convert it to WebP and remove its metadata. The limit is 15 MB. HEIC photos are refused: export them as JPEG.
+- **`manage.py check_r2`:** saves, reads, fetches and deletes a test file in both buckets, and checks that `attempts` refuses unsigned URLs.
+  - `NoSuchBucket` although the bucket exists: buckets in the EU jurisdiction need the endpoint `https://<account id>.eu.r2.cloudflarestorage.com`.
+  - `CERTIFICATE_VERIFY_FAILED`: an antivirus such as Norton is probably scanning HTTPS with its own certificate. Exclude the R2 hosts there, or point `AWS_CA_BUNDLE` and `REQUESTS_CA_BUNDLE` at a file that also contains its root certificate. Do not turn verification off.
+- **`manage.py import_images <folder> [--dry-run]`:** uploads `<dishId>.jpg`, `<dishId>-step-<n>.jpg` and `<dishId>-ref-<n>.jpg` (also `.png` and `.webp`). It replaces current photos, skips unchanged ones, and lists the files it cannot place.
+- **`manage.py clean_images [--delete]`:** a replaced photo stays in the bucket, because apps may still show its old URL. This lists the unused ones, and deletes them with `--delete`. It only looks at its own database: **never use `--delete` on a bucket that another environment also uses.** Give staging, production and local development their own buckets.
+- Step videos are not on R2 yet: they use the local disk.
+
 ## Tests and checks
 
-They need the PostgreSQL of `DATABASE_URL`, and `DJANGO_DEBUG=True` as in `.env.example`.
+They never use R2 (`tests/settings.py`). They need the PostgreSQL of `DATABASE_URL`, and `DJANGO_DEBUG=True` as in `.env.example`.
 
 ```sh
 uv run pytest
@@ -76,4 +88,4 @@ Build `Dockerfile` with `backend/` as the context, set the variables of `.env.ex
 - `ALLOW_SIMULATED_SCORE`: `True` on staging to let testers send `simulatedScore` in `POST /attempts`, `False` in production. These attempts have the AI model `simulated`: filter and delete them in the admin, under Game > Attempts. Deleting them corrects the dish progress, but not the weekly streak.
 - `DJANGO_ALLOWED_HOSTS` must include the host name that the platform's health check sends to `/healthz`.
 - The image has no recipe files. Run `import_content` from a checkout with `DATABASE_URL` pointing at the target database.
-- Photos are saved on the local disk, which most platforms erase on each deploy. Set up the S3 bucket before real players upload photos.
+- Set the `R2_*` variables, then run `check_r2`. Without them, photos are saved on the local disk, which most platforms erase on each deploy and which is not served when `DJANGO_DEBUG=False`.
