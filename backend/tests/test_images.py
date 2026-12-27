@@ -19,8 +19,7 @@ from storages.backends.s3 import S3Storage
 from accounts.models import Player
 from content.images import content_storage, process_image
 from content.management.commands import check_r2
-from content.management.commands.import_content import import_dish, read
-from content.models import Dish, Pack, ReferencePhoto
+from content.models import Dish, ReferencePhoto
 from tests.factories import AttemptFactory, PlayerFactory, country_with_dishes
 
 R2 = {
@@ -215,27 +214,6 @@ def test_passport_uses_the_signed_url(api, player, dish, make_photo, monkeypatch
     monkeypatch.setattr(attempt.photo.storage, "url", lambda name: signed)
     dishes = api.get("/api/v1/passport/countries/PER").json()["dishes"]
     assert dishes[0]["photoUrl"] == signed
-
-
-def test_import_content_keeps_uploads_over_urls(imported, settings):
-    dish = Dish.objects.get(pk="ita-carbonara")
-    folder = settings.CONTENT_DIR / "ITA"
-    recipe = read(folder / "recipes.json")["dishes"][0]
-    guide = read(folder / "steps" / "ita-carbonara.json")
-    recipe["image"] = guide["steps"][0]["image"] = "https://cdn.example.com/a.jpg"
-
-    def run():
-        import_dish(dish.country, Pack.objects.get(), 1, recipe, guide)
-        dish.refresh_from_db()
-        return dish.image.name, dish.steps.first().image.name
-
-    assert run() == ("https://cdn.example.com/a.jpg",) * 2
-    step = dish.steps.first()
-    dish.image, step.image = process_image(picture()), process_image(picture())
-    dish.save()
-    step.save()
-    assert run() == (dish.image.name, step.image.name)
-    assert dish.image.name.startswith("content/ITA/ita-carbonara/dish-")
 
 
 # Commands

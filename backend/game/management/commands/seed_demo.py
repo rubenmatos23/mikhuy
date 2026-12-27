@@ -54,7 +54,8 @@ class Command(BaseCommand):
 
         needed = {dish_id for dish_id, _, _ in ATTEMPTS}
         if Dish.objects.filter(pk__in=needed).count() < len(needed):
-            call_command("import_content", stdout=self.stdout)
+            # Only adds what is missing. This command has its own guard, so do not ask again.
+            call_command("import_content", yes=True, stdout=self.stdout)
         create_france()
 
         player = reset_player()

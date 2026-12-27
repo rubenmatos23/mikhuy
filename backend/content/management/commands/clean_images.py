@@ -1,6 +1,7 @@
 from django.core.management.base import BaseCommand, CommandError
 
 from content.images import IMAGES_FOLDER, content_storage
+from content.management.common import announce
 from content.models import Dish, ReferencePhoto, Step
 
 
@@ -15,6 +16,7 @@ class Command(BaseCommand):
         parser.add_argument("--delete", action="store_true", help="Delete them. No undo.")
 
     def handle(self, *args, delete, **options):
+        announce(self, storage=True)
         storage = content_storage()
         # Files first: a photo uploaded in the meantime is then not in the list.
         files = list(list_files(storage, IMAGES_FOLDER))

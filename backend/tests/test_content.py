@@ -16,7 +16,7 @@ def staff_client(client, db):
     return client
 
 
-def test_import_content_is_idempotent_and_keeps_unpublished(imported):
+def test_overwriting_import_is_idempotent_and_keeps_unpublished(imported):
     def counts():
         models = (Country, Dish, Ingredient, Tool, Step, StepIngredient)
         return [model.objects.count() for model in models]
@@ -25,7 +25,7 @@ def test_import_content_is_idempotent_and_keeps_unpublished(imported):
     assert before[:5] == [5, 25, 187, 94, 146]
     Dish.objects.filter(pk="ita-lasagne").update(published=False, name="Changed")
 
-    call_command("import_content", verbosity=0)
+    call_command("import_content", overwrite=True, verbosity=0)
     assert counts() == before
     lasagne = Dish.objects.get(pk="ita-lasagne")
     assert (lasagne.published, lasagne.name) == (False, "Lasagne alla bolognese")
