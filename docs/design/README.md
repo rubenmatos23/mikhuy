@@ -128,7 +128,7 @@ Opened by "Start cooking" on the dish detail screen. Flow: prep checklist → st
 - Content: the player's photo with the score in a magenta ring; title "So close! This one doesn't count yet"; text with the score, the 50 needed for the country, and that the attempt **still counts for the weekly streak** and the dish can be cooked again anytime; the AI tip in a teal box ("Tip for next time").
 - Buttons: "Request manual review" (outlined teal) and "OK" (saffron). OK closes the popup and returns to dish detail. "Request manual review" sends this attempt to a person on the team (normal scoring is done by AI); afterwards the popup confirms "Review requested" (simple confirmation, not designed).
 - **One pending review per player.** While a review waits for its verdict, the button is disabled (grey outline `#3A3063`, text `#7B6FB5`, lock icon) and the line on the left says which review is in progress and since when (`ScoreLowPending.dc.html`).
-- A score of 50 or more does not show this popup (the success screen is not designed yet).
+- An attempt that counts (50 or more) does not show this popup: cooking mode closes and the dish detail shows its new status and best score, with a short "You scored 82!" message (not designed; a stamp animation will replace it).
 - Data: the scoring result, see `../api/README.md` (`POST /attempts`, `attempt-result.json`) and `POST /attempts/{attemptId}/review`.
 
 ### Settings (`Settings.dc.html`)

@@ -7,6 +7,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -15,11 +16,13 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import kotlinx.coroutines.launch
 import com.crazyapps.mikhuy.config.AppPlatform
 import com.crazyapps.mikhuy.data.auth.rememberGoogleSignIn
 import com.crazyapps.mikhuy.di.AppContainer
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -45,6 +48,7 @@ import com.crazyapps.mikhuy.ui.passport.PassportScreen
 import com.crazyapps.mikhuy.ui.passport.PassportViewModel
 import com.crazyapps.mikhuy.ui.passport.fallbackName
 import com.crazyapps.mikhuy.ui.score.ScoreLowDialog
+import com.crazyapps.mikhuy.ui.score.ScoreMessage
 import com.crazyapps.mikhuy.ui.score.ScorePickerDialog
 import com.crazyapps.mikhuy.ui.settings.DeveloperOptions
 import com.crazyapps.mikhuy.ui.settings.LoadFailed
@@ -197,6 +201,7 @@ private fun CookingContent(state: AppUiState, viewModel: AppViewModel) {
             onTakePhoto = viewModel::onTakePhoto,
             // The score picker shows its own.
             scoring = state.scoring && state.scorePicker == null,
+            canTakePhoto = !state.scoring,
         )
         state.scorePicker?.let { picker ->
             ScorePickerDialog(
@@ -228,19 +233,25 @@ private fun DishDetailContent(screen: Screen.DishDetail, state: AppUiState, view
         Background()
         return
     }
-    DishDetailScreen(
-        detail = if (state.dishDetail(screen.dishId) != null) state.dishDetail else state.dishDetail.takeIf { it == LoadState.Failed } ?: LoadState.Loading,
-        countryCode = code,
-        countryName = state.countryName(code),
-        servings = state.servings,
-        onServingsChange = viewModel::setServings,
-        onBack = viewModel::back,
-        backLabel = if (state.dishReturn != null) "Back to passport" else "Back to map",
-        onRetry = viewModel::loadDish,
-        onUploadImage = viewModel::onUploadImage,
-        onStartCooking = viewModel::startCooking,
-        modifier = Modifier.background(MikhuyColors.background),
-    )
+    Box(Modifier.fillMaxSize()) {
+        DishDetailScreen(
+            detail = if (state.dishDetail(screen.dishId) != null) state.dishDetail else state.dishDetail.takeIf { it == LoadState.Failed } ?: LoadState.Loading,
+            countryCode = code,
+            countryName = state.countryName(code),
+            servings = state.servings,
+            onServingsChange = viewModel::setServings,
+            onBack = viewModel::back,
+            backLabel = if (state.dishReturn != null) "Back to passport" else "Back to map",
+            onRetry = viewModel::loadDish,
+            onUploadImage = viewModel::onUploadImage,
+            onStartCooking = viewModel::startCooking,
+            modifier = Modifier.background(MikhuyColors.background),
+        )
+        // Below the 60 dp header.
+        state.scoreMessage?.let {
+            ScoreMessage(it.score, it.isNewBest, Modifier.align(Alignment.TopCenter).padding(top = 68.dp))
+        }
+    }
 }
 
 @Composable

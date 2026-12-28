@@ -178,11 +178,59 @@ class NavigationTest {
         val shown = onFinish.showingScore(result("mex-4", 42))
         assertTrue(shown.showsLowScore)
         assertEquals(ReviewRequestState.Idle, shown.reviewRequest)
-        // 50 or more counts: no popup (the success screen is not designed).
+        // 50 or more counts: no popup.
         assertFalse(onFinish.showingScore(result("mex-4", 50)).showsLowScore)
         // Only for the dish being cooked.
         assertFalse(onFinish.showingScore(result("per-1", 42)).showsLowScore)
         assertEquals(onMap, onMap.showingScore(result("mex-4", 42)))
+    }
+
+    @Test
+    fun aScoreThatCountsReturnsToTheDishDetailAndEndsCooking() {
+        for (score in listOf(50, 82)) {
+            val passed = onFinish.showingScore(result("mex-4", score))
+            assertEquals(Screen.DishDetail("mex-4"), passed.screen)
+            assertEquals(ScoreMessageState(score, isNewBest = true), passed.scoreMessage)
+            assertEquals(score, passed.dishDetail("mex-4")?.bestScore)
+            assertEquals(DishStatus.Cooked, passed.dishDetail("mex-4")?.status)
+            assertNull(passed.cookingSteps)
+            assertNull(passed.scoreResult)
+            // One Back leaves the dish: no cooking screen or second dish detail is left behind.
+            assertEquals(Screen.Map, passed.back().screen)
+            assertEquals("MEX", passed.back().selectedCountry)
+            assertEquals(Screen.Cooking("mex-4", 0), passed.startingCooking().screen, "cooking starts again from the beginning")
+            assertFalse(passed.startingCooking().leftPrep)
+        }
+    }
+
+    @Test
+    fun theResponseDecidesWhetherItCounts() {
+        assertEquals(Screen.DishDetail("mex-4"), onFinish.showingScore(result("mex-4", 40).copy(counts = true)).screen)
+        assertTrue(onFinish.showingScore(result("mex-4", 60).copy(counts = false)).showsLowScore)
+    }
+
+    @Test
+    fun aLowerScoreKeepsTheBestAndIsNotANewBest() {
+        val before = LoadState.Ready(detail("mex-4").copy(status = DishStatus.Cooked, bestScore = 82))
+        for ((score, best) in listOf(60 to 82, 82 to 82, 90 to 90)) {
+            val passed = onFinish.copy(dishDetail = before).showingScore(result("mex-4", score))
+            assertEquals(best, passed.dishDetail("mex-4")?.bestScore)
+            assertEquals(ScoreMessageState(score, isNewBest = score > 82), passed.scoreMessage)
+        }
+    }
+
+    @Test
+    fun afterAPassBackStillGoesToThePassportItCameFrom() {
+        val from = Screen.PassportCountry("MEX", ContinentId.NorthAmerica)
+        val passed = onFinish.copy(dishReturn = from).showingScore(result("mex-4", 82))
+        assertEquals(from, passed.back().screen)
+    }
+
+    @Test
+    fun leavingTheDishDetailDropsTheScoreMessage() {
+        val passed = onFinish.showingScore(result("mex-4", 82))
+        assertNull(passed.back().scoreMessage)
+        assertNull(passed.startingCooking().scoreMessage)
     }
 
     @Test

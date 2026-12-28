@@ -1,5 +1,6 @@
 package com.crazyapps.mikhuy.ui
 
+import androidx.lifecycle.viewModelScope
 import com.crazyapps.mikhuy.config.AppConfig
 import com.crazyapps.mikhuy.config.AppPlatform
 import com.crazyapps.mikhuy.config.DataMode
@@ -41,11 +42,16 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withContext
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemTemporaryDirectory
 
@@ -67,6 +73,7 @@ class ScorePickerTest {
     private val gets = mutableListOf<String>()
     private val posts = mutableListOf<String>()
     private var status = HttpStatusCode.OK
+    private var getStatus = HttpStatusCode.OK
 
     /** Set to hold the answer of `POST /attempts` back. */
     private var gate: CompletableDeferred<Unit>? = null
@@ -92,6 +99,7 @@ class ScorePickerTest {
             respond(ApiJson.encodeToString(sample.copy(dishId = "ita-carbonara", score = score, counts = score >= 50)), headers = json)
         } else {
             gets += path
+            if (getStatus != HttpStatusCode.OK) return@MockEngine respondError(getStatus)
             respond(ContractFixtures.files.getValue(getFiles.getValue(path)), headers = json)
         }
     }
@@ -111,6 +119,19 @@ class ScorePickerTest {
         apiLogger = null,
     )
 
+    private val viewModels = mutableListOf<AppViewModel>()
+
+    /** Stops the view models at the end: a reload still running would use the main dispatcher after its reset. */
+    private fun pickerTest(block: suspend TestScope.() -> Unit) = runTest {
+        try {
+            block()
+        } finally {
+            withContext(NonCancellable) {
+                viewModels.forEach { it.viewModelScope.coroutineContext.job.cancelAndJoin() }
+            }
+        }
+    }
+
     private fun viewModel(app: AppContainer) = AppViewModel(
         localContent = app.localContent,
         homeRepository = app.home,
@@ -122,7 +143,7 @@ class ScorePickerTest {
         simulatedAttempts = app.simulatedAttempts,
         unauthorized = app.unauthorized,
         loadWorld = { WorldMap.parse("W 10 10\nC ITA|Italy|Europe\nR 0,0 1,0 1,1") },
-    )
+    ).also { viewModels += it }
 
     /** Opens [dishId] and cooks it up to the finish page. */
     private suspend fun AppViewModel.finishCooking(dishId: String = "ita-carbonara") {
@@ -151,7 +172,7 @@ class ScorePickerTest {
     fun tearDown() = Dispatchers.resetMain()
 
     @Test
-    fun takePhotoOpensThePickerAt75AndCancelOrBackClosesIt() = runTest {
+    fun takePhotoOpensThePickerAt75AndCancelOrBackClosesIt() = pickerTest {
         val vm = viewModel(container(DataMode.Remote))
         vm.finishCooking()
         val finish = vm.state.value
@@ -166,7 +187,7 @@ class ScorePickerTest {
     }
 
     @Test
-    fun theRequestIsTheMultipartFormWithTheChosenScoreAndNoPhoto() = runTest {
+    fun theRequestIsTheMultipartFormWithTheChosenScoreAndNoPhoto() = pickerTest {
         val vm = viewModel(container(DataMode.Remote))
         vm.finishCooking()
         vm.send(63)
@@ -180,22 +201,54 @@ class ScorePickerTest {
     }
 
     @Test
-    fun a49ShowsThePopupAndA50DoesNot() = runTest {
+    fun a49ShowsThePopupAndAPassReturnsToTheDish() = pickerTest {
         for (mode in DataMode.entries) {
             val low = viewModel(container(mode)).apply { finishCooking() }.send(49)
             assertTrue(low.showsLowScore, "$mode")
             assertEquals(49, low.scoreResult?.score)
             assertNull(low.scorePicker)
+            assertTrue(low.screen is Screen.Cooking, "$mode")
+            assertNull(low.scoreMessage)
 
-            val passed = viewModel(container(mode)).apply { finishCooking() }.send(50)
-            assertFalse(passed.showsLowScore, "$mode")
-            assertNull(passed.scorePicker)
-            assertTrue(passed.screen is Screen.Cooking, "stays on the finish page: no success screen is designed")
+            for (score in listOf(50, 82)) {
+                val passed = viewModel(container(mode)).apply { finishCooking("ita-carbonara") }.send(score)
+                assertFalse(passed.showsLowScore, "$mode")
+                assertNull(passed.scorePicker)
+                assertEquals(Screen.DishDetail("ita-carbonara"), passed.screen, "$mode")
+                assertEquals(score, passed.scoreMessage?.score)
+                assertNull(passed.cookingSteps)
+                assertEquals(Screen.Map, passed.back().screen)
+            }
         }
     }
 
     @Test
-    fun aSecondTapWhileSendingDoesNotCreateAnotherAttempt() = runTest {
+    fun theScoreMessageShowsOnce() = pickerTest {
+        val vm = viewModel(container(DataMode.Remote))
+        vm.finishCooking()
+        assertEquals(82, vm.send(82).scoreMessage?.score)
+        // It goes away by itself, on the same screen.
+        assertEquals(Screen.DishDetail("ita-carbonara"), vm.state.first { it.scoreMessage == null }.screen)
+        // Coming back to the dish later does not bring it back.
+        vm.back()
+        vm.openDish("ita-carbonara")
+        assertNull(vm.state.first { it.dishDetail("ita-carbonara") != null }.scoreMessage)
+    }
+
+    @Test
+    fun aFailedReloadAfterAPassKeepsTheNewBestScore() = pickerTest {
+        val vm = viewModel(container(DataMode.Remote))
+        vm.finishCooking()
+        gets.clear()
+        getStatus = HttpStatusCode.InternalServerError
+        assertEquals(97, vm.send(97).dishDetail("ita-carbonara")?.bestScore)
+        // The cached copy still has the old best score; it must not replace the new one.
+        vm.state.first { !it.homeLoading && it.scoreMessage == null && "dishes/ita-carbonara" in gets }
+        assertEquals(97, vm.state.value.dishDetail("ita-carbonara")?.bestScore)
+    }
+
+    @Test
+    fun aSecondTapWhileSendingDoesNotCreateAnotherAttempt() = pickerTest {
         val vm = viewModel(container(DataMode.Remote))
         vm.finishCooking()
         val held = CompletableDeferred<Unit>().also { gate = it }
@@ -214,7 +267,7 @@ class ScorePickerTest {
     }
 
     @Test
-    fun anErrorKeepsTheScoreForTryAgain() = runTest {
+    fun anErrorKeepsTheScoreForTryAgain() = pickerTest {
         val vm = viewModel(container(DataMode.Remote))
         vm.finishCooking()
         for ((answer, error) in listOf(
@@ -225,6 +278,8 @@ class ScorePickerTest {
             status = answer
             val failed = vm.send(88)
             assertEquals(ScorePicker(88, error), failed.scorePicker)
+            assertEquals(failed.lastCookingPage, (failed.screen as Screen.Cooking).page, "stays on the finish page")
+            assertNull(failed.scoreMessage)
             assertNotNull(failed.dishDetail("ita-carbonara"), "the finish page and the picker stay on screen")
         }
         status = HttpStatusCode.OK
@@ -234,7 +289,7 @@ class ScorePickerTest {
     }
 
     @Test
-    fun aSuccessReloadsTheMapThePanelAndTheDish() = runTest {
+    fun aSuccessReloadsTheMapThePanelAndTheDish() = pickerTest {
         val vm = viewModel(container(DataMode.Remote))
         vm.finishCooking()
         gets.clear()
@@ -244,7 +299,7 @@ class ScorePickerTest {
     }
 
     @Test
-    fun inLocalModeTheScoreShowsOnEveryScreen() = runTest {
+    fun inLocalModeTheScoreShowsOnEveryScreen() = pickerTest {
         val app = container(DataMode.Local)
         val vm = viewModel(app)
         val before = app.settings.load().valueOrNull!!
@@ -253,8 +308,10 @@ class ScorePickerTest {
             // The first one also gets a lower second score, which must not replace the best.
             vm.finishCooking(id)
             vm.send(95)
+            vm.startCooking()
+            val last = vm.state.first { it.readySteps != null }.lastCookingPage
+            repeat(last) { vm.cookNext() }
             vm.send(60)
-            vm.exitCooking()
             assertEquals(95, vm.state.first { it.dishDetail(id)?.bestScore != null && !it.homeLoading }.dishDetail(id)?.bestScore)
             vm.back()
         }
@@ -276,7 +333,7 @@ class ScorePickerTest {
     }
 
     @Test
-    fun releaseBuildsHaveNoPickerAndSendNothing() = runTest {
+    fun releaseBuildsHaveNoPickerAndSendNothing() = pickerTest {
         for (mode in DataMode.entries) {
             val release = container(mode, debug = false)
             assertNull(release.simulatedAttempts)
