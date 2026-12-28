@@ -26,6 +26,7 @@ import com.crazyapps.mikhuy.model.CountryCode
 import com.crazyapps.mikhuy.model.CountryDishes
 import com.crazyapps.mikhuy.model.DishDetail
 import com.crazyapps.mikhuy.model.DishId
+import com.crazyapps.mikhuy.model.DishStatus
 import com.crazyapps.mikhuy.model.DishSteps
 import com.crazyapps.mikhuy.model.Home
 import com.crazyapps.mikhuy.model.ReviewOutcome
@@ -39,6 +40,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -104,6 +106,13 @@ data class ScorePicker(
     }
 }
 
+/** Shown once over the dish detail after an attempt that counts. */
+data class ScoreMessageState(
+    val score: Int,
+    /** Higher than the best score before, or the first attempt. */
+    val isNewBest: Boolean,
+)
+
 data class AppUiState(
     val screen: Screen = Screen.Splash,
     val session: SessionState = SessionState.Active,
@@ -147,6 +156,8 @@ data class AppUiState(
     /** Result of the last photo scored while cooking; the popup shows while it does not count. */
     val scoreResult: AttemptResult? = null,
     val reviewRequest: ReviewRequestState = ReviewRequestState.Idle,
+    /** On arrival at the dish detail after a passing score; gone after a moment or on leaving the screen. */
+    val scoreMessage: ScoreMessageState? = null,
     /** Where Back from dish detail goes; null means the map. Set when a dish is opened from the passport. */
     val dishReturn: Screen? = null,
     /** True once "Let's cook" was tapped, so its pulse does not start again on the prep page. */
@@ -287,7 +298,7 @@ data class AppUiState(
     fun startingCooking(): AppUiState {
         val detail = screen as? Screen.DishDetail ?: return this
         if (dishDetail(detail.dishId) == null) return this
-        return copy(screen = Screen.Cooking(detail.dishId, 0), cookingSteps = LoadState.Loading, leftPrep = false)
+        return copy(screen = Screen.Cooking(detail.dishId, 0), cookingSteps = LoadState.Loading, leftPrep = false, scoreMessage = null)
     }
 
     /** The steps of [id], while its cooking mode is open. */
@@ -351,13 +362,25 @@ data class AppUiState(
     val showsLowScore: Boolean get() = scoreResult?.counts == false && screen is Screen.Cooking
 
     /**
-     * A scored attempt of the dish being cooked. A dish that counts shows nothing yet (the success
-     * screen is not designed).
+     * A scored attempt of the dish being cooked. When it counts, cooking ends: back to the dish detail
+     * with the score message. Otherwise the popup shows over the finish page.
      */
     fun showingScore(result: AttemptResult): AppUiState {
         val cooking = screen as? Screen.Cooking ?: return this
-        if (result.dishId != cooking.dishId || result.counts) return this
+        if (result.dishId != cooking.dishId) return this
+        if (result.counts) return passing(result)
         return copy(scoreResult = result, reviewRequest = ReviewRequestState.Idle)
+    }
+
+    /** The dish shows its new status and best score at once, before the reload answers. */
+    private fun passing(result: AttemptResult): AppUiState {
+        val detail = dishDetail(result.dishId)
+        val best = detail?.bestScore
+        val updated = detail?.copy(status = DishStatus.Cooked, bestScore = maxOf(result.score, best ?: result.score))
+        return copy(
+            dishDetail = updated?.let { LoadState.Ready(it) } ?: dishDetail,
+            scoreMessage = ScoreMessageState(result.score, isNewBest = best == null || result.score > best),
+        ).exitingCooking()
     }
 
     fun withReviewRequest(request: ReviewRequestState): AppUiState =
@@ -394,7 +417,7 @@ data class AppUiState(
 
     private fun previousScreen(): AppUiState = when (val s = screen) {
         is Screen.Cooking -> if (s.page == 0) exitingCooking() else cookPrevious()
-        is Screen.DishDetail -> copy(screen = dishReturn ?: Screen.Map, dishReturn = null)
+        is Screen.DishDetail -> copy(screen = dishReturn ?: Screen.Map, dishReturn = null, scoreMessage = null)
         Screen.Settings -> copy(screen = Screen.Map)
         is Screen.Passport -> copy(screen = Screen.Settings)
         is Screen.PassportCountry -> copy(screen = Screen.Passport(s.continent))
@@ -443,6 +466,7 @@ class AppViewModel(
     private var loadingDish: Job? = null
     private var loadingSteps: Job? = null
     private var sendingScore: Job? = null
+    private var showingMessage: Job? = null
 
     init {
         localContent?.let { content ->
@@ -552,7 +576,10 @@ class AppViewModel(
     }
 
     /** Loads the dish of the open dish detail (or cooking mode): when it opens, on Try again and after a scored photo. */
-    fun loadDish() {
+    fun loadDish() = loadDish(onlyFresh = false)
+
+    /** [onlyFresh]: a cached copy or a failure does not replace the dish on screen, which is newer. */
+    private fun loadDish(onlyFresh: Boolean) {
         val state = _state.value
         val id = when (val s = state.screen) {
             is Screen.DishDetail -> s.dishId
@@ -564,6 +591,7 @@ class AppViewModel(
         loadingDish = viewModelScope.launch {
             val loaded = dishRepository.load(id, code)
             if (loaded is Loaded.Failed) println("Mikhuy: dish $id not loaded (${loaded.error})")
+            if (onlyFresh && loaded !is Loaded.Fresh) return@launch
             _state.update { it.withDishDetail(id, loaded.toLoadState()) }
         }
     }
@@ -660,9 +688,19 @@ class AppViewModel(
      */
     private fun showScore(result: AttemptResult) {
         _state.update { it.copy(scoring = false, scorePicker = null).showingScore(result) }
-        loadDish()
+        loadDish(onlyFresh = result.counts)
         loadCountryDishes()
         refreshHome()
+        if (_state.value.scoreMessage != null) hideMessageLater()
+    }
+
+    /** Timed here and not in the UI, so rotating the device does not show the message again. */
+    private fun hideMessageLater() {
+        showingMessage?.cancel()
+        showingMessage = viewModelScope.launch {
+            delay(SCORE_MESSAGE_MILLIS)
+            _state.update { it.copy(scoreMessage = null) }
+        }
     }
 
     fun requestReview() {
@@ -683,6 +721,8 @@ class AppViewModel(
 
     private fun <T : Any> Loaded<T>.toLoadState(): LoadState<T> = valueOrNull?.let { LoadState.Ready(it) } ?: LoadState.Failed
 }
+
+private const val SCORE_MESSAGE_MILLIS = 4_000L
 
 private const val WORLD_MAP_FILE = "files/world_110m.txt"
 

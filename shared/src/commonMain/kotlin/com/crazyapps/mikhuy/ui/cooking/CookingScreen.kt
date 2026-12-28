@@ -77,6 +77,8 @@ fun CookingScreen(
     onTakePhoto: () -> Unit,
     /** A photo is being scored (`POST /attempts`). */
     scoring: Boolean = false,
+    /** False while an attempt is on its way, so it cannot be sent twice. */
+    canTakePhoto: Boolean = true,
     modifier: Modifier = Modifier,
 ) {
     KeepScreenOn()
@@ -118,6 +120,7 @@ fun CookingScreen(
                     onBackToSteps = onPrevious,
                     onTakePhoto = onTakePhoto,
                     scoring = scoring,
+                    canTakePhoto = canTakePhoto,
                 )
                 else -> CookStepPage(
                     dish = dish,

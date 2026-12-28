@@ -52,6 +52,7 @@ internal fun CookFinishPage(
     onBackToSteps: () -> Unit,
     onTakePhoto: () -> Unit,
     scoring: Boolean = false,
+    canTakePhoto: Boolean = true,
 ) {
     val text = MikhuyTheme.text
     Column(Modifier.fillMaxSize()) {
@@ -94,6 +95,7 @@ internal fun CookFinishPage(
                 leadingIcon = MikhuyIcons.Camera,
                 iconSize = 20.dp,
                 contentPadding = PaddingValues(horizontal = 26.dp),
+                enabled = canTakePhoto,
             )
         }
     }
