@@ -120,6 +120,11 @@ kotlin {
                 implementation(libs.multiplatformSettings.test)
             }
         }
+        // Compose UI tests on the JVM.
+        getByName("androidHostTest").dependencies {
+            implementation(libs.compose.uiTest)
+            implementation(libs.robolectric)
+        }
         getByName("androidDeviceTest").dependencies {
             implementation(libs.androidx.testRunner)
         }

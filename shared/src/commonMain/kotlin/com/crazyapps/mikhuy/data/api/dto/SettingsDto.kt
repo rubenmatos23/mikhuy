@@ -33,7 +33,8 @@ data class StatsDto(
     val averageScore: Int? = null,
     val bestScore: Int? = null,
     val countriesStarted: Int,
-    val streakWeeks: Int,
+    /** Null or missing means no streak: [toDomain][com.crazyapps.mikhuy.data.repo.toDomain] maps it to 0. */
+    val streakWeeks: Int? = null,
 )
 
 @Serializable

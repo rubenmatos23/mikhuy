@@ -119,6 +119,19 @@ class ContractTest {
         assertEquals(4, settings.preferences.defaultServings)
     }
 
+    @Test
+    fun aNullOrMissingStreakIsZeroAndTheRestIsKept() {
+        val json = golden("settings.json")
+        val field = Regex(""",\s*"streakWeeks": 3""")
+        assertTrue(field.containsMatchIn(json))
+        val cases = mapOf(", \"streakWeeks\": null" to 0, "" to 0, ", \"streakWeeks\": 0" to 0, ", \"streakWeeks\": 3" to 3)
+        val original = ApiJson.decodeFromString<SettingsDto>(json).toDomain()
+        for ((replacement, weeks) in cases) {
+            val settings = ApiJson.decodeFromString<SettingsDto>(json.replace(field, replacement)).toDomain()
+            assertEquals(original.copy(stats = original.stats.copy(streakWeeks = weeks)), settings, "case: '$replacement'")
+        }
+    }
+
     /** What the backend answers for a player who just signed up (captured from a local run). */
     private val newPlayerSettings = """
         {"version":1,"profile":{"id":"u_0003","displayName":"","email":null,"avatarUrl":null,"signInProvider":null,

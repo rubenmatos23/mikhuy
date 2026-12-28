@@ -103,7 +103,7 @@ fun SettingsDto.toDomain() = SettingsData(
         averageScore = stats.averageScore,
         bestScore = stats.bestScore,
         countriesStarted = stats.countriesStarted,
-        streakWeeks = stats.streakWeeks,
+        streakWeeks = stats.streakWeeks ?: 0,
     ),
     passport = passport.toDomain(),
     preferences = Preferences(
