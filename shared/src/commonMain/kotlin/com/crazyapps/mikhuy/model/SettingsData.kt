@@ -33,7 +33,7 @@ data class PlayerStats(
     val averageScore: Int?,
     val bestScore: Int?,
     val countriesStarted: Int,
-    /** Consecutive Sunday–Saturday weeks with a dish cooked; the flame is hidden at 0. */
+    /** Consecutive Sunday–Saturday weeks with a dish cooked; the flame is uncolored at 0. */
     val streakWeeks: Int,
 )
 

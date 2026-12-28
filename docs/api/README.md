@@ -44,7 +44,7 @@ Everything the home screen needs in one call: the top-bar numbers and how each c
 
 - `profile`: from the Google / Apple sign-in. Until login exists, a placeholder profile. `avatarUrl` may be `null`: show initials.
 - `stats`: the four tiles (level, XP, dishes cooked, average score) plus `bestScore`, `countriesStarted` and `streakWeeks`.
-- `streakWeeks`: consecutive calendar weeks (**Sunday–Saturday**, in the player's time zone) with at least one dish cooked, counting the current week once it has one. The backend computes it; the flame next to the name is hidden at 0. The time zone comes from the `X-Time-Zone` header (see Network).
+- `streakWeeks`: consecutive calendar weeks (**Sunday–Saturday**, in the player's time zone) with at least one dish cooked, counting the current week once it has one. The backend computes it; the flame next to the name is always shown, and is uncolored at 0. The time zone comes from the `X-Time-Zone` header (see Network).
 - `passport`: the summary on the Passport card.
 - `preferences`: language, units, default servings, diet filters, cooking reminders. Changing one will later be `PATCH /settings/preferences` with only the changed fields; for now the app keeps changes locally.
 - `account`: profile visibility and plan (`free` for the MVP; ready for premium later).

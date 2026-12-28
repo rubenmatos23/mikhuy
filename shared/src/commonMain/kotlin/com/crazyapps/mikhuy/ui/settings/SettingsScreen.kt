@@ -31,6 +31,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -38,6 +40,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.crazyapps.mikhuy.model.ProfileVisibility
 import com.crazyapps.mikhuy.model.SettingsData
@@ -186,22 +189,45 @@ private fun ProfileCard(data: SettingsData) {
     }
 }
 
-/** Weekly cooking streak at the right end of the profile card; hidden at 0. */
+/** The flame has two colours, so a tint would flatten it: without a streak it is drawn in greys instead. */
+private val noStreakFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
+private const val NO_STREAK_ALPHA = 0.5f
+
+/** Weekly cooking streak at the right end of the profile card: always shown, uncolored at 0. */
 @Composable
 internal fun StreakPill(weeks: Int) {
-    if (weeks <= 0) return
+    val active = weeks >= 1
     Row(
         Modifier
             .clip(RoundedCornerShape(17.dp))
-            .background(MikhuyColors.saffronSoft)
+            .background(if (active) MikhuyColors.saffronSoft else MikhuyColors.mutedSoft)
             .padding(start = 9.dp, top = 3.dp, end = 14.dp, bottom = 3.dp)
-            .clearAndSetSemantics { contentDescription = "$weeks-week cooking streak" },
+            .clearAndSetSemantics { contentDescription = if (active) "$weeks week streak" else "No active streak" },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        Image(MikhuyIcons.Flame, contentDescription = null, modifier = Modifier.size(24.dp))
-        Text("$weeks", style = MikhuyTheme.text.streak, color = MikhuyColors.saffron)
+        Image(
+            MikhuyIcons.Flame,
+            contentDescription = null,
+            modifier = Modifier.size(24.dp),
+            alpha = if (active) 1f else NO_STREAK_ALPHA,
+            colorFilter = if (active) null else noStreakFilter,
+        )
+        Text("$weeks", style = MikhuyTheme.text.streak, color = if (active) MikhuyColors.saffron else MikhuyColors.textMuted)
     }
+}
+
+@Preview
+@Composable
+private fun StreakPillNoStreakPreview() = StreakPillPreview(weeks = 0)
+
+@Preview
+@Composable
+private fun StreakPillThreeWeeksPreview() = StreakPillPreview(weeks = 3)
+
+@Composable
+private fun StreakPillPreview(weeks: Int) = MikhuyTheme {
+    Box(Modifier.background(MikhuyColors.surfaceRaised).padding(16.dp)) { StreakPill(weeks) }
 }
 
 @Composable

@@ -40,6 +40,27 @@ def test_week_ends_on_saturday_night_of_the_player(
     assert Attempt.objects.latest("created_at").local_date == local_date
 
 
+def settings_streak(api):
+    return api.get("/api/v1/settings").json()["stats"]["streakWeeks"]
+
+
+def test_settings_of_a_new_player_without_attempts_have_streak_zero(api, player):
+    assert not Attempt.objects.filter(player=player).exists()
+    assert not Streak.objects.filter(player=player).exists()
+    assert settings_streak(api) == 0
+
+    Streak.objects.create(player=player)  # The empty row that sign-up creates.
+    assert settings_streak(api) == 0
+
+
+def test_settings_of_an_expired_streak_have_streak_zero(api, player, set_now):
+    Streak.objects.create(player=player, weeks=3, last_week=date(2026, 11, 29))
+    set_now(datetime(2026, 12, 9, 12, tzinfo=UTC))
+    assert settings_streak(api) == 3
+    set_now(datetime(2026, 12, 16, 12, tzinfo=UTC))
+    assert settings_streak(api) == 0
+
+
 def test_streak_grows_once_per_week_and_restarts_after_a_gap():
     streak = Streak()
     seen = []

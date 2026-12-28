@@ -35,6 +35,8 @@ object MikhuyColors {
 
     /** rgba(255, 182, 39, 0.14): streak pill. */
     val saffronSoft = Color(0x24FFB627)
+    /** Streak pill without a streak: textMuted at 14 %. */
+    val mutedSoft = Color(0x24B4A9D6)
     /** Legend background: surface at 92 %. */
     val legendBackground = Color(0xEB1E1738)
 
