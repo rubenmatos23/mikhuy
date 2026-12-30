@@ -47,8 +47,8 @@ import com.crazyapps.mikhuy.ui.theme.MikhuyTheme
 import kotlinx.coroutines.launch
 
 /**
- * Debug builds only, not designed: chooses the score of an attempt while the camera and the AI
- * scoring do not exist. In the style of [ScoreLowDialog]; low enough for a small phone in landscape.
+ * Debug builds only, not designed: chooses the score of an attempt, without a photo and the AI.
+ * In the style of [ScoreLowDialog]; low enough for a small phone in landscape.
  */
 @Composable
 fun ScorePickerDialog(

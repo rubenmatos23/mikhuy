@@ -47,6 +47,7 @@ import com.crazyapps.mikhuy.ui.passport.PassportCountryScreen
 import com.crazyapps.mikhuy.ui.passport.PassportScreen
 import com.crazyapps.mikhuy.ui.passport.PassportViewModel
 import com.crazyapps.mikhuy.ui.passport.fallbackName
+import com.crazyapps.mikhuy.ui.photo.PhotoScreen
 import com.crazyapps.mikhuy.ui.score.ScoreLowDialog
 import com.crazyapps.mikhuy.ui.score.ScoreMessage
 import com.crazyapps.mikhuy.ui.score.ScorePickerDialog
@@ -91,6 +92,7 @@ private fun AppSession(container: AppContainer, session: Int, onChangeToken: (St
                 stepsRepository = container.dishSteps,
                 deviceStore = container.deviceStore,
                 reviews = container.review,
+                attempts = container.attempts,
                 simulatedAttempts = container.simulatedAttempts,
                 unauthorized = container.unauthorized,
                 auth = container.auth,
@@ -199,10 +201,19 @@ private fun CookingContent(state: AppUiState, viewModel: AppViewModel) {
             onNext = viewModel::cookNext,
             onPrevious = viewModel::cookPrevious,
             onTakePhoto = viewModel::onTakePhoto,
-            // The score picker shows its own.
-            scoring = state.scoring && state.scorePicker == null,
+            onChooseScore = if (viewModel.canChooseScore) viewModel::openScorePicker else null,
             canTakePhoto = !state.scoring,
         )
+        state.photo?.let { step ->
+            PhotoScreen(
+                step = step,
+                dishName = dish.name,
+                onPhoto = viewModel::onPhotoTaken,
+                onUsePhoto = viewModel::sendPhoto,
+                onRetake = viewModel::retakePhoto,
+                onClose = viewModel::closePhoto,
+            )
+        }
         state.scorePicker?.let { picker ->
             ScorePickerDialog(
                 picker = picker,

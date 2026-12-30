@@ -82,6 +82,11 @@ kotlin {
             implementation(libs.compose.uiTooling)
             implementation(libs.ktor.client.okhttp)
             implementation(libs.androidx.core.ktx)
+            // The in-app camera, and asking for its permission.
+            implementation(libs.androidx.camera.camera2)
+            implementation(libs.androidx.camera.lifecycle)
+            implementation(libs.androidx.camera.view)
+            implementation(libs.androidx.activity.compose)
             // Sign in with Google; the Play services part backs it below Android 14.
             implementation(libs.androidx.credentials)
             implementation(libs.androidx.credentials.playServices)

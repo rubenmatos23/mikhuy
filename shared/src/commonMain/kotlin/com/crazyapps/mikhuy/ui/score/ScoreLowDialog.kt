@@ -119,7 +119,7 @@ fun ScoreLowDialog(
 @Composable
 private fun PhotoWithScore(score: Int) {
     Box(Modifier.size(width = 132.dp, height = 106.dp)) {
-        // The player's photo: placeholder until the camera exists.
+        // The player's photo: still a placeholder; it is dropped once it is scored.
         Column(
             Modifier
                 .size(width = 120.dp, height = 96.dp)

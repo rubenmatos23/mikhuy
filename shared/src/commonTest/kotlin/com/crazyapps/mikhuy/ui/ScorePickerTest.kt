@@ -55,7 +55,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemTemporaryDirectory
 
-/** Debug builds: "Take photo" → score wheel → `POST /attempts` → the result, through the real view model and data layer. */
+/** Debug builds: "Test score" → score wheel → `POST /attempts` → the result, through the real view model and data layer. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ScorePickerTest {
 
@@ -140,6 +140,7 @@ class ScorePickerTest {
         stepsRepository = app.dishSteps,
         deviceStore = app.deviceStore,
         reviews = app.review,
+        attempts = app.attempts,
         simulatedAttempts = app.simulatedAttempts,
         unauthorized = app.unauthorized,
         loadWorld = { WorldMap.parse("W 10 10\nC ITA|Italy|Europe\nR 0,0 1,0 1,1") },
@@ -159,7 +160,7 @@ class ScorePickerTest {
     }
 
     private suspend fun AppViewModel.send(score: Int): AppUiState {
-        onTakePhoto()
+        openScorePicker()
         chooseScore(score)
         sendScore()
         return state.first { !it.scoring }
@@ -172,15 +173,15 @@ class ScorePickerTest {
     fun tearDown() = Dispatchers.resetMain()
 
     @Test
-    fun takePhotoOpensThePickerAt75AndCancelOrBackClosesIt() = pickerTest {
+    fun testScoreOpensThePickerAt75AndCancelOrBackClosesIt() = pickerTest {
         val vm = viewModel(container(DataMode.Remote))
         vm.finishCooking()
         val finish = vm.state.value
-        vm.onTakePhoto()
+        vm.openScorePicker()
         assertEquals(ScorePicker(score = 75), vm.state.value.scorePicker)
         vm.closeScorePicker()
         assertEquals(finish, vm.state.value)
-        vm.onTakePhoto()
+        vm.openScorePicker()
         vm.back()
         assertEquals(finish, vm.state.value, "Back closes only the picker")
         assertEquals(emptyList(), posts)
@@ -252,7 +253,7 @@ class ScorePickerTest {
         val vm = viewModel(container(DataMode.Remote))
         vm.finishCooking()
         val held = CompletableDeferred<Unit>().also { gate = it }
-        vm.onTakePhoto()
+        vm.openScorePicker()
         vm.chooseScore(80)
         vm.sendScore()
         assertTrue(vm.state.value.scoring)
@@ -338,9 +339,10 @@ class ScorePickerTest {
             val release = container(mode, debug = false)
             assertNull(release.simulatedAttempts)
             val vm = viewModel(release)
+            assertFalse(vm.canChooseScore)
             vm.finishCooking()
             val finish = vm.state.value
-            vm.onTakePhoto()
+            vm.openScorePicker()
             vm.sendScore()
             assertEquals(finish, vm.state.value)
         }

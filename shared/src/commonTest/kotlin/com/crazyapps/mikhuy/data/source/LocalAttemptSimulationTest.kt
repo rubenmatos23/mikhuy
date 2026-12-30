@@ -1,5 +1,6 @@
 package com.crazyapps.mikhuy.data.source
 
+import com.crazyapps.mikhuy.data.scored
 import com.crazyapps.mikhuy.contract.ContractFixtures
 import com.crazyapps.mikhuy.data.Loaded
 import com.crazyapps.mikhuy.data.device.DeviceStore
@@ -40,7 +41,7 @@ class LocalAttemptSimulationTest {
         val attempts = AttemptsRepository(sim)
         val reviews = ReviewRepository(sim)
 
-        val first = attempts.submit("mex-pozole-rojo", ByteArray(0)).valueOrNull!!
+        val first = attempts.submit("mex-pozole-rojo", ByteArray(0)).scored()
         assertEquals("mex-pozole-rojo", first.dishId)
         assertTrue(first.score < 50)
         assertTrue(first.manualReview.canRequest)
@@ -48,7 +49,7 @@ class LocalAttemptSimulationTest {
         val requested = reviews.request(first.attemptId)
         assertIs<ReviewOutcome.Requested>(requested.valueOrNull)
 
-        val second = attempts.submit("mex-pozole-rojo", ByteArray(0)).valueOrNull!!
+        val second = attempts.submit("mex-pozole-rojo", ByteArray(0)).scored()
         assertFalse(second.manualReview.canRequest)
         val pending = second.manualReview.pending!!
         assertEquals("Pozole rojo", pending.dishName)
@@ -62,20 +63,20 @@ class LocalAttemptSimulationTest {
     @Test
     fun thePendingReviewSurvivesARestartUntilCleared() = runTest {
         val sim = simulation()
-        val attempt = AttemptsRepository(sim).submit("mex-pozole-rojo", ByteArray(0)).valueOrNull!!
+        val attempt = AttemptsRepository(sim).submit("mex-pozole-rojo", ByteArray(0)).scored()
         ReviewRepository(sim).request(attempt.attemptId)
 
         val restarted = simulation()
-        assertFalse(AttemptsRepository(restarted).submit("mex-pozole-rojo", ByteArray(0)).valueOrNull!!.manualReview.canRequest)
+        assertFalse(AttemptsRepository(restarted).submit("mex-pozole-rojo", ByteArray(0)).scored().manualReview.canRequest)
 
         restarted.clearPendingReview()
-        assertTrue(AttemptsRepository(restarted).submit("mex-pozole-rojo", ByteArray(0)).valueOrNull!!.manualReview.canRequest)
+        assertTrue(AttemptsRepository(restarted).submit("mex-pozole-rojo", ByteArray(0)).scored().manualReview.canRequest)
     }
 
     @Test
     fun attemptIdsAreUnique() = runTest {
         val sim = simulation()
-        val ids = (1..3).map { AttemptsRepository(sim).submit("mex-pozole-rojo", ByteArray(0)).valueOrNull!!.attemptId }
+        val ids = (1..3).map { AttemptsRepository(sim).submit("mex-pozole-rojo", ByteArray(0)).scored().attemptId }
         assertEquals(3, ids.toSet().size)
     }
 }

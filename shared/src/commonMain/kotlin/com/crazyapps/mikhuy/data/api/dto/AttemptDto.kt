@@ -2,6 +2,15 @@ package com.crazyapps.mikhuy.data.api.dto
 
 import kotlinx.serialization.Serializable
 
+/** Body of a refused `POST /attempts` (docs/api/README.md); every field is optional. */
+@Serializable
+data class AttemptErrorDto(
+    val error: String? = null,
+    val reason: String? = null,
+    /** HTTP 400: what is wrong with the photo. */
+    val photo: List<String>? = null,
+)
+
 /** Answer of `POST /attempts` (docs/api/attempt-result.json). */
 @Serializable
 data class AttemptResultDto(

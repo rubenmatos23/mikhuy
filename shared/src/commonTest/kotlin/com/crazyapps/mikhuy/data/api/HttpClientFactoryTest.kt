@@ -3,6 +3,7 @@ package com.crazyapps.mikhuy.data.api
 import com.crazyapps.mikhuy.contract.ContractFixtures
 import com.crazyapps.mikhuy.data.DataError
 import com.crazyapps.mikhuy.data.Loaded
+import com.crazyapps.mikhuy.data.scored
 import com.crazyapps.mikhuy.data.repo.AttemptsRepository
 import com.crazyapps.mikhuy.data.repo.HomeRepository
 import com.crazyapps.mikhuy.data.repo.PassportCountryRepository
@@ -12,12 +13,16 @@ import com.crazyapps.mikhuy.data.source.EndpointLoader
 import com.crazyapps.mikhuy.data.source.RemoteAttemptsSource
 import com.crazyapps.mikhuy.data.source.RemoteJsonSource
 import com.crazyapps.mikhuy.data.source.RemoteReviewSource
+import com.crazyapps.mikhuy.data.source.RemoteSimulatedAttemptsSource
 import com.crazyapps.mikhuy.game.CountryState
+import com.crazyapps.mikhuy.model.PhotoOutcome
+import com.crazyapps.mikhuy.model.RetakeReason
 import com.crazyapps.mikhuy.model.ReviewOutcome
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.MockRequestHandleScope
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.respondError
+import io.ktor.client.plugins.HttpTimeoutCapability
 import io.ktor.client.request.HttpRequestData
 import io.ktor.client.request.HttpResponseData
 import io.ktor.http.HttpHeaders
@@ -82,11 +87,60 @@ class HttpClientFactoryTest {
     fun attemptsUploadsAMultipartPhoto() = runTest {
         val http = client { respond(ContractFixtures.files.getValue("attempt-result.json"), headers = jsonHeaders) }
         val result = AttemptsRepository(RemoteAttemptsSource(http)).submit("mex-pozole-rojo", byteArrayOf(1, 2, 3))
-        assertEquals(42, result.valueOrNull!!.score)
+        assertEquals(42, result.scored().score)
         val request = requests.single()
         assertEquals(HttpMethod.Post, request.method)
         assertEquals("https://api.example.test/v1/attempts", request.url.toString())
         assertIs<MultiPartFormDataContent>(request.body)
+    }
+
+    @Test
+    fun scoringWaitsAMinuteForTheRequestAndForTheSilentSocket() = runTest {
+        val http = client { respond(ContractFixtures.files.getValue("attempt-result.json"), headers = jsonHeaders) }
+        RemoteAttemptsSource(http).submit("mex-pozole-rojo", byteArrayOf(1))
+        RemoteSimulatedAttemptsSource(http).submitScore("mex-pozole-rojo", 80)
+        for (request in requests) {
+            val timeout = request.getCapabilityOrNull(HttpTimeoutCapability)!!
+            assertEquals(60_000, timeout.requestTimeoutMillis)
+            assertEquals(60_000, timeout.socketTimeoutMillis)
+        }
+    }
+
+    @Test
+    fun aRefusedPhotoIsAnOutcomeAndEverythingElseAnError() = runTest {
+        suspend fun answer(status: Int, body: String) = AttemptsRepository(
+            RemoteAttemptsSource(client { respond(body, HttpStatusCode.fromValue(status), jsonHeaders) }),
+        ).submit("mex-pozole-rojo", byteArrayOf(1))
+
+        for ((reason, expected) in listOf(
+            "\"not_food\"" to RetakeReason.NotFood,
+            "\"wrong_dish\"" to RetakeReason.WrongDish,
+            "\"not_a_real_dish\"" to RetakeReason.NotARealDish,
+            "\"duplicate_photo\"" to RetakeReason.DuplicatePhoto,
+            "\"too_blurry\"" to RetakeReason.Other,
+            "null" to RetakeReason.Other,
+        )) {
+            val body = """{"version": 1, "error": "retake_needed", "reason": $reason}"""
+            assertEquals(Loaded.Fresh(PhotoOutcome.RetakeNeeded(expected)), answer(422, body), reason)
+        }
+        assertEquals(Loaded.Fresh(PhotoOutcome.RetakeNeeded(RetakeReason.Other)), answer(400, """{"photo": ["Not an image."]}"""))
+        assertEquals(Loaded.Fresh(PhotoOutcome.ScoringLimitReached), answer(429, """{"version": 1, "error": "scoring_limit_reached"}"""))
+        assertEquals(
+            Loaded.Fresh(PhotoOutcome.RetakeLimitReached),
+            answer(429, """{"version": 1, "error": "retake_limit_reached", "resetsAt": "2026-12-06T05:00:00Z"}"""),
+        )
+        assertEquals(Loaded.Failed(DataError.Http(503)), answer(503, """{"version": 1, "error": "scoring_unavailable"}"""))
+        assertEquals(Loaded.Failed(DataError.Http(429)), answer(429, "<html>slow down</html>"))
+        assertEquals(Loaded.Failed(DataError.Http(400)), answer(400, """{"dishId": ["Unknown dish."]}"""))
+    }
+
+    @Test
+    fun theLogNeverContainsThePhoto() = runTest {
+        val log = mutableListOf<String>()
+        val http = client(logger = { log += it }) { respond(ContractFixtures.files.getValue("attempt-result.json"), headers = jsonHeaders) }
+        AttemptsRepository(RemoteAttemptsSource(http), { log += it }).submit("mex-pozole-rojo", "PHOTOBYTES".encodeToByteArray() + ByteArray(50) { (it - 100).toByte() })
+        assertTrue(log.any { "attempts" in it }, "$log")
+        assertTrue(log.none { "PHOTOBYTES" in it }, "$log")
     }
 
     @Test
