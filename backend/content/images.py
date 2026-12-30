@@ -26,6 +26,23 @@ def content_image_path(instance, filename):
     return f"{IMAGES_FOLDER}/{dish.country_id}/{dish.pk}/{instance.image_name}-{filename}"
 
 
+def upright_image(file, max_side) -> Image.Image:
+    """The photo as RGB, turned upright and at most `max_side` px. Keeps only its colour profile."""
+    try:
+        file.seek(0)
+        image = Image.open(file)
+        image.draft("RGB", (max_side, max_side))  # Large JPEGs are decoded smaller: less memory.
+        image = ImageOps.exif_transpose(image).convert("RGB")
+        image.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
+    except (OSError, SyntaxError, ValueError, Image.DecompressionBombError) as error:
+        raise ValidationError(
+            "This file is not an image that can be read. Upload a JPEG, PNG or WebP photo."
+        ) from error
+    # EXIF and XMP can hold the place where it was taken.
+    image.info = {k: v for k, v in image.info.items() if k == "icc_profile"}
+    return image
+
+
 def process_image(file) -> ContentFile:
     """The upload as an upright RGB WebP without metadata, named after a hash of its content.
 
@@ -36,20 +53,8 @@ def process_image(file) -> ContentFile:
         raise ValidationError(
             f"The file is {file.size / (1024 * 1024):.1f} MB. The limit is {limit} MB."
         )
-    try:
-        file.seek(0)
-        image = Image.open(file)
-        image.draft("RGB", (MAX_SIDE, MAX_SIDE))  # Large JPEGs are decoded smaller: less memory.
-        image = ImageOps.exif_transpose(image).convert("RGB")
-        image.thumbnail((MAX_SIDE, MAX_SIDE), Image.Resampling.LANCZOS)
-        # Only the colour profile stays. EXIF and XMP can hold the place where it was taken.
-        image.info = {k: v for k, v in image.info.items() if k == "icc_profile"}
-        buffer = BytesIO()
-        image.save(buffer, "WEBP", quality=WEBP_QUALITY)
-    except (OSError, SyntaxError, ValueError, Image.DecompressionBombError) as error:
-        raise ValidationError(
-            "This file is not an image that can be read. Upload a JPEG, PNG or WebP photo."
-        ) from error
+    buffer = BytesIO()
+    upright_image(file, MAX_SIDE).save(buffer, "WEBP", quality=WEBP_QUALITY)
     data = buffer.getvalue()
     return ContentFile(data, name=f"{hashlib.sha256(data).hexdigest()[:12]}.webp")
 

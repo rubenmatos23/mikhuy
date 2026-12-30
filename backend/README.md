@@ -56,6 +56,24 @@ Two storages, set up in `mikhuy/settings.py`: `content` for the recipe photos (p
 - **`manage.py clean_images [--delete]`:** a replaced photo stays in the bucket, because apps may still show its old URL. This lists the unused ones, and deletes them with `--delete`. It only looks at its own database: **never use `--delete` on a bucket that another environment also uses.** Give staging, production and local development their own buckets.
 - Step videos are not on R2 yet: they use the local disk.
 
+## AI scoring
+
+`SCORER=fake` (the default) gives scores without AI. `SCORER=claude` sends the photo to Claude and is paid per call; it needs `ANTHROPIC_API_KEY`, and the server does not start without it. `SCORING_MODEL` chooses the model.
+
+- **Instructions:** `game/scoring_instructions.py`. Raise `INSTRUCTIONS_VERSION` with every change.
+- **Limits per player and local day:** `SCORING_DAILY_LIMIT_FREE`, `SCORING_DAILY_LIMIT_PREMIUM` and `RETAKE_LIMIT_PER_DAY`. They and the duplicate check also apply with `SCORER=fake`, but not to `simulatedScore`. The plan of a player is set in the admin.
+- **Usage:** `ScoringUsage` has a row per player and local day: `count` (every AI call, also retakes and errors), `scorings` and `retakes`. Each call also logs a line `AI scoring:` with the model, tokens, duration and verdict. Photos and the key are never logged.
+- **Duplicates:** only photos scored since `photo_hash` is filled are recognised.
+- **`manage.py evaluate_scorer <folder> --models a,b,c --repeat 2`:** compares models with your own scores. The folder has the photos and `photos.csv`:
+
+  ```csv
+  file,dish_id,expected_verdict,my_score
+  carbonara-1.jpg,ita-carbonara,ok,75
+  cat.jpg,ita-carbonara,not_food,
+  ```
+
+  It prints the number of paid calls and asks first, then writes `results-<time>.csv` in the folder. It takes the dishes and reference photos from the database, and saves no attempts. Keep the folder out of the repository.
+
 ## Editing content in files
 
 The database is the source of truth for recipes. The files bundled with the app are only for its Local mode, the tests and a new database. To edit content in files, export it, edit it, and import it again:
@@ -78,7 +96,7 @@ uv run manage.py import_images ../../photos-export
 
 ## Tests and checks
 
-They never use R2 (`tests/settings.py`). They need the PostgreSQL of `DATABASE_URL`, and `DJANGO_DEBUG=True` as in `.env.example`.
+They never use R2 or the paid AI (`tests/settings.py`). They need the PostgreSQL of `DATABASE_URL`, and `DJANGO_DEBUG=True` as in `.env.example`.
 
 ```sh
 uv run pytest
@@ -105,6 +123,7 @@ Build `Dockerfile` with `backend/` as the context, set the variables of `.env.ex
 
 - `JWT_SIGNING_KEY` is required: without it the server does not start.
 - `ALLOW_DEV_TOKENS`: `True` on staging to keep `seed_demo` tokens working, `False` in production.
+- `SCORER=claude` and `ANTHROPIC_API_KEY` turn on the real AI scoring.
 - `ALLOW_SIMULATED_SCORE`: `True` on staging to let testers send `simulatedScore` in `POST /attempts`, `False` in production. These attempts have the AI model `simulated`: filter and delete them in the admin, under Game > Attempts. Deleting them corrects the dish progress, but not the weekly streak.
 - `DJANGO_ALLOWED_HOSTS` must include the host name that the platform's health check sends to `/healthz`.
 - The image has no recipe files. Run `import_content` from a checkout with `DATABASE_URL` pointing at the target database.

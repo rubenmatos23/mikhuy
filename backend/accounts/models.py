@@ -21,6 +21,7 @@ class Player(PublicIdModel, AbstractUser):
 
     class Plan(models.TextChoices):
         FREE = "free"
+        PREMIUM = "premium"
 
     display_name = models.CharField(max_length=100, blank=True)
     avatar_url = models.URLField(max_length=500, blank=True)

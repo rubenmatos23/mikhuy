@@ -5,8 +5,8 @@ from drf_spectacular.utils import OpenApiExample, OpenApiResponse
 from api.serializers import ErrorCodeSerializer
 
 
-def error_body(code):
-    return {"version": 1, "error": code}
+def error_body(code, **fields):
+    return {"version": 1, "error": code, **fields}
 
 
 def error_docs(description, code):

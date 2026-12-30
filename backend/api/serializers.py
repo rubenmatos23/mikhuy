@@ -289,6 +289,18 @@ class ErrorCodeSerializer(Payload):
     error = serializers.CharField()
 
 
+class RetakeNeededSerializer(ErrorCodeSerializer):
+    reason = serializers.ChoiceField(
+        ["not_food", "wrong_dish", "not_a_real_dish", "duplicate_photo"]
+    )
+
+
+class LimitReachedSerializer(ErrorCodeSerializer):
+    resetsAt = serializers.DateTimeField(
+        required=False, help_text="Next local midnight. Only with `retake_limit_reached`."
+    )
+
+
 # /auth/*
 
 

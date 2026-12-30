@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import connection
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
@@ -14,7 +15,14 @@ from api.errors import error_body, error_docs
 from content.models import Country, Dish
 from game.models import Attempt
 from game.progress import country_progress
-from game.services import ReviewNotAllowed, request_review, submit_attempt
+from game.scoring import RetakeNeeded, ScoringUnavailable
+from game.services import (
+    RetakeLimitReached,
+    ReviewNotAllowed,
+    ScoringLimitReached,
+    request_review,
+    submit_attempt,
+)
 
 TIME_ZONE_HEADER = OpenApiParameter(
     "X-Time-Zone",
@@ -43,6 +51,10 @@ REVIEW_CONFLICT = "A review is already pending, or this attempt was already revi
 COUNTRY_NOT_FOUND = "country_not_found"
 DISH_NOT_FOUND = "dish_not_found"
 SIMULATED_SCORE_DISABLED = "simulated_score_disabled"
+RETAKE_NEEDED = "retake_needed"
+RETAKE_LIMIT_REACHED = "retake_limit_reached"
+SCORING_LIMIT_REACHED = "scoring_limit_reached"
+SCORING_UNAVAILABLE = "scoring_unavailable"
 UNAUTHORIZED = error("No valid token", "Authentication credentials were not provided.")
 
 
@@ -216,7 +228,8 @@ class AttemptCreateView(PlayerView):
     @extend_schema(
         operation_id="create_attempt",
         summary="Score a photo of a cooked dish",
-        description="Every attempt counts for the weekly streak. The dish counts at 50 or more.",
+        description="Every scored attempt counts for the weekly streak. The dish counts at 50 or "
+        "more. Any answer other than 200 saves no attempt. Days are the player's local days.",
         tags=["attempts"],
         parameters=[TIME_ZONE_HEADER],
         request={"multipart/form-data": serializers.AttemptRequestSerializer},
@@ -233,6 +246,30 @@ class AttemptCreateView(PlayerView):
                 ],
             ),
             401: UNAUTHORIZED,
+            422: OpenApiResponse(
+                serializers.RetakeNeededSerializer,
+                "The photo cannot be scored: ask for another one. Does not use up a scored photo.",
+                [
+                    OpenApiExample(reason, value=error_body(RETAKE_NEEDED, reason=reason))
+                    for reason in ("not_food", "wrong_dish", "not_a_real_dish", "duplicate_photo")
+                ],
+            ),
+            429: OpenApiResponse(
+                serializers.LimitReachedSerializer,
+                "A daily limit is reached: the scored photos of the player's plan, or the retakes",
+                [
+                    OpenApiExample(
+                        "No scored photos left today", value=error_body(SCORING_LIMIT_REACHED)
+                    ),
+                    OpenApiExample(
+                        "No retakes left today",
+                        value=error_body(RETAKE_LIMIT_REACHED, resetsAt="2026-12-06T05:00:00Z"),
+                    ),
+                ],
+            ),
+            503: error_docs(
+                "The AI gave no usable answer: try again. Counts for no limit", SCORING_UNAVAILABLE
+            ),
         },
     )
     def post(self, request):
@@ -242,12 +279,29 @@ class AttemptCreateView(PlayerView):
             )
         form = serializers.AttemptRequestSerializer(data=request.data)
         form.is_valid(raise_exception=True)
-        attempt = submit_attempt(
-            request.user,
-            form.validated_data["dishId"],
-            photo=form.validated_data.get("photo"),
-            simulated_score=form.validated_data.get("simulatedScore"),
-        )
+        try:
+            attempt = submit_attempt(
+                request.user,
+                form.validated_data["dishId"],
+                photo=form.validated_data.get("photo"),
+                simulated_score=form.validated_data.get("simulatedScore"),
+            )
+        except ValidationError as error:
+            return Response({"photo": error.messages}, status=status.HTTP_400_BAD_REQUEST)
+        except RetakeNeeded as retake:
+            body = error_body(RETAKE_NEEDED, reason=retake.reason)
+            return Response(body, status=status.HTTP_422_UNPROCESSABLE_ENTITY)
+        except ScoringLimitReached:
+            return Response(
+                error_body(SCORING_LIMIT_REACHED), status=status.HTTP_429_TOO_MANY_REQUESTS
+            )
+        except RetakeLimitReached as limit:
+            body = error_body(RETAKE_LIMIT_REACHED, resetsAt=limit.resets_at)
+            return Response(body, status=status.HTTP_429_TOO_MANY_REQUESTS)
+        except ScoringUnavailable:
+            return Response(
+                error_body(SCORING_UNAVAILABLE), status=status.HTTP_503_SERVICE_UNAVAILABLE
+            )
         data = payloads.attempt_result(request.user, attempt)
         return Response(serializers.AttemptResultSerializer(data).data)
 
