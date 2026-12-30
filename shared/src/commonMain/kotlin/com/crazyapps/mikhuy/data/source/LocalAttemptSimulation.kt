@@ -14,8 +14,8 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.todayIn
 
 /**
- * Local stand-in for `POST /attempts` and `POST /attempts/{id}/review` until the camera, the AI
- * and the backend exist. A photo gets the bundled sample result (`attempt-result.json`, a score
+ * Local stand-in for `POST /attempts` and `POST /attempts/{id}/review` without a
+ * backend. A photo gets the bundled sample result (`attempt-result.json`, a score
  * below 50) for the dish given; a chosen score replaces the sample's and is kept in [scores]. The one-pending-review rule is kept as the backend will:
  * a request while one is pending is a conflict. The pending review is stored on the device.
  */
@@ -31,7 +31,9 @@ class LocalAttemptSimulation(
     /** Attempts of this session, by id, so a review request knows its dish. */
     private val attempts = mutableMapOf<String, DishId>()
 
-    override suspend fun submit(dishId: DishId, photo: ByteArray): AttemptResultDto {
+    override suspend fun submit(dishId: DishId, photo: ByteArray): AttemptResponse = AttemptResponse.Scored(sampleAttempt(dishId))
+
+    private suspend fun sampleAttempt(dishId: DishId): AttemptResultDto {
         val sample = ApiJson.decodeFromString<AttemptResultDto>(sampleResult())
         val attemptId = "local_att_${store.nextLocalId()}"
         attempts[attemptId] = dishId
@@ -44,7 +46,7 @@ class LocalAttemptSimulation(
     }
 
     override suspend fun submitScore(dishId: DishId, score: Int): AttemptResultDto {
-        val result = submit(dishId, ByteArray(0))
+        val result = sampleAttempt(dishId)
         scores.record(dishId, score, clock.todayIn(timeZone()))
         return result.copy(
             score = score,

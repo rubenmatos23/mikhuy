@@ -34,7 +34,6 @@ import com.crazyapps.mikhuy.game.ProgressRules
 import com.crazyapps.mikhuy.model.Dish
 import com.crazyapps.mikhuy.model.DishSteps
 import com.crazyapps.mikhuy.ui.common.MikhuyIcons
-import com.crazyapps.mikhuy.ui.common.LoadingIndicator
 import com.crazyapps.mikhuy.ui.common.PrimaryButton
 import com.crazyapps.mikhuy.ui.common.SecondaryButton
 import com.crazyapps.mikhuy.ui.theme.MikhuyColors
@@ -51,7 +50,7 @@ internal fun CookFinishPage(
     steps: DishSteps,
     onBackToSteps: () -> Unit,
     onTakePhoto: () -> Unit,
-    scoring: Boolean = false,
+    onChooseScore: (() -> Unit)? = null,
     canTakePhoto: Boolean = true,
 ) {
     val text = MikhuyTheme.text
@@ -85,8 +84,8 @@ internal fun CookFinishPage(
         CookFooter {
             SecondaryButton("Back to steps", onBackToSteps, leadingIcon = MikhuyIcons.ArrowLeft)
             Spacer(Modifier.weight(1f))
-            if (scoring) LoadingIndicator(size = 22.dp)
-            // Until the in-app camera and AI scoring exist: a stub, or the score picker in debug builds.
+            // Debug builds only.
+            onChooseScore?.let { SecondaryButton("Test score", it, enabled = canTakePhoto) }
             PrimaryButton(
                 text = "Take photo",
                 onClick = onTakePhoto,

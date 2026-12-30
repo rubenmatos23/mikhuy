@@ -61,7 +61,7 @@ Contract tests also parse with a **strict** instance (`ignoreUnknownKeys = false
 | `SettingsRepository` | `GET /settings` | `SettingsData` (profile, stats, passport summary, preferences, account) |
 | `PassportRepository` | `GET /passport` | `Passport` (summary, continents with their countries) |
 | `PassportCountryRepository` | `GET /passport/countries/{code}` | `PassportCountry` (5 dishes with status, best score, photo, date) |
-| `AttemptsRepository` | `POST /attempts` | `AttemptResult` (score, breakdown, tip, streak, manual-review state) |
+| `AttemptsRepository` | `POST /attempts` | `PhotoOutcome`: `Scored(AttemptResult)`, `RetakeNeeded(reason)` (422), `ScoringLimitReached` or `RetakeLimitReached` (429) |
 | `ReviewRepository` | `POST /attempts/{id}/review` | `ReviewRequest` outcome: `Requested(reviewId)` or `AlreadyPending` (HTTP 409) |
 | `CountryDishesRepository` | `GET /countries/{code}/dishes` | `CountryDishes` (the map panel: state, counts, 5 dishes with status and best score) |
 | `DishRepository` | `GET /dishes/{dishId}` | `DishDetail` (the dish with its ingredients, status, best score) |
@@ -117,7 +117,7 @@ In `Local` mode the POSTs are simulated by `LocalAttemptsSource` / `LocalReviewS
 ### 1.6 Ktor client
 
 - `ktor-client-core`, `ktor-client-content-negotiation`, `ktor-serialization-kotlinx-json`; engines `ktor-client-okhttp` (androidMain) and `ktor-client-darwin` (iosMain).
-- Built in one place, `HttpClientFactory.create(config, tokens)`: `defaultRequest { url(baseUrl) }`, JSON content negotiation with `ApiJson`, timeouts (connect 10 s, request 20 s; 60 s for `POST /attempts` because of AI scoring), `expectSuccess = true` so non-2xx becomes an exception the source maps to `DataError`, `User-Agent: Mikhuy/<version> (<platform>)`, `X-Time-Zone: <IANA id>` from `TimeZone.currentSystemDefault()` (kotlinx-datetime) on every request, `Accept-Language` from preferences later.
+- Built in one place, `HttpClientFactory.create(config, tokens)`: `defaultRequest { url(baseUrl) }`, JSON content negotiation with `ApiJson`, timeouts (connect 10 s, request 20 s; 60 s for `POST /attempts` because of AI scoring, for the socket too: OkHttp otherwise stops after 10 s without data), `expectSuccess = true` so non-2xx becomes an exception the source maps to `DataError`, `User-Agent: Mikhuy/<version> (<platform>)`, `X-Time-Zone: <IANA id>` from `TimeZone.currentSystemDefault()` (kotlinx-datetime) on every request, `Accept-Language` from preferences later.
 - Tests use Ktor `MockEngine`: success, 5xx, timeout, malformed JSON, 409.
 
 **Base URL:** `AppConfig(dataMode, apiBaseUrl)` is created by each app shell and passed into the shared `App()`.
@@ -383,7 +383,7 @@ Not guessed; listed for a decision.
 
 ### Decided 2026-12-06
 
-- Score popup debug entry: in debug builds, "Take photo" on the cooking finish screen opens a score picker (0-100) and sends the chosen score: `POST /attempts` with `simulatedScore` in `Remote` mode (the backend needs `ALLOW_SIMULATED_SCORE=True`), the local simulation in `Local` mode. Release builds have no picker (`AppContainer.simulatedAttempts` is null).
+- Score popup debug entry: in debug builds, "Test score" on the cooking finish screen (until 2026-12-30: "Take photo") opens a score picker (0-100) and sends the chosen score: `POST /attempts` with `simulatedScore` in `Remote` mode (the backend needs `ALLOW_SIMULATED_SCORE=True`), the local simulation in `Local` mode. Release builds have no picker (`AppContainer.simulatedAttempts` is null).
 - Local sample data uses XP 95 and level 2 (the contract example), replacing 1,240 / level 4 from the mockups.
 - A country listed in home.json without recipe content in the app is drawn with the payload's state, but tapping it shows the "Coming soon" hint.
 

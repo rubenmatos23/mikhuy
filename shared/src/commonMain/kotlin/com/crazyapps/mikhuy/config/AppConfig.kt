@@ -48,7 +48,7 @@ data class AppConfig(
     val userAgent: String = "Mikhuy",
     /** Shown in Settings → About. */
     val appVersion: String = "",
-    /** Debug builds: developer entries such as the score picker behind "Take photo". */
+    /** Debug builds: developer entries such as the score picker on the cooking finish page. */
     val debugTools: Boolean = false,
 ) {
     /** This build can sign players in to a backend. */

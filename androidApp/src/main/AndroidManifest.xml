@@ -3,6 +3,9 @@
 
     <!-- Remote data source (docs/api). -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Photos of the cooked dishes. Not required: everything else works without a camera. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
 
     <application
         android:allowBackup="true"

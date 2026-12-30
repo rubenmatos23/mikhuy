@@ -20,6 +20,10 @@ import com.crazyapps.mikhuy.game.ProgressRules
 import com.crazyapps.mikhuy.game.Servings
 import com.crazyapps.mikhuy.map.WorldMap
 import com.crazyapps.mikhuy.model.AttemptResult
+import com.crazyapps.mikhuy.model.PhotoOutcome
+import com.crazyapps.mikhuy.data.repo.AttemptsRepository
+import com.crazyapps.mikhuy.ui.photo.DishPhoto
+import com.crazyapps.mikhuy.ui.photo.PhotoStep
 import com.crazyapps.mikhuy.model.ContinentId
 import com.crazyapps.mikhuy.model.Country
 import com.crazyapps.mikhuy.model.CountryCode
@@ -94,7 +98,7 @@ sealed interface ReviewRequestState {
     data object Failed : ReviewRequestState
 }
 
-/** Debug builds: the score wheel that stands in for the camera. */
+/** Debug builds: the score wheel, to get a chosen score without a photo. */
 data class ScorePicker(
     val score: Int = INITIAL_SCORE,
     /** Why the last try failed; the score is kept for Try again. */
@@ -134,6 +138,8 @@ data class AppUiState(
     val homeLoading: Boolean = false,
     /** An attempt is being scored (`POST /attempts`). */
     val scoring: Boolean = false,
+    /** Camera, preview, judging or a problem; open over the cooking finish page. */
+    val photo: PhotoStep? = null,
     /** Open over the cooking finish page; debug builds only. */
     val scorePicker: ScorePicker? = null,
     /** Kept while the dish detail is open, so Back returns to the same selection. */
@@ -327,15 +333,52 @@ data class AppUiState(
     /** × in the cooking header: back to dish detail, servings and country selection kept. */
     fun exitingCooking(): AppUiState {
         val cooking = screen as? Screen.Cooking ?: return this
-        return copy(screen = Screen.DishDetail(cooking.dishId), cookingSteps = null, leftPrep = false)
+        return copy(screen = Screen.DishDetail(cooking.dishId), cookingSteps = null, leftPrep = false, photo = null)
     }
+
+    // --- Photo of the dish ---
+
+    /** "Take photo" on the finish page. */
+    fun openingCamera(): AppUiState {
+        val cooking = screen as? Screen.Cooking ?: return this
+        if (cooking.page != lastCookingPage || photo != null || scorePicker != null || scoring || showsLowScore) return this
+        return copy(photo = PhotoStep.Camera)
+    }
+
+    /** Ignored when the player closed the camera before the photo was ready. */
+    fun photoTaken(taken: DishPhoto): AppUiState =
+        if (photo == PhotoStep.Camera) copy(photo = PhotoStep.Preview(taken)) else this
+
+    /** "Retake" or "Back to camera": the photo so far is dropped. */
+    fun retakingPhoto(): AppUiState = when (photo) {
+        is PhotoStep.Preview, is PhotoStep.NotSent, is PhotoStep.Retake -> copy(photo = PhotoStep.Camera)
+        else -> this
+    }
+
+    /** "Use photo" or Try again; returns this same state when there is nothing to send, or it is already on its way. */
+    fun sendingPhoto(): AppUiState {
+        if (scoring) return this
+        val ready = when (val step = photo) {
+            is PhotoStep.Preview -> step.photo
+            is PhotoStep.NotSent -> step.photo
+            else -> return this
+        }
+        return copy(scoring = true, photo = PhotoStep.Judging(ready))
+    }
+
+    /** The answer to the photo was not a score; [step] says what now. */
+    fun photoNotScored(step: PhotoStep): AppUiState =
+        if (photo is PhotoStep.Judging) copy(scoring = false, photo = step) else this
+
+    /** × or Back: to the finish page, without the photo. Not while judging: the attempt may already be saved, so its result has to show. */
+    fun closingPhoto(): AppUiState = if (photo is PhotoStep.Judging) this else copy(photo = null)
 
     // --- Score picker (debug builds) ---
 
-    /** "Take photo" on the finish page. */
+    /** "Test score" on the finish page. */
     fun openingScorePicker(): AppUiState {
         val cooking = screen as? Screen.Cooking ?: return this
-        if (cooking.page != lastCookingPage || scorePicker != null || scoring) return this
+        if (cooking.page != lastCookingPage || photo != null || scorePicker != null || scoring) return this
         return copy(scorePicker = ScorePicker())
     }
 
@@ -410,6 +453,7 @@ data class AppUiState(
      * settings → map; passport → settings; passport country → passport on the same continent.
      */
     fun back(): AppUiState = when {
+        photo != null -> closingPhoto()
         scorePicker != null -> closingScorePicker()
         showsLowScore -> closingScore()
         else -> previousScreen()
@@ -439,10 +483,8 @@ class AppViewModel(
     private val stepsRepository: DishStepsRepository,
     private val deviceStore: DeviceStore,
     private val reviews: ReviewRepository,
-    /**
-     * Debug builds: "Take photo" opens the score picker, since the camera and the AI do not exist yet.
-     * Null in release builds, where it stays a stub.
-     */
+    private val attempts: AttemptsRepository,
+    /** Debug builds: "Test score" opens the score picker. Null in release builds, which have neither. */
     private val simulatedAttempts: SimulatedAttemptsRepository? = null,
     /** Emits when any request is answered with a 401: the home data on screen is dropped. */
     unauthorized: Flow<Unit> = emptyFlow(),
@@ -649,13 +691,44 @@ class AppViewModel(
 
     fun exitCooking() = _state.update { it.exitingCooking() }
 
-    /**
-     * The in-app camera and AI scoring are not built yet (camera screen not designed): a stub, except
-     * in debug builds, where it opens the score picker.
-     */
-    fun onTakePhoto() {
-        if (simulatedAttempts == null) return
-        _state.update { it.openingScorePicker() }
+    fun onTakePhoto() = _state.update { it.openingCamera() }
+
+    fun onPhotoTaken(photo: DishPhoto) = _state.update { it.photoTaken(photo) }
+
+    fun retakePhoto() = _state.update { it.retakingPhoto() }
+
+    fun closePhoto() = _state.update { it.closingPhoto() }
+
+    /** "Use photo" and Try again: one request, however often it is tapped. It is never sent again by itself. */
+    fun sendPhoto() {
+        val before = _state.value
+        val cooking = before.screen as? Screen.Cooking ?: return
+        val after = before.sendingPhoto()
+        val photo = (after.photo as? PhotoStep.Judging)?.photo
+        if (after === before || photo == null) return
+        _state.value = after
+        sendingScore = viewModelScope.launch {
+            val answer = attempts.submit(cooking.dishId, photo.jpeg)
+            val next = when (val outcome = answer.valueOrNull) {
+                is PhotoOutcome.Scored -> return@launch showScore(outcome.result)
+                is PhotoOutcome.RetakeNeeded -> PhotoStep.Retake(outcome.reason)
+                PhotoOutcome.ScoringLimitReached -> PhotoStep.ScoringLimit
+                PhotoOutcome.RetakeLimitReached -> PhotoStep.RetakeLimit
+                null -> {
+                    val error = (answer as Loaded.Failed).error
+                    println("Mikhuy: scoring failed ($error)")
+                    PhotoStep.NotSent(photo, error)
+                }
+            }
+            _state.update { it.photoNotScored(next) }
+        }
+    }
+
+    /** Debug builds have the score picker. */
+    val canChooseScore: Boolean get() = simulatedAttempts != null
+
+    fun openScorePicker() {
+        if (canChooseScore) _state.update { it.openingScorePicker() }
     }
 
     fun chooseScore(score: Int) = _state.update { it.choosingScore(score) }
@@ -687,7 +760,7 @@ class AppViewModel(
      * loaded here: they load on every visit.
      */
     private fun showScore(result: AttemptResult) {
-        _state.update { it.copy(scoring = false, scorePicker = null).showingScore(result) }
+        _state.update { it.copy(scoring = false, scorePicker = null, photo = null).showingScore(result) }
         loadDish(onlyFresh = result.counts)
         loadCountryDishes()
         refreshHome()

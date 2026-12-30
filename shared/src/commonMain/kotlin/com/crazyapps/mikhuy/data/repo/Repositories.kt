@@ -12,12 +12,15 @@ import com.crazyapps.mikhuy.data.api.dto.PassportCountryDto
 import com.crazyapps.mikhuy.data.api.dto.PassportDto
 import com.crazyapps.mikhuy.data.api.dto.SettingsDto
 import com.crazyapps.mikhuy.data.loading
+import com.crazyapps.mikhuy.data.source.AttemptResponse
 import com.crazyapps.mikhuy.data.source.AttemptsSource
 import com.crazyapps.mikhuy.data.source.EndpointLoader
 import com.crazyapps.mikhuy.data.source.ReviewResponse
 import com.crazyapps.mikhuy.data.source.ReviewSource
 import com.crazyapps.mikhuy.data.source.SimulatedAttemptsSource
 import com.crazyapps.mikhuy.model.AttemptResult
+import com.crazyapps.mikhuy.model.PhotoOutcome
+import com.crazyapps.mikhuy.model.RetakeReason
 import com.crazyapps.mikhuy.model.CountryCode
 import com.crazyapps.mikhuy.model.CountryDishes
 import com.crazyapps.mikhuy.model.DishDetail
@@ -132,8 +135,14 @@ class DishStepsRepository(private val loader: EndpointLoader) {
 
 /** `POST /attempts`. No cache fallback: a score cannot come from a cached copy. */
 class AttemptsRepository(private val source: AttemptsSource, private val logger: ApiLogger? = null) {
-    suspend fun submit(dishId: DishId, photo: ByteArray): Loaded<AttemptResult> =
-        loading("POST attempts ($dishId)", logger) { source.submit(dishId, photo).toDomain() }
+    suspend fun submit(dishId: DishId, photo: ByteArray): Loaded<PhotoOutcome> = loading("POST attempts ($dishId)", logger) {
+        when (val response = source.submit(dishId, photo)) {
+            is AttemptResponse.Scored -> PhotoOutcome.Scored(response.body.toDomain())
+            is AttemptResponse.RetakeNeeded -> PhotoOutcome.RetakeNeeded(RetakeReason.parse(response.reason))
+            AttemptResponse.ScoringLimitReached -> PhotoOutcome.ScoringLimitReached
+            AttemptResponse.RetakeLimitReached -> PhotoOutcome.RetakeLimitReached
+        }
+    }
 }
 
 /** `POST /attempts` with a score chosen by a tester. Exists in debug builds only (AppContainer). */

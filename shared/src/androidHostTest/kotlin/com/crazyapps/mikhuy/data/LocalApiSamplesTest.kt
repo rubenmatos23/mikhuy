@@ -147,7 +147,7 @@ class LocalApiSamplesTest {
         assertIs<Loaded.Fresh<*>>(container.settings.load())
         assertIs<Loaded.Fresh<*>>(container.passport.load())
         for (country in countries) assertIs<Loaded.Fresh<*>>(container.passportCountry.load(country.code))
-        val attempt = container.attempts.submit("mex-pozole-rojo", ByteArray(0)).valueOrNull!!
+        val attempt = container.attempts.submit("mex-pozole-rojo", ByteArray(0)).scored()
         assertIs<Loaded.Fresh<*>>(container.review.request(attempt.attemptId))
     }
 
