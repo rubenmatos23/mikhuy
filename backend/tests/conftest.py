@@ -1,3 +1,4 @@
+import random
 from io import BytesIO
 
 import pytest
@@ -45,6 +46,10 @@ def env_settings(settings):
     """The same for everyone, whatever the local .env says."""
     settings.ALLOW_DEV_TOKENS = False
     settings.ALLOW_SIMULATED_SCORE = False
+    settings.SCORING_MODEL = "claude-opus-5-6"
+    settings.SCORING_DAILY_LIMIT_FREE = 1
+    settings.SCORING_DAILY_LIMIT_PREMIUM = 5
+    settings.RETAKE_LIMIT_PER_DAY = 3
     settings.GOOGLE_CLIENT_IDS = ["google-web", "google-ios"]
     settings.APPLE_CLIENT_IDS = ["com.crazyapps.mikhuy", "com.crazyapps.mikhuy.signin"]
     cache.clear()  # The rate limit counts in the cache.
@@ -94,9 +99,12 @@ def set_now(monkeypatch):
 
 @pytest.fixture
 def make_photo():
-    def build(image_format="JPEG", name="dish.jpg"):
+    """Every photo looks different, unless they get the same seed."""
+
+    def build(image_format="JPEG", name="dish.jpg", seed=None, side=128):
+        cells = Image.frombytes("L", (16, 16), random.Random(seed).randbytes(256))
         buffer = BytesIO()
-        Image.new("RGB", (8, 8), "red").save(buffer, image_format)
+        cells.resize((side, side)).convert("RGB").save(buffer, image_format)
         return SimpleUploadedFile(name, buffer.getvalue())
 
     return build

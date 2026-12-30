@@ -102,8 +102,23 @@ One call for the whole recipe, so losing the connection while cooking does not s
 The app uploads the photo of a cooked dish (`dishId` + image); the backend runs the AI scoring and answers with `attempt-result.json`.
 
 - `score` 0–100 and `counts` (`score >= 50`). `breakdown`, `compliment` and `tip` come from the AI.
-- Every attempt counts for the weekly streak, whatever the score; `streakWeeks` is the updated value.
+- Every scored attempt counts for the weekly streak, whatever the score; `streakWeeks` is the updated value.
 - `manualReview.canRequest`: `false` while the player has a review waiting for its verdict; `pending` then describes that review (dish, date) for the line in the popup. Only one pending review per player.
+
+Any other answer means that no attempt was saved: best score, progress and streak stay as they were.
+
+| Status | Body | Meaning |
+| --- | --- | --- |
+| `422` | `{ "version": 1, "error": "retake_needed", "reason": "not_food" }` | The photo cannot be scored; ask for another one. |
+| `429` | `{ "version": 1, "error": "scoring_limit_reached" }` | No scored photos left today. |
+| `429` | `{ "version": 1, "error": "retake_limit_reached", "resetsAt": "2026-12-06T05:00:00Z" }` | No retakes left today. `resetsAt` is the next local midnight, in UTC. |
+| `503` | `{ "version": 1, "error": "scoring_unavailable" }` | Technical problem; the player can try again. Counts for no limit. |
+
+- `reason`: `not_food`, `wrong_dish`, `not_a_real_dish` (a screen, a printout or a drawing) or `duplicate_photo` (a photo that already got a score, from any player).
+- Scored photos per day: 1 on the `free` plan and 5 on `premium` by default. Only a saved score uses one; retakes and errors do not.
+- Retakes per day: 3 `422` answers by default, for any reason and across all dishes.
+- A day is the player's local day, from `X-Time-Zone`. A photo that is still being scored holds a place in both limits, so a second upload at the same time can get a `429`.
+- The answer can take almost a minute when the AI is slow: give this request a longer timeout.
 
 ## `POST /attempts/{attemptId}/review` — request a manual review
 

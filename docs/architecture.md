@@ -224,7 +224,7 @@ backend/
 
 | Model | Key fields | Notes |
 | --- | --- | --- |
-| `Player` | Django user (custom `AbstractUser`, no password login), `public_id` (`u_0001`), `display_name`, `avatar_url`, `home_country` (FK, null), `profile_visibility`, `plan` (`free`), `unlocked_packs` (M2M), `xp`, `level`, `time_zone` (IANA id, updated from `X-Time-Zone`) | Entitlement fields from the spec exist from day one |
+| `Player` | Django user (custom `AbstractUser`, no password login), `public_id` (`u_0001`), `display_name`, `avatar_url`, `home_country` (FK, null), `profile_visibility`, `plan` (`free`/`premium`), `unlocked_packs` (M2M), `xp`, `level`, `time_zone` (IANA id, updated from `X-Time-Zone`) | Entitlement fields from the spec exist from day one |
 | `SocialIdentity` | `player`, `provider` (`google`/`apple`), `subject` (the provider's `sub`), `email` | Unique `(provider, subject)`. Lets one player link both providers later |
 | `Preferences` | one-to-one `Player`: `language`, `units`, `default_servings`, `diet` (array), `cooking_reminders` | |
 | `Continent` | `id` (`south-america`), `name`, `order` | Antarctica not created |
@@ -237,7 +237,8 @@ backend/
 | `DishProgress` | `player`, `dish`, `best_attempt`, `best_score`, `cooked_at` | Denormalised best result per dish; updated on each attempt and each review verdict. Home and passport read only this |
 | `ManualReview` | `public_id` (`rev_0007`), `attempt` (one-to-one), `player`, `status` (`pending`/`approved`/`rejected`), `verdict_score`, `reviewer` (staff FK), `requested_at`, `decided_at` | `UniqueConstraint(fields=["player"], condition=Q(status="pending"))`: one pending review per player, enforced by the database |
 | `Streak` | one-to-one `Player`: `weeks`, `last_week` (the Sunday that starts the last week with an attempt) | Weeks run Sunday–Saturday, from `Attempt.local_date`. Updated on each attempt. Read as 0 when `last_week` is older than the previous week in the player's current time zone |
-| `ScoringUsage` | `player`, `month`, `count` | Monthly AI scoring counter from the spec |
+| `ScoringUsage` | `player`, `date` (local), `count` (every AI call), `scorings` (saved scores), `retakes` | Daily, for the limits; the spec's monthly count is the sum of the days |
+| `ScoringReservation` | `player`, `date`, `created_at` | A photo that is with the AI now; holds a place in the daily limits, expires after 3 minutes |
 | `Pack` | `id`, `name`, `free` | All free in the MVP |
 
 The passport-country `status` is derived: `cooked` if `best_score >= 50`, `tried` if attempted below 50, `not_cooked` otherwise. The passing score (50) is one setting, like `ProgressRules.PASSING_SCORE` in the app.
@@ -270,7 +271,7 @@ Later content endpoints (`GET /countries`, `/countries/{code}/dishes`, `/dishes/
 - Private bucket for the players' photos. Keys `attempts/<player public id>/<attempt id>.jpg`. The API returns pre-signed GET URLs valid ~1 hour.
 - Public bucket for the recipe photos. Keys `content/<country code>/<dish id>/<name>-<content hash>.webp`: a new photo gets a new URL, so each URL is cached forever.
 - The app resizes to ~1600 px and JPEG-compresses before upload, so a multipart upload straight to the backend is fine for the MVP (the backend needs the bytes for the AI call anyway). Pre-signed direct uploads are an option if upload traffic grows.
-- `photo_hash` (perceptual hash) to reject duplicate photos, as the spec's anti-cheating note asks; checking it can come after the MVP loop works.
+- `photo_hash` (perceptual hash) to reject duplicate photos, as the spec's anti-cheating note asks. Checked before each AI call, against the scored photos of all players.
 - Account deletion deletes the player's photos (GDPR, store rules).
 
 ### 2.6 Sign-in with Google and Apple
@@ -293,10 +294,10 @@ class Scorer(Protocol):
 ```
 
 - `FakeScorer` for development and tests (deterministic scores).
-- The real scorer calls an external vision model with the photo, the dish name and the reference photos, and asks for the three parts, a compliment and a tip as structured JSON. **Which model/provider is an open decision** (the spec leaves it to the technical design); the API key lives only in the server environment.
-- Synchronous in the request for the MVP (expected a few seconds), with a timeout and one retry. If scoring time or volume grows: a task queue (Celery/RQ + Redis) and a pollable attempt status.
-- `ScoringUsage` is incremented per call; no limit is enforced in the MVP.
-- **Contract gap:** the spec says a photo that is not food, or not the chosen dish, gets a retake request instead of a score. `attempt-result.json` has no field for that yet. To be added to the contract before the real scorer is built.
+- `ClaudeScorer` (`SCORER=claude`) sends Claude the photo, up to 2 reference photos (or else the dish's main image) and the dish text, and gets a verdict, the three parts, a compliment and a tip as structured JSON. Our code computes the score. The model is a setting (`SCORING_MODEL`); the API key lives only in the server environment.
+- Synchronous in the request for the MVP (expected a few seconds), with a timeout of 25 s and one retry. No database transaction is open during the call. If scoring time or volume grows: a task queue (Celery/RQ + Redis) and a pollable attempt status.
+- `ScoringUsage` counts every call. Two daily limits are checked before it: scored photos (by plan) and retakes. A short transaction locks the player, checks both and makes a `ScoringReservation`, so simultaneous uploads cannot pass a limit together.
+- A photo that is not food, clearly another dish, not a real dish or a duplicate gets `422 retake_needed` instead of a score. Errors and limits: `docs/api/README.md`, `POST /attempts`.
 
 ### 2.8 Hosting options
 
@@ -375,8 +376,8 @@ Firebase can still be used for things that are not the backend: App Distribution
 
 Not guessed; listed for a decision.
 
-1. **Retake response** (not food / wrong dish): missing from `attempt-result.json` (2.7). Will come with a design update.
-2. **AI model/provider** for scoring (spec: technical design).
+1. **Retake response** (not food / wrong dish): decided for the backend, `422 retake_needed` (2.7). How the app shows it is not designed yet.
+2. **AI model/provider** for scoring: decided, Claude (2.7).
 3. **Hosting provider** (2.8 recommends a PaaS in an EU region).
 4. **Apple sign-in on Android** needs a callback endpoint that Apple posts to; not in `docs/api/AUTH.md` yet.
 5. Already open in the design README and kept as stubs: XP/level rules, success screen, "Review requested" confirmation, how the review verdict reaches the player, offline/error states.

@@ -23,5 +23,5 @@ RUN useradd --system --no-create-home app && mkdir -p media && chown app media
 USER app
 
 EXPOSE 8000
-# 60 s timeout: AI scoring is slow.
-CMD ["sh", "-c", "exec gunicorn mikhuy.wsgi --bind 0.0.0.0:${PORT:-8000} --workers 2 --timeout 60"]
+# AI scoring can take two tries of 25 s plus the storage, so the timeout is well above that.
+CMD ["sh", "-c", "exec gunicorn mikhuy.wsgi --bind 0.0.0.0:${PORT:-8000} --workers 2 --timeout 90"]

@@ -7,6 +7,7 @@ from pathlib import Path
 
 import environ
 import sentry_sdk
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -29,7 +30,18 @@ ALLOW_DEV_TOKENS = env.bool("ALLOW_DEV_TOKENS", default=False)
 # Mikhuy
 ADMIN_PATH = env("DJANGO_ADMIN_PATH", default="admin/").strip("/") + "/"
 DOCS_PUBLIC = env.bool("DOCS_PUBLIC", default=False)
+# AI scoring (docs/architecture.md 2.7): "fake" or "claude".
 SCORER = env("SCORER", default="fake")
+SCORING_MODEL = env("SCORING_MODEL", default="claude-opus-5-6")
+ANTHROPIC_API_KEY = env("ANTHROPIC_API_KEY", default="")
+if SCORER not in ("fake", "claude"):
+    raise ImproperlyConfigured(f'SCORER must be "fake" or "claude", not {SCORER!r}.')
+if SCORER == "claude" and not ANTHROPIC_API_KEY:
+    raise ImproperlyConfigured("SCORER=claude needs ANTHROPIC_API_KEY.")
+# Per player and local day. Only a saved score counts for the first two.
+SCORING_DAILY_LIMIT_FREE = env.int("SCORING_DAILY_LIMIT_FREE", default=1)
+SCORING_DAILY_LIMIT_PREMIUM = env.int("SCORING_DAILY_LIMIT_PREMIUM", default=5)
+RETAKE_LIMIT_PER_DAY = env.int("RETAKE_LIMIT_PER_DAY", default=3)
 # Testers may choose the score of an attempt (`simulatedScore`). Off in production.
 ALLOW_SIMULATED_SCORE = env.bool("ALLOW_SIMULATED_SCORE", default=False)
 PASSING_SCORE = 50
@@ -231,5 +243,10 @@ if not DEBUG:
     SILENCED_SYSTEM_CHECKS = ["security.W005", "security.W021"]
 
 if SENTRY_DSN := env("SENTRY_DSN", default=""):
-    # Request bodies of /auth/* hold tokens.
-    sentry_sdk.init(dsn=SENTRY_DSN, send_default_pii=False, max_request_body_size="never")
+    # Request bodies of /auth/* hold tokens. Local variables can hold photos and the AI key.
+    sentry_sdk.init(
+        dsn=SENTRY_DSN,
+        send_default_pii=False,
+        max_request_body_size="never",
+        include_local_variables=False,
+    )

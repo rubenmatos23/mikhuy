@@ -16,8 +16,9 @@ def files_in(folder):
 
 
 def test_attempt_updates_progress_and_usage_and_stores_the_photo(
-    api, player, make_photo, media_root
+    api, player, make_photo, media_root, settings
 ):
+    settings.SCORING_DAILY_LIMIT_FREE = 2
     dish = DishFactory()
     first = post(api, dish.pk, make_photo())
     second = post(api, dish.pk, make_photo("PNG", "dish.jpg"))

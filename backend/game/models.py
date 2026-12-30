@@ -32,7 +32,7 @@ class Attempt(PublicIdModel):
     dish = models.ForeignKey("content.Dish", on_delete=models.PROTECT, related_name="attempts")
     photo = models.ImageField(storage=attempts_storage, upload_to=attempt_photo_path, blank=True)
     photo_hash = models.CharField(
-        max_length=64, blank=True, help_text="Perceptual hash, for the later duplicate check."
+        max_length=64, blank=True, help_text="Perceptual hash, for the duplicate check."
     )
     ai_score = models.PositiveSmallIntegerField()
     breakdown = models.JSONField()
@@ -156,19 +156,36 @@ class Streak(models.Model):
 
 
 class ScoringUsage(models.Model):
-    """AI scorings per month. Counted only: there is no limit in the MVP."""
+    """What a player used on one local day. A month is the sum of its days."""
 
     player = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="scoring_usage"
     )
-    month = models.DateField(help_text="First day of the month.")
-    count = models.PositiveIntegerField(default=0)
+    date = models.DateField(help_text="Local date. Until December 2026: first day of the month.")
+    count = models.PositiveIntegerField(
+        default=0, help_text="Every AI call, also retakes and errors."
+    )
+    scorings = models.PositiveIntegerField(default=0, help_text="Saved scores.")
+    retakes = models.PositiveIntegerField(
+        default=0, help_text="Retake answers, also for duplicate photos."
+    )
 
     class Meta:
         verbose_name_plural = "scoring usage"
         constraints = [
-            models.UniqueConstraint(fields=["player", "month"], name="unique_scoring_month")
+            models.UniqueConstraint(fields=["player", "date"], name="unique_scoring_date")
         ]
 
     def __str__(self):
-        return f"{self.player}: {self.month:%Y-%m} {self.count}"
+        return f"{self.player}: {self.date} {self.count}"
+
+
+class ScoringReservation(models.Model):
+    """A photo that is with the AI now. It holds a place in the daily limits until it is done."""
+
+    player = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    date = models.DateField(help_text="Local date of the attempt.")
+    created_at = models.DateTimeField()
+
+    def __str__(self):
+        return f"{self.player}: {self.created_at}"

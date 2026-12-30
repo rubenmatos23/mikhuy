@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "Mikhuy backend: Django, DRF and PostgreSQL"
 requires-python = "==3.12.*"
 dependencies = [
+    "anthropic>=2.25.0",
     "boto3",
     "django>=5.2,<5.3",
     "django-environ",
@@ -16,6 +17,7 @@ dependencies = [
     "gunicorn",
     "pillow", # ImageField: checks that uploads really are images
     "psycopg[binary]",
+    "pydantic>=2.14.4",
     "pyjwt[crypto]>=2.15.1",
     "requests>=2.34.2",
     "sentry-sdk",
